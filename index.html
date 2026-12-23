@@ -53,6 +53,7 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
   .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; display: flex; justify-content: space-between; align-items: center; }
   .card h2 span { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .card h2 span.cycle { padding: 3px 9px; border-radius: 999px; background: var(--card2, rgba(127,127,127,.14)); color: var(--accent); font-size: 12px; }
   .empty { color: var(--muted); font-size: 14px; padding: 4px 0; }
 
   /* Hero */
@@ -216,7 +217,7 @@
   </section>
 
   <section class="card">
-    <h2>Budgets</h2>
+    <h2>Budgets <span id="budMonth"></span></h2>
     <div id="budgetList"></div>
   </section>
 
@@ -272,7 +273,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var state = {
     scope: "all",
-    month: istMonth(),
+    month: null, // null = the salary cycle that is active today (server decides)
     data: null,
     add: { type: "expense", category_id: null },
     busy: false
@@ -377,7 +378,7 @@
 
   function load(silent) {
     if (!silent) show("loading");
-    var q = "?scope=" + encodeURIComponent(state.scope) + "&month=" + encodeURIComponent(state.month);
+    var q = "?scope=" + encodeURIComponent(state.scope) + (state.month ? "&month=" + encodeURIComponent(state.month) : "");
     return api("GET", null, q).then(function (d) {
       state.data = d;
       render();
@@ -409,9 +410,15 @@
   function render() {
     var d = state.data;
     $("userName").textContent = (d.user && d.user.telegram_name) || "there";
-    $("monthLabel").textContent = monthName(state.month) + (state.scope !== "all" ? " · " + cap(state.scope) : "");
-    $("sumMonth").textContent = monthName(state.month);
-    $("monthInput").value = state.month;
+    if (d.user && d.user.month) state.month = d.user.month;
+    var custom = d.user && Number(d.user.cycle_day) > 1 && d.user.cycle_label;
+    var periodLabel = custom ? d.user.cycle_label : monthName(state.month);
+    $("monthLabel").textContent = periodLabel + (state.scope !== "all" ? " · " + cap(state.scope) : "");
+    $("sumMonth").textContent = periodLabel;
+    $("sumMonth").classList.toggle("cycle", !!custom);
+    $("budMonth").textContent = custom ? d.user.cycle_label : "";
+    $("budMonth").classList.toggle("cycle", !!custom);
+    $("monthInput").value = state.month || "";
 
     // Balance + chips
     $("totalBal").textContent = inr(d.total_balance);
