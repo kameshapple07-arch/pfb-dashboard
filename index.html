@@ -164,6 +164,30 @@
   .loading .card { min-height: 90px; }
   .toast { position: fixed; left: 50%; bottom: calc(90px + var(--safe-b)); transform: translateX(-50%); background: var(--card2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 12px; z-index: 40; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
+
+  /* BB-23: plan badge, savings pacing, subscriptions, reminders */
+  .top-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .plan { font-size: 11px; font-weight: 800; letter-spacing: .8px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); white-space: nowrap; }
+  .plan.pro { color: #fff; background: linear-gradient(135deg, #2f6df6, #5b8dff); border-color: transparent; }
+  .plan.premium { color: #3b2a00; background: linear-gradient(135deg, #f6c445, #ffe08a); border-color: transparent; }
+  .plan-exp { font-size: 11px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .goal { margin-bottom: 16px; }
+  .goal:last-child { margin-bottom: 0; }
+  .goal .bar-top .name { font-weight: 600; }
+  .goal .left { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .goal .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--card2); color: var(--muted); }
+  .pill.soon { color: var(--amber); }
+  .pill.late { color: var(--red); }
+  .pace { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; background: rgba(52,211,153,.09); border-radius: 10px; padding: 7px 10px; }
+  .pace.done { color: var(--green); }
+  .tag.emi { color: var(--amber); }
+  .tag.sub { color: var(--accent); }
+  .rem-date { text-align: right; }
+  .rem-date .d1 { font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .rem-date .d2 { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .rem-date.soon .d1 { color: var(--amber); }
+  .rem-date.late .d1 { color: var(--red); }
 </style>
 </head>
 <body>
@@ -191,7 +215,13 @@
   <header>
     <div class="top">
       <div class="hello">Hi, <span id="userName">there</span> 👋<small id="monthLabel"></small></div>
-      <div class="month"><input type="month" id="monthInput" aria-label="Month"></div>
+      <div>
+        <div class="top-actions">
+          <span class="plan" id="planBadge" title="Your plan">FREE</span>
+          <div class="month"><input type="month" id="monthInput" aria-label="Month"></div>
+        </div>
+        <div class="plan-exp hidden" id="planExp"></div>
+      </div>
     </div>
     <div class="seg" id="scopeSeg" role="tablist">
       <button data-scope="all" class="on">All</button>
@@ -221,14 +251,24 @@
     <div id="budgetList"></div>
   </section>
 
-  <section class="card">
-    <h2>Upcoming Loans &amp; EMIs</h2>
-    <div id="commitList"></div>
+  <section class="card" id="goalsCard">
+    <h2>Savings Goals <span id="goalCount"></span></h2>
+    <div id="goalList"></div>
   </section>
 
-  <section class="card hidden" id="goalsCard">
-    <h2>Savings Goals</h2>
-    <div id="goalList"></div>
+  <section class="card">
+    <h2>Subscriptions &amp; EMIs <span id="subTotal"></span></h2>
+    <div id="subList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Upcoming Reminders <span id="remCount"></span></h2>
+    <div id="remList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Loans</h2>
+    <div id="commitList"></div>
   </section>
 
   <section class="card">
@@ -300,6 +340,11 @@
     if (!d) return "";
     var p = String(d).slice(0, 10).split("-");
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  }
+  function fmtDateY(d) {
+    if (!d) return "";
+    var p = String(d).slice(0, 10).split("-");
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   }
   function daysUntil(d) {
     if (!d) return null;
@@ -420,6 +465,16 @@
     $("budMonth").classList.toggle("cycle", !!custom);
     $("monthInput").value = state.month || "";
 
+    // Plan tier badge
+    var tier = String(d.plan_tier || (d.user && d.user.plan_tier) || "free").toLowerCase();
+    if (["free", "pro", "premium"].indexOf(tier) < 0) tier = "free";
+    var badge = $("planBadge");
+    badge.textContent = tier.toUpperCase();
+    badge.className = "plan" + (tier === "free" ? "" : " " + tier);
+    var exp = d.plan_expires_at || (d.user && d.user.plan_expires_at);
+    $("planExp").classList.toggle("hidden", !(exp && tier !== "free"));
+    if (exp && tier !== "free") $("planExp").textContent = "till " + fmtDateY(exp);
+
     // Balance + chips
     $("totalBal").textContent = inr(d.total_balance);
     var chips = (d.accounts || []).map(function (a) {
@@ -453,7 +508,7 @@
         '<div class="left">' + left + "</div></div>";
     }).join("") : '<div class="empty">No budgets set for this month. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
 
-    // Loans & EMIs
+    // Loans
     var items = [];
     (d.loans || []).forEach(function (l) {
       items.push({
@@ -464,25 +519,73 @@
         due: l.due_date, sort: l.due_date || "9999"
       });
     });
-    (d.recurring || []).forEach(function (r) {
-      var sub = (r.kind === "emi" ? "EMI" : "Subscription") + " · " + cap(r.frequency);
-      if (r.kind === "emi" && r.total_installments) sub += " · " + r.paid_installments + "/" + r.total_installments + " paid";
-      items.push({ icon: r.kind === "emi" ? "📅" : "🔄", title: r.name, sub: sub, amount: inr(r.amount), due: r.next_due_date, sort: r.next_due_date || "9999" });
-    });
     items.sort(function (a, b2) { return a.sort < b2.sort ? -1 : a.sort > b2.sort ? 1 : 0; });
     $("commitList").innerHTML = items.length ? items.map(function (x) {
       var dt = dueText(x.due);
       return '<div class="item"><div class="ico">' + x.icon + '</div><div class="grow"><div class="t1">' + esc(x.title) + '</div><div class="t2">' + esc(x.sub) +
         '</div></div><div><div class="amt" style="text-align:right">' + x.amount + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div></div>";
-    }).join("") : '<div class="empty">No open loans or EMIs. 🎉</div>';
+    }).join("") : '<div class="empty">No open loans. 🎉</div>';
 
-    // Goals
-    var goals = d.goals || [];
-    $("goalsCard").classList.toggle("hidden", !goals.length);
-    $("goalList").innerHTML = goals.map(function (g) {
+    // Savings goals (with target-date pacing)
+    var goals = d.savings_goals || d.goals || [];
+    $("goalCount").textContent = goals.length ? goals.length + (goals.length === 1 ? " goal" : " goals") : "";
+    $("goalList").innerHTML = goals.length ? goals.map(function (g) {
       var pct = Math.min(100, Math.max(0, g.pct_complete || 0));
-      return '<div class="bud"><div class="bar-top"><span class="name">🏆 ' + esc(g.name) + '</span><span class="amt">' + inr(g.saved_amount) + " / " + inr(g.target_amount) + '</span></div><div class="track"><div class="fill green" style="width:' + pct + '%"></div></div><div class="left">' + Math.round(pct) + "% saved" + (g.target_date ? " · by " + fmtDate(g.target_date) : "") + "</div></div>";
-    }).join("");
+      var remaining = g.remaining_amount != null ? g.remaining_amount : Math.max((g.target_amount || 0) - (g.saved_amount || 0), 0);
+      var meta = "";
+      var pace = "";
+      if (g.target_date) {
+        var dl = g.days_left != null ? g.days_left : daysUntil(g.target_date);
+        var dlCls = dl < 0 ? "late" : dl <= 7 ? "soon" : "";
+        var dlTxt = dl < 0 ? Math.abs(dl) + (Math.abs(dl) === 1 ? " day overdue" : " days overdue") : dl === 0 ? "Due today" : dl + (dl === 1 ? " day left" : " days left");
+        meta = '<div class="meta"><span class="pill">🎯 ' + esc(fmtDateY(g.target_date)) + '</span><span class="pill ' + dlCls + '">⏳ ' + esc(dlTxt) + "</span>" +
+          (state.scope === "all" && g.scope ? '<span class="pill">' + esc(cap(g.scope)) + "</span>" : "") + "</div>";
+        if (remaining <= 0) {
+          pace = '<div class="pace done">🎉 Goal reached!</div>';
+        } else if (g.daily_needed != null) {
+          pace = '<div class="pace">' + inr(g.daily_needed) + "/day · " + inr(g.weekly_needed) + "/week · " + inr(g.monthly_needed) + "/month</div>";
+        }
+      } else {
+        meta = '<div class="meta"><span class="pill">No target date</span>' +
+          (state.scope === "all" && g.scope ? '<span class="pill">' + esc(cap(g.scope)) + "</span>" : "") + "</div>";
+        if (remaining <= 0) pace = '<div class="pace done">🎉 Goal reached!</div>';
+      }
+      return '<div class="goal"><div class="bar-top"><span class="name">🏆 ' + esc(g.name) + '</span><span class="amt">' + inr(g.saved_amount) + " / " + inr(g.target_amount) + '</span></div>' +
+        '<div class="track"><div class="fill green" style="width:' + pct + '%"></div></div>' +
+        '<div class="left"><span>' + Math.round(pct) + "% saved</span><span>" + (remaining > 0 ? inr(remaining) + " to go" : "Completed") + "</span></div>" +
+        meta + pace + "</div>";
+    }).join("") : '<div class="empty">No savings goals yet. Send <b>add savings Arthur Function 30k</b> to the bot to start one.</div>';
+
+    // Subscriptions & EMIs
+    var recs = d.recurring_payments || d.recurring || [];
+    var monthlyTotal = recs.reduce(function (sum, r) {
+      var a = Number(r.amount) || 0;
+      var f = String(r.frequency || "monthly");
+      return sum + (f === "yearly" ? a / 12 : f === "quarterly" ? a / 3 : f === "weekly" ? a * 52 / 12 : a);
+    }, 0);
+    $("subTotal").textContent = recs.length ? "≈ " + inr(Math.round(monthlyTotal)) + "/mo" : "";
+    $("subList").innerHTML = recs.length ? recs.map(function (r) {
+      var isEmi = r.kind === "emi";
+      var sub = (isEmi ? "EMI" : "Subscription") + " · " + cap(r.frequency || "monthly");
+      if (isEmi && r.total_installments) sub += " · " + (r.paid_installments || 0) + "/" + r.total_installments + " paid";
+      if (state.scope === "all" && r.scope) sub += " · " + cap(r.scope);
+      var dt = r.next_due_date ? dueText(r.next_due_date) : { text: "No due date", cls: "" };
+      if (r.next_due_date && daysUntil(r.next_due_date) > 7) dt.text = "Next " + fmtDateY(r.next_due_date);
+      return '<div class="item"><div class="ico">' + (isEmi ? "📅" : "🔄") + '</div><div class="grow"><div class="t1">' + esc(r.name) +
+        '<span class="tag ' + (isEmi ? "emi" : "sub") + '">' + (isEmi ? "EMI" : "Sub") + '</span></div><div class="t2">' + esc(sub) +
+        '</div></div><div><div class="amt" style="text-align:right">' + inr(r.amount) + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div></div>";
+    }).join("") : '<div class="empty">No subscriptions or EMIs yet. Send <b>add subscription Netflix 199 due 5</b> to the bot.</div>';
+
+    // Upcoming reminders
+    var rems = d.reminders || [];
+    $("remCount").textContent = rems.length ? rems.length + " open" : "";
+    $("remList").innerHTML = rems.length ? rems.map(function (r) {
+      var n = r.days_until != null ? r.days_until : daysUntil(r.remind_date);
+      var cls = n == null ? "" : n < 0 ? "late" : n <= 3 ? "soon" : "";
+      var rel = n == null ? "" : n < 0 ? Math.abs(n) + (Math.abs(n) === 1 ? " day overdue" : " days overdue") : n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days";
+      return '<div class="item"><div class="ico">🔔</div><div class="grow"><div class="t1">' + esc(r.title || r.text) + '</div><div class="t2">' + esc(rel) +
+        '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div></div>";
+    }).join("") : '<div class="empty">No upcoming reminders. Send <b>remind me on Jan 5 to cancel Netflix</b> to the bot.</div>';
 
     // Transactions
     var tx = d.transactions || [];
