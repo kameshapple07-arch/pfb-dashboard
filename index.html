@@ -188,6 +188,32 @@
   .rem-date .d2 { font-size: 11px; color: var(--muted); white-space: nowrap; }
   .rem-date.soon .d1 { color: var(--amber); }
   .rem-date.late .d1 { color: var(--red); }
+  /* BB-26: PIN lock */
+  .dash-foot { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
+  .dash-foot button, .dash-foot a { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; text-decoration: none; }
+  .dash-foot button.on { color: var(--green); }
+  .pin-lock { position: fixed; inset: 0; z-index: 1000; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(20px + var(--safe-b)); overflow-y: auto; }
+  .pin-box { width: 100%; max-width: 320px; text-align: center; }
+  .pin-ico { font-size: 38px; line-height: 1; margin-bottom: 10px; }
+  .pin-box h1 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.2px; }
+  .pin-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; min-height: 20px; }
+  .pin-dots { display: flex; justify-content: center; gap: 16px; margin-bottom: 10px; }
+  .pin-dots i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--muted); transition: background .12s, border-color .12s; }
+  .pin-dots i.on { background: var(--accent); border-color: var(--accent); }
+  .pin-dots.shake { animation: pinShake .35s; }
+  @keyframes pinShake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .pin-msg { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 12px; }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pin-pad button { height: 66px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; transition: transform .06s, background .12s; }
+  .pin-pad button:active { transform: scale(.95); background: var(--card2); }
+  .pin-pad button.fn { font-size: 15px; font-weight: 700; color: var(--accent); background: none; border-color: transparent; }
+  .pin-pad button.bio { font-size: 26px; background: none; border-color: transparent; }
+  .pin-pad button:disabled { opacity: .4; }
+  .pin-pad button.pad-off { visibility: hidden; pointer-events: none; }
+  .pin-links { display: flex; justify-content: center; gap: 18px; margin-top: 18px; min-height: 22px; }
+  .pin-links button { color: var(--muted); font-size: 14px; font-weight: 600; padding: 4px 6px; }
+  .pin-links button.danger { color: var(--red); }
+  body.locked { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -276,6 +302,11 @@
     <div id="txnList"></div>
   </section>
 
+  <footer class="dash-foot">
+    <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
+    <a href="./privacy.html">Privacy Policy</a>
+  </footer>
+
   <button class="fab" id="fabBtn">+ Add</button>
 </main>
 
@@ -302,6 +333,31 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- BB-26: PIN / biometric lock overlay -->
+<div id="pinLock" class="pin-lock hidden" role="dialog" aria-modal="true" aria-label="Dashboard PIN lock">
+  <div class="pin-box">
+    <div class="pin-ico" id="pinIco">🔒</div>
+    <h1 id="pinTitle">Enter PIN</h1>
+    <p id="pinSub">Unlock your dashboard</p>
+    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-msg" id="pinMsg"></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" class="bio pad-off" data-k="bio" id="pinBio" aria-label="Unlock with Face ID or fingerprint">🫆</button><button type="button" class="fn pad-off" data-k="cancel" id="pinPadCancel">Cancel</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="fn" data-k="del" aria-label="Delete">⌫</button>
+    </div>
+    <div class="pin-links">
+      <button type="button" id="pinForgot" class="hidden">Forgot PIN?</button>
+      <button type="button" id="pinRemove" class="danger hidden">Remove PIN</button>
+      <button type="button" id="pinCancel" class="hidden">Cancel</button>
+    </div>
+  </div>
+</div>
+
 
 <script>
 (function () {
@@ -426,6 +482,7 @@
     var q = "?scope=" + encodeURIComponent(state.scope) + (state.month ? "&month=" + encodeURIComponent(state.month) : "");
     return api("GET", null, q).then(function (d) {
       state.data = d;
+      if (lockIfNeeded()) return; // BB-26: keep balances hidden until the PIN is entered
       render();
       show("app");
     }).catch(function (e) {
@@ -723,7 +780,225 @@
   $("saveBtn").addEventListener("click", saveTxn);
   $("retryBtn").addEventListener("click", function () { load(false); });
   document.addEventListener("visibilitychange", function () {
+    // BB-26: re-lock when the Dashboard was in the background for more than 60 seconds.
+    if (document.hidden) { pin.hiddenAt = Date.now(); return; }
+    if (pin.hasPin && pin.unlocked && pin.hiddenAt && Date.now() - pin.hiddenAt > 60000) {
+      pin.unlocked = false;
+      try { closeSheet(); } catch (e) {}
+      lockIfNeeded();
+    }
+    pin.hiddenAt = 0;
     if (!document.hidden && state.data && !$("sheet").classList.contains("show")) load(true);
+  });
+
+
+  // ---------- BB-26: optional PIN / biometric lock ----------
+  var pin = { mode: null, buf: "", first: "", current: "", busy: false, hasPin: false, unlocked: false, fails: 0, blockedUntil: 0, bioReady: false, hiddenAt: 0 };
+  var BIO_KEY = "pfb_bio_ok";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function bio() { return tg && tg.BiometricManager ? tg.BiometricManager : null; }
+  function initBio(cb) {
+    var b = bio();
+    if (!b || typeof b.init !== "function") { cb(false); return; }
+    try { b.init(function () { pin.bioReady = !!b.isBiometricAvailable; cb(pin.bioReady); }); } catch (e) { cb(false); }
+  }
+  function bioApproved() {
+    var b = bio();
+    if (lsGet(BIO_KEY) === "1") return true;
+    try { return !!(b && b.isBiometricTokenSaved && b.isAccessGranted); } catch (e) { return false; }
+  }
+  function bioLabel() {
+    var b = bio();
+    var t = b && b.biometricType;
+    return t === "face" ? "Face ID" : t === "finger" ? "Fingerprint" : "Face ID / Fingerprint";
+  }
+  function bioIcon() { var b = bio(); return b && b.biometricType === "face" ? "🙂" : "🫆"; }
+
+  function pinDots() {
+    var dots = $("pinDots").children;
+    for (var i = 0; i < 4; i++) dots[i].classList.toggle("on", i < pin.buf.length);
+  }
+  function pinScreen(mode) {
+    pin.mode = mode; pin.buf = "";
+    var T = {
+      unlock: ["Enter PIN", "Unlock your dashboard"],
+      setup1: ["Set a 4-digit PIN", "You'll enter it each time you open the Dashboard"],
+      setup2: ["Confirm your PIN", "Enter the same 4 digits again"],
+      change1: ["Enter current PIN", "Change your PIN"],
+      change2: ["Enter new PIN", "Choose 4 new digits"],
+      change3: ["Confirm new PIN", "Enter the same 4 digits again"],
+      remove: ["Enter current PIN", "Remove the PIN lock"]
+    }[mode];
+    $("pinTitle").textContent = T[0];
+    $("pinSub").textContent = T[1];
+    $("pinMsg").textContent = "";
+    $("pinIco").textContent = mode === "unlock" ? "🔒" : "🔐";
+    var settings = mode !== "unlock";
+    $("pinCancel").classList.toggle("hidden", !settings);
+    $("pinPadCancel").classList.toggle("pad-off", !settings);
+    $("pinRemove").classList.toggle("hidden", mode !== "change1");
+    $("pinForgot").classList.toggle("hidden", mode !== "unlock");
+    var showBio = mode === "unlock" && pin.bioReady && bioApproved();
+    $("pinBio").classList.toggle("pad-off", !showBio);
+    if (showBio) $("pinBio").textContent = bioIcon();
+    pinDots();
+    $("pinLock").classList.remove("hidden");
+    document.body.classList.add("locked");
+  }
+  function pinHide() {
+    $("pinLock").classList.add("hidden");
+    document.body.classList.remove("locked");
+    pin.mode = null; pin.buf = ""; pin.first = ""; pin.current = "";
+  }
+  function pinError(msg) {
+    $("pinMsg").textContent = msg;
+    var d = $("pinDots");
+    d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+    pin.buf = ""; pinDots();
+    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred("error"); } catch (e) {}
+  }
+  function updatePinBtn() {
+    var b = $("pinSettingsBtn");
+    b.textContent = pin.hasPin ? "🔒 PIN Lock: On" : "🔒 PIN Lock";
+    b.classList.toggle("on", pin.hasPin);
+  }
+  function unlockDone() {
+    pin.unlocked = true;
+    var offerBio = pin.bioReady && !bioApproved();
+    pinHide();
+    render();
+    show("app");
+    if (offerBio) offerBiometrics();
+  }
+  function offerBiometrics() {
+    var b = bio();
+    if (!b) return;
+    var enable = function () {
+      var save = function () {
+        try {
+          b.updateBiometricToken("pfb-bio-approved", function (ok) {
+            lsSet(BIO_KEY, "1");
+            toast(ok === false ? bioLabel() + " enabled on this device" : bioLabel() + " unlock enabled");
+          });
+        } catch (e) { lsSet(BIO_KEY, "1"); }
+      };
+      try {
+        if (!b.isAccessGranted && typeof b.requestAccess === "function") {
+          b.requestAccess({ reason: "Unlock your PFB Dashboard with " + bioLabel() }, function (granted) { if (granted) save(); });
+        } else save();
+      } catch (e) {}
+    };
+    try {
+      if (tg.showConfirm) tg.showConfirm("Enable " + bioLabel() + " unlock for your Dashboard?", function (ok) { if (ok) enable(); });
+    } catch (e) {}
+  }
+  function tryBiometric() {
+    var b = bio();
+    if (!b || pin.mode !== "unlock") return;
+    try {
+      b.authenticate({ reason: "Unlock your PFB Dashboard" }, function (ok) {
+        if (ok && pin.mode === "unlock") { haptic("ok"); unlockDone(); }
+        else if (!ok) $("pinMsg").textContent = "Use your PIN instead.";
+      });
+    } catch (e) {}
+  }
+  function pinSubmit() {
+    var v = pin.buf;
+    if (pin.busy) return;
+    if (pin.mode === "unlock") {
+      if (Date.now() < pin.blockedUntil) { pinError("Too many tries. Wait " + Math.ceil((pin.blockedUntil - Date.now()) / 1000) + "s."); return; }
+      pin.busy = true;
+      api("POST", { action: "verify_pin", pin: v }).then(function (r) {
+        pin.busy = false;
+        if (r.valid) { pin.fails = 0; haptic("ok"); unlockDone(); }
+        else {
+          pin.fails++;
+          if (pin.fails >= 5) { pin.blockedUntil = Date.now() + 30000; pin.fails = 0; pinError("Too many tries. Wait 30s."); }
+          else pinError("Wrong PIN. Try again.");
+        }
+      }).catch(function (e) { pin.busy = false; pinError(e.message); });
+    } else if (pin.mode === "setup1") {
+      pin.first = v; pinScreen("setup2");
+    } else if (pin.mode === "setup2") {
+      if (v !== pin.first) { pinScreen("setup1"); pinError("PINs didn't match. Start again."); return; }
+      pin.busy = true;
+      api("POST", { action: "set_pin", pin: v }).then(function () {
+        pin.busy = false; pin.hasPin = true; pin.unlocked = true; updatePinBtn();
+        pinHide(); haptic("ok"); toast("🔒 PIN lock is on");
+        if (pin.bioReady && !bioApproved()) offerBiometrics();
+      }).catch(function (e) { pin.busy = false; pinError(e.message); });
+    } else if (pin.mode === "change1") {
+      pin.busy = true;
+      api("POST", { action: "verify_pin", pin: v }).then(function (r) {
+        pin.busy = false;
+        if (r.valid) { pin.current = v; pinScreen("change2"); }
+        else pinError("Wrong PIN. Try again.");
+      }).catch(function (e) { pin.busy = false; pinError(e.message); });
+    } else if (pin.mode === "change2") {
+      pin.first = v; pinScreen("change3");
+    } else if (pin.mode === "change3") {
+      if (v !== pin.first) { pinScreen("change2"); pinError("PINs didn't match. Try again."); return; }
+      pin.busy = true;
+      api("POST", { action: "set_pin", pin: v, current_pin: pin.current }).then(function () {
+        pin.busy = false; pinHide(); haptic("ok"); toast("PIN changed");
+      }).catch(function (e) { pin.busy = false; pinError(e.message); });
+    } else if (pin.mode === "remove") {
+      pin.busy = true;
+      api("POST", { action: "remove_pin", pin: v }).then(function () {
+        pin.busy = false; pin.hasPin = false; updatePinBtn();
+        lsSet(BIO_KEY, null);
+        try { var b = bio(); if (b && b.isBiometricTokenSaved) b.updateBiometricToken("", function () {}); } catch (e) {}
+        pinHide(); haptic("ok"); toast("PIN lock removed");
+      }).catch(function (e) { pin.busy = false; pinError(e.message); });
+    }
+  }
+  function pinKey(k) {
+    if (!pin.mode) return;
+    if (k === "bio") { tryBiometric(); return; }
+    if (k === "cancel") { pinHide(); return; }
+    if (k === "del") { pin.buf = pin.buf.slice(0, -1); pinDots(); return; }
+    if (!/^\d$/.test(k) || pin.buf.length >= 4 || pin.busy) return;
+    pin.buf += k; pinDots(); haptic();
+    if (pin.buf.length === 4) setTimeout(pinSubmit, 120);
+  }
+  function lockIfNeeded() {
+    var d = state.data;
+    pin.hasPin = !!(d && d.has_pin);
+    updatePinBtn();
+    if (!pin.hasPin) { pin.unlocked = true; return false; }
+    if (pin.unlocked) return false;
+    show("loading");
+    $("loading").classList.add("hidden");
+    initBio(function () {
+      if (pin.unlocked) return;
+      if (pin.mode !== "unlock") pinScreen("unlock");
+      if (pin.bioReady && bioApproved()) setTimeout(tryBiometric, 250);
+    });
+    pinScreen("unlock");
+    return true;
+  }
+
+  $("pinPad").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-k]");
+    if (b) pinKey(b.dataset.k);
+  });
+  $("pinCancel").addEventListener("click", function () { pinHide(); });
+  $("pinRemove").addEventListener("click", function () { pinScreen("remove"); });
+  $("pinForgot").addEventListener("click", function () {
+    $("pinMsg").textContent = "";
+    var msg = "Forgot your PIN? Message @Km_finlog_2026_Bot and ask to reset your Dashboard PIN.";
+    try { if (tg.showAlert) tg.showAlert(msg); else alert(msg); } catch (e) { alert(msg); }
+  });
+  $("pinSettingsBtn").addEventListener("click", function () {
+    haptic();
+    pinScreen(pin.hasPin ? "change1" : "setup1");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!pin.mode) return;
+    if (/^\d$/.test(e.key)) pinKey(e.key);
+    else if (e.key === "Backspace") pinKey("del");
+    else if (e.key === "Escape" && pin.mode !== "unlock") pinHide();
   });
 
   // ---------- Start ----------
@@ -734,6 +1009,7 @@
   try { tg.ready(); tg.expand(); } catch (e) {}
   applyTheme();
   try { tg.onEvent("themeChanged", applyTheme); } catch (e) {}
+  initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
 })();
 </script>

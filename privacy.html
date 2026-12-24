@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Privacy Policy · PFB (Personal Finance Buddy)</title>
+<style>
+  :root { --bg: #0f1115; --card: #181b22; --text: #f2f4f8; --muted: #9aa3b2; --line: rgba(255,255,255,.08); --accent: #4f8cff; --green: #34d399; }
+  @media (prefers-color-scheme: light) { :root { --bg: #f4f6fa; --card: #ffffff; --text: #151922; --muted: #5d6675; --line: rgba(0,0,0,.08); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.6; padding: 18px 14px calc(40px + env(safe-area-inset-bottom, 0px)); }
+  main { max-width: 680px; margin: 0 auto; }
+  .back { display: inline-block; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+  h1 { font-size: 26px; letter-spacing: -.4px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; margin-bottom: 12px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  code { background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  .ok { color: var(--green); font-weight: 700; }
+  a { color: var(--accent); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./index.html">← Back to Dashboard</a>
+  <h1>Privacy Policy</h1>
+  <p class="sub">PFB (Personal Finance Buddy) · Telegram bot <a href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> and its Dashboard · Last updated: 24 December 2026</p>
+
+  <section>
+    <h2>Our promise</h2>
+    <p>PFB is a personal finance tracker. We store <b>only what you choose to log</b>, we never ask for your bank passwords, and we never sell your data.</p>
+  </section>
+
+  <section>
+    <h2>What data we store</h2>
+    <ul>
+      <li>Your Telegram user ID, and your Telegram username if you have one, so the bot knows which account is yours.</li>
+      <li>The entries you send: amounts, dates, categories, notes, accounts (for example "Mine (ICICI)"), transfers, budgets, loans, savings goals, subscriptions/EMIs and reminders.</li>
+      <li>Your settings, such as your salary-cycle day, plan tier, and whether the optional Dashboard PIN lock is on. The PIN itself is never stored; only a one-way hash of it is kept.</li>
+      <li>Voice notes, receipt photos and UPI screenshots are used only to read the expense in that moment. We do not keep the audio or image files.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What we never access</h2>
+    <ul>
+      <li><span class="ok">No bank passwords, UPI PINs, OTPs or card details.</span> PFB does not connect to your bank and cannot move money.</li>
+      <li>No reading of your other Telegram chats. The bot only sees messages you send to it.</li>
+      <li>No selling, renting or advertising use of your financial data.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Where your data lives and how it is protected</h2>
+    <ul>
+      <li>Data is stored in a Supabase (PostgreSQL) database. The Dashboard is hosted on GitHub Pages and talks only to our secure backend.</li>
+      <li><b>Row-Level Security (RLS)</b> keeps every user's rows separate, so one user can never read another user's data.</li>
+      <li>The Dashboard verifies Telegram's signed login data (<code>initData</code>) on every request, so only you can open your own Dashboard.</li>
+      <li>Secret keys and bot tokens are kept server-side and are never placed in the app.</li>
+      <li>The optional 4-digit PIN (and Face ID / fingerprint, where your phone supports it) adds a lock on your phone so others can't casually view your balances.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>AI parsing (Google Gemini)</h2>
+    <p>When you send a sentence, voice note, receipt or payment screenshot, its content is sent to Google's Gemini AI to turn it into a transaction (amount, category, account). Only that message is sent, not your history. Please avoid including sensitive details such as full account numbers in notes.</p>
+  </section>
+
+  <section>
+    <h2>Your rights and controls</h2>
+    <ul>
+      <li><code>/export</code>: download all your data as a CSV file.</li>
+      <li><code>/deleted</code>: see transactions you deleted in the last 30 days, and <code>/restore</code> to bring one back. After 30 days, deleted transactions are permanently removed.</li>
+      <li><code>/delete_account</code>: permanently wipe your account and all your data, after a confirmation step.</li>
+      <li>You can correct or delete any entry at any time from the bot or the Dashboard.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Payments</h2>
+    <p>Paid plans are activated manually or through a payment provider such as Razorpay. PFB never sees or stores your card or UPI credentials; the payment provider handles them.</p>
+  </section>
+
+  <section>
+    <h2>Changes and contact</h2>
+    <p>If this policy changes, we will update the date above. For privacy questions or data requests, message <a href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> on Telegram.</p>
+  </section>
+
+  <footer>PFB · Personal Finance Buddy</footer>
+</main>
+</body>
+</html>
