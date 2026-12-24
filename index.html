@@ -189,6 +189,13 @@
   .rem-date.soon .d1 { color: var(--amber); }
   .rem-date.late .d1 { color: var(--red); }
   /* BB-26: PIN lock */
+  /* BB-27: recently deleted + activity log */
+  .restore { flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--green); background: var(--card2); border: 1px solid var(--line); border-radius: 999px; padding: 7px 11px; white-space: nowrap; }
+  .restore:active { transform: scale(.96); }
+  .restore[disabled] { opacity: .5; }
+  .subh { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 14px 0 2px; }
+  .audit .ico { width: 30px; height: 30px; border-radius: 9px; font-size: 14px; }
+  .audit .t1 { font-weight: 600; font-size: 14px; }
   .dash-foot { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin: 18px 0 6px; }
   .dash-foot button, .dash-foot a { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; text-decoration: none; }
   .dash-foot button.on { color: var(--green); }
@@ -302,9 +309,16 @@
     <div id="txnList"></div>
   </section>
 
+  <section class="card" id="deletedCard">
+    <h2>🗑️ Recently Deleted (30 days) &amp; Activity <span id="delCount"></span></h2>
+    <div id="deletedList"></div>
+    <div class="subh">Activity log</div>
+    <div id="auditList"></div>
+  </section>
+
   <footer class="dash-foot">
     <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
-    <a href="./privacy.html">Privacy Policy</a>
+    <a href="./privacy.html" id="privacyLink">Privacy Policy</a>
   </footer>
 
   <button class="fab" id="fabBtn">+ Add</button>
@@ -656,11 +670,39 @@
       return '<div class="item" data-id="' + esc(t.id) + '"><div class="ico">' + iconFor(t) + '</div><div class="grow"><div class="t1">' + esc(title) + '</div><div class="t2">' + esc(meta) +
         '</div></div><div class="amt ' + cls + '">' + sign + inr(t.amount) + '</div><button class="del" data-del="' + esc(t.id) + '" aria-label="Delete">🗑️</button></div>';
     }).join("") : '<div class="empty">No transactions this month.</div>';
+    // BB-27: Recently deleted (30 days) & activity log
+    var deleted = d.deleted_transactions || [];
+    $("delCount").textContent = deleted.length ? deleted.length + " recoverable" : "";
+    $("deletedList").innerHTML = deleted.length ? deleted.map(function (t) {
+      var title = t.note || t.category || cap(t.type);
+      var cat = t.category && t.note ? t.category : null;
+      var meta = [fmtDate(t.date), cat, t.deleted_at ? "Deleted " + fmtTs(t.deleted_at) : null].filter(Boolean).join(" · ");
+      return '<div class="item"><div class="ico">🗑️</div><div class="grow"><div class="t1">' + esc(title) + '</div><div class="t2">' + esc(meta) +
+        '</div></div><div class="amt">' + inr(t.amount) + '</div><button type="button" class="restore" data-restore="' + esc(t.id) + '">♻️ Restore</button></div>';
+    }).join("") : '<div class="empty">Nothing deleted in the last 30 days. Deleted transactions stay here for 30 days so you can restore them.</div>';
+    var logs = d.audit_logs || [];
+    $("auditList").innerHTML = logs.length ? '<div class="audit">' + logs.map(function (a) {
+      var label = a.description || a.category || (a.type ? cap(a.type) : cap(a.entity_type || "entry"));
+      var verb, ico;
+      if (a.action === "soft_delete") { verb = "Deleted"; ico = "🗑️"; }
+      else if (a.action === "restore") { verb = "Restored"; ico = "♻️"; }
+      else { verb = cap(a.action); ico = "📝"; }
+      var what = verb + (a.amount != null ? " " + inr(a.amount) : "") + " · " + label;
+      var via = a.via ? " · " + String(a.via).replace(/_/g, " ") : "";
+      return '<div class="item"><div class="ico">' + ico + '</div><div class="grow"><div class="t1">' + esc(what) + '</div><div class="t2">' + esc(fmtTs(a.created_at) + via) + "</div></div></div>";
+    }).join("") + "</div>" : '<div class="empty">No activity yet. Deletes and restores will show up here.</div>';
+  }
+
+  function fmtTs(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   }
 
   // ---------- Delete ----------
   function confirmDelete(cb) {
-    var msg = "Delete this transaction? This can't be undone.";
+    var msg = "Delete this transaction? You can restore it within 30 days from Recently Deleted below.";
     if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) {
       tg.showConfirm(msg, function (ok) { if (ok) cb(); });
     } else if (window.confirm(msg)) cb();
@@ -669,7 +711,7 @@
     confirmDelete(function () {
       api("POST", { action: "delete_transaction", id: id }).then(function () {
         haptic("ok");
-        toast("Deleted");
+        toast("Deleted · restore within 30 days");
         return load(true);
       }).catch(function (e) { toast(e.message); });
     });
@@ -754,6 +796,35 @@
     var b = e.target.closest("[data-del]");
     if (b) deleteTxn(b.dataset.del);
   });
+  // BB-27: 1-tap restore from Recently Deleted
+  $("deletedList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-restore]");
+    if (!b || b.disabled) return;
+    b.disabled = true;
+    api("POST", { action: "restore_tx", id: b.dataset.restore }).then(function () {
+      haptic("ok");
+      toast("♻️ Restored");
+      return load(true);
+    }).catch(function (err) { b.disabled = false; toast(err.message); });
+  });
+
+  // BB-27: open the Privacy Policy in the same Mini App view, carrying Telegram's launch params
+  // so "Back to Dashboard" can reopen the dashboard without losing the session.
+  (function () {
+    var a = $("privacyLink");
+    if (!a) return;
+    a.addEventListener("click", function (e) {
+      var h = location.hash || "";
+      if (!h) {
+        try {
+          var st = JSON.parse(sessionStorage.getItem("__telegram__initParams") || "null");
+          if (st && st.tgWebAppData) h = "#" + Object.keys(st).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(st[k]); }).join("&");
+        } catch (err) {}
+      }
+      e.preventDefault();
+      location.href = "./privacy.html" + h;
+    });
+  })();
   $("fabBtn").addEventListener("click", openSheet);
   $("backdrop").addEventListener("click", closeSheet);
   $("typeSeg").addEventListener("click", function (e) {

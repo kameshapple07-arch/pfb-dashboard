@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>Privacy Policy · PFB (Personal Finance Buddy)</title>
 <style>
   :root { --bg: #0f1115; --card: #181b22; --text: #f2f4f8; --muted: #9aa3b2; --line: rgba(255,255,255,.08); --accent: #4f8cff; --green: #34d399; }
@@ -22,14 +23,16 @@
   code { background: rgba(127,127,127,.15); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
   .ok { color: var(--green); font-weight: 700; }
   a { color: var(--accent); }
+  .back-bottom { display: inline-block; margin-top: 8px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .back-wrap { text-align: center; margin-top: 6px; }
   footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 18px; }
 </style>
 </head>
 <body>
 <main>
-  <a class="back" href="./index.html">← Back to Dashboard</a>
+  <a class="back" data-back href="./index.html">← Back to Dashboard</a>
   <h1>Privacy Policy</h1>
-  <p class="sub">PFB (Personal Finance Buddy) · Telegram bot <a href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> and its Dashboard · Last updated: 24 December 2026</p>
+  <p class="sub">PFB (Personal Finance Buddy) · Telegram bot <a class="bot-link" href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> and its Dashboard · Last updated: 24 December 2026</p>
 
   <section>
     <h2>Our promise</h2>
@@ -88,10 +91,66 @@
 
   <section>
     <h2>Changes and contact</h2>
-    <p>If this policy changes, we will update the date above. For privacy questions or data requests, message <a href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> on Telegram.</p>
+    <p>If this policy changes, we will update the date above. For privacy questions or data requests, message <a class="bot-link" href="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a> on Telegram.</p>
   </section>
 
+  <div class="back-wrap"><a class="back-bottom" data-back href="./index.html">← Back to Dashboard</a></div>
   <footer>PFB · Personal Finance Buddy</footer>
 </main>
+<script>
+(function () {
+  "use strict";
+  var BOT_URL = "https://t.me/Km_finlog_2026_Bot";
+  var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  // Inside Telegram, the SDK restores launch params from sessionStorage when the URL has no hash.
+  var inTelegram = !!(tg && (tg.initData || (tg.platform && tg.platform !== "unknown")));
+
+  function tgHash() {
+    var h = location.hash || "";
+    if (h && h.indexOf("tgWebAppData") >= 0) return h;
+    try {
+      var st = JSON.parse(sessionStorage.getItem("__telegram__initParams") || "null");
+      if (st && st.tgWebAppData) {
+        return "#" + Object.keys(st).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(st[k]); }).join("&");
+      }
+    } catch (e) {}
+    return h;
+  }
+
+  if (tg) {
+    try { tg.ready(); } catch (e) {}
+    try {
+      var p = tg.themeParams || {};
+      var root = document.documentElement.style;
+      if (p.secondary_bg_color || p.bg_color) root.setProperty("--bg", p.secondary_bg_color || p.bg_color);
+      if (p.bg_color || p.section_bg_color) root.setProperty("--card", p.section_bg_color || p.bg_color);
+      if (p.text_color) root.setProperty("--text", p.text_color);
+      if (p.hint_color) root.setProperty("--muted", p.hint_color);
+      if (p.link_color) root.setProperty("--accent", p.link_color);
+    } catch (e) {}
+  }
+
+  // Back to Dashboard: same WebView, keep Telegram launch params so the dashboard stays signed in.
+  var backs = document.querySelectorAll("[data-back]");
+  for (var i = 0; i < backs.length; i++) {
+    backs[i].addEventListener("click", function (e) {
+      e.preventDefault();
+      location.href = "./index.html" + tgHash();
+    });
+  }
+
+  // Bot links: inside Telegram use openTelegramLink (plain t.me navigation is blocked in the Mini App WebView).
+  var bots = document.querySelectorAll("a.bot-link");
+  for (var j = 0; j < bots.length; j++) {
+    bots[j].addEventListener("click", function (e) {
+      if (inTelegram && tg && typeof tg.openTelegramLink === "function") {
+        e.preventDefault();
+        try { tg.openTelegramLink(BOT_URL); } catch (err) { location.href = BOT_URL; }
+      }
+      // Normal browser: follow href="https://t.me/Km_finlog_2026_Bot".
+    });
+  }
+})();
+</script>
 </body>
 </html>
