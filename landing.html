@@ -160,6 +160,13 @@
   .install { display: none; margin-top: 14px; font-size: 13px; color: var(--muted); }
   .install.show { display: block; }
   .install button { font: inherit; font-weight: 700; cursor: pointer; border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px; padding: 7px 12px; }
+  /* BB-32: Telegram deep-link + copy handle */
+  .copy-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 14px; }
+  .copy-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font: inherit; font-size: 13.5px; font-weight: 700; color: var(--text); background: var(--card); border: 1px solid rgba(79,140,255,.35); cursor: pointer; }
+  .copy-pill b { color: #93c5fd; }
+  .copy-pill.done { border-color: rgba(52,211,153,.6); color: var(--green); }
+  .copy-pill:active { transform: scale(.97); }
+  .copy-hint { font-size: 12px; color: var(--muted); text-align: center; max-width: 320px; }
 </style>
 </head>
 <body>
@@ -170,7 +177,7 @@
       <a class="hide-sm" href="#demo">Demo</a>
       <a class="hide-sm" href="#plans">Plans</a>
       <a class="hide-sm" href="#security">Security</a>
-      <a class="nav-cta" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener">Start Free</a>
+      <a class="nav-cta tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free</a>
     </div>
   </nav>
 
@@ -180,7 +187,11 @@
       <h1>Track your money in 5 seconds—just <span class="grad">text, speak, or snap</span> a UPI screenshot.</h1>
       <p class="lead">Your conversational AI finance tracker inside Telegram. Zero spreadsheets, zero friction.</p>
       <div class="cta-row">
-        <a class="btn-primary" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener">🚀 Start Free on Telegram</a>
+        <a class="btn-primary tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>
+      </div>
+      <div class="copy-row">
+        <button type="button" class="copy-pill" id="copyBot" data-copy="@Km_finlog_2026_Bot">📋 Copy <b>@Km_finlog_2026_Bot</b></button>
+        <span class="copy-hint">Button didn't open Telegram? Copy the bot name and paste it in Telegram search.</span>
       </div>
       <div class="pills">
         <span class="pill">💬 WhatsApp — Coming Soon</span>
@@ -247,7 +258,7 @@
   <div class="final">
     <h2>Start tracking in 5 seconds</h2>
     <p>Open PFB on Telegram and send your first expense. It's free.</p>
-    <a class="btn-primary" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener">🚀 Start Free on Telegram</a>
+    <a class="btn-primary tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>
     <div class="install" id="installRow"><button type="button" id="installBtn">📲 Add PFB to Home Screen</button></div>
   </div>
 </div>
@@ -263,7 +274,7 @@
     </div>
     <div class="foot-bottom">
       <span>© 2026 PFB — Personal Finance Buddy</span>
-      <span><a href="./privacy.html">Privacy Policy</a> · <a href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener">@Km_finlog_2026_Bot</a></span>
+      <span><a href="./privacy.html">Privacy Policy</a> · <a class="tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a></span>
     </div>
   </div>
 </footer>
@@ -295,7 +306,7 @@
       var per = (p.tier !== "free" && c > 1) ? "≈ " + fmtINR(Math.round(price / c)) + " / month" : "";
       var tag = p.tier === "pro" ? '<span class="pop-tag">Popular</span>' : (p.tier === "premium" ? '<span class="soon-pill">Coming Soon (WhatsApp + ChatGPT)</span>' : "");
       var action = "";
-      if (p.tier === "free") action = '<a class="plan-free" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener">🚀 Start Free on Telegram</a>';
+      if (p.tier === "free") action = '<a class="plan-free tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>';
       if (p.tier === "pro") action = '<a class="plan-buy" href="' + PRO_LINKS[c] + '" target="_blank" rel="noopener">⚡ Subscribe to Pro · ' + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></a>";
       if (p.tier === "premium") action = '<div class="plan-soon">Coming Soon (WhatsApp + ChatGPT)</div>';
       return '<div class="pcard ' + p.tier + '"><div class="top-row">' + badge(p.tier) + tag + "</div>" +
@@ -328,6 +339,51 @@
     if (!deferred) return;
     deferred.prompt();
     deferred.userChoice.then(function () { deferred = null; $("installRow").classList.remove("show"); });
+  });
+  // BB-32: open Telegram app directly (some Indian networks time out on t.me); fall back to t.me if the app didn't open.
+  var BOT = "Km_finlog_2026_Bot";
+  var TG_APP = "tg://resolve?domain=" + BOT;
+  var TG_WEB = "https://t.me/" + BOT;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a.tg-open") : null;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+    e.preventDefault();
+    var left = false;
+    function mark() { left = true; }
+    document.addEventListener("visibilitychange", mark);
+    window.addEventListener("pagehide", mark);
+    var started = Date.now();
+    try { window.location.href = TG_APP; } catch (err) {}
+    setTimeout(function () {
+      document.removeEventListener("visibilitychange", mark);
+      window.removeEventListener("pagehide", mark);
+      if (!left && !document.hidden && Date.now() - started < 4000) {
+        window.location.href = a.getAttribute("data-fallback") || TG_WEB;
+      }
+    }, 1600);
+  });
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  var copyBtn = $("copyBot");
+  if (copyBtn) copyBtn.addEventListener("click", function () {
+    var text = copyBtn.getAttribute("data-copy") || ("@" + BOT);
+    function done(ok) {
+      copyBtn.classList.toggle("done", ok);
+      copyBtn.innerHTML = ok ? "✅ Copied <b>" + text + "</b> — paste in Telegram search" : "Copy manually: <b>" + text + "</b>";
+      setTimeout(function () { copyBtn.classList.remove("done"); copyBtn.innerHTML = "📋 Copy <b>" + text + "</b>"; }, 3500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else done(fallbackCopy(text));
   });
 })();
 </script>

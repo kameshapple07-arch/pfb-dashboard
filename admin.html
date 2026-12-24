@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f172a">
+<meta name="robots" content="noindex, nofollow">
+<title>PFB Admin — Standalone Control Panel</title>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --card2: #20242e; --text: #f2f4f8; --muted: #9aa3b2;
+    --line: rgba(255,255,255,.07); --accent: #4f8cff; --green: #34d399; --amber: #fbbf24; --red: #f87171;
+    --radius: 18px; --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 15px; line-height: 1.45;
+    background-image: radial-gradient(700px 400px at 10% -10%, rgba(245,158,11,.10), transparent 60%), radial-gradient(700px 400px at 95% 0%, rgba(79,140,255,.12), transparent 60%); background-repeat: no-repeat; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px calc(28px + var(--safe-b)); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+  .brand img { width: 36px; height: 36px; border-radius: 10px; }
+  .brand small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .signout { padding: 7px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; font-weight: 700; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 16px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 2px; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  input { width: 100%; padding: 13px 14px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-size: 16px; outline: none; }
+  input:focus { border-color: rgba(79,140,255,.6); }
+  input.code { letter-spacing: 8px; text-align: center; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .primary { width: 100%; margin-top: 14px; padding: 13px; border-radius: 12px; border: 0; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(135deg, #4f8cff, #2563eb); }
+  .primary:disabled { opacity: .55; }
+  .linkbtn { background: none; border: 0; color: #93c5fd; font-size: 13px; font-weight: 700; padding: 8px 4px; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .msg { margin-top: 12px; font-size: 13px; padding: 10px 12px; border-radius: 10px; }
+  .msg.err { color: #fecaca; background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.3); }
+  .msg.ok { color: #bbf7d0; background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3); }
+  .note { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
+
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .refresh { padding: 7px 12px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+  .kpi { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 4px; text-align: center; }
+  .kpi .v { font-size: 17px; font-weight: 800; }
+  .kpi .k { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; margin-top: 2px; }
+  .kpi.pro .v { color: #60a5fa; } .kpi.premium .v { color: #fbbf24; } .kpi.free .v { color: #cbd5e1; }
+  .adm-h { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 6px 0 8px; display: flex; justify-content: space-between; }
+  .adm-user { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .adm-user .r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .adm-user .uid { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .adm-user .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .adm-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .adm-acts button { padding: 8px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; background: var(--card); border: 1px solid var(--line); color: var(--text); }
+  .adm-acts button.cur { opacity: .45; }
+  .adm-acts button[data-tier="pro"] { color: #93c5fd; }
+  .adm-acts button[data-tier="premium"] { color: #fcd34d; }
+  .adm-acts button:disabled { opacity: .4; }
+  .plan { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; letter-spacing: .8px; padding: 3px 8px; border-radius: 999px; border: 1px solid #cbd5e1; background: #334155; color: #f1f5f9; white-space: nowrap; }
+  .plan.pro { border-color: #60a5fa; background: rgba(37,99,235,.35); color: #dbeafe; }
+  .plan.premium { border-color: #fbbf24; background: rgba(180,83,9,.4); color: #fef3c7; }
+  .adm-pay { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .adm-pay:last-child { border-bottom: 0; }
+  .adm-pay .t2 { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .adm-pay .amt { font-weight: 800; }
+  .adm-stats { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
+  .empty { padding: 18px 8px; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .toast { position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); transform: translateX(-50%) translateY(20px); background: #111827; border: 1px solid var(--line); color: var(--text); padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 50; max-width: 90vw; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 360px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img src="./icon-192.png" alt="PFB logo"><span>PFB Admin<small>Standalone Control Panel</small></span></div>
+    <button type="button" class="signout hidden" id="signOutBtn">Sign out</button>
+  </div>
+
+  <!-- Login -->
+  <section class="card hidden" id="loginCard">
+    <h1>🛡️ Admin sign-in</h1>
+    <p class="sub">Enter your admin email. We'll send you a one-time code (and a magic link) — no password needed.</p>
+
+    <div id="emailStep">
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com">
+      <button type="button" class="primary" id="sendBtn">Send code</button>
+    </div>
+
+    <div id="codeStep" class="hidden">
+      <label for="codeInput">6-digit code sent to <span id="sentTo"></span></label>
+      <input id="codeInput" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <button type="button" class="primary" id="verifyBtn">Verify &amp; sign in</button>
+      <div class="row-between">
+        <button type="button" class="linkbtn" id="changeEmailBtn">← Use a different email</button>
+        <button type="button" class="linkbtn" id="resendBtn">Resend code</button>
+      </div>
+      <p class="note">Or tap the magic link in the same email to sign in directly.</p>
+    </div>
+    <div id="loginMsg" class="msg hidden"></div>
+  </section>
+
+  <!-- Not admin -->
+  <section class="card hidden" id="deniedCard">
+    <h1>🚫 Admin access only</h1>
+    <p class="sub" id="deniedMsg">This account is not a PFB admin.</p>
+  </section>
+
+  <!-- Loading -->
+  <section class="card hidden" id="bootCard"><div class="empty">Loading…</div></section>
+
+  <!-- Admin panel -->
+  <section class="card hidden" id="panelCard">
+    <div class="panel-head">
+      <div><h2>🛡️ Admin Control Panel</h2><div class="sub" style="margin:0" id="panelSub">Users, plans &amp; payments</div></div>
+      <button type="button" class="refresh" id="refreshBtn">↻ Refresh</button>
+    </div>
+    <div id="adminBody"><div class="empty">Loading…</div></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JV-zVYpupq3UXZ0RyEowg";
+  var API = SUPABASE_URL + "/functions/v1/dashboard-api";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var sb = null;
+  var session = null;
+  var pendingEmail = "";
+  var adminData = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function inr(n) {
+    n = Number(n) || 0;
+    return "₹" + Math.abs(n).toLocaleString("en-IN", { maximumFractionDigits: Math.abs(n) % 1 ? 2 : 0 });
+  }
+  function fmtDT(iso) {
+    if (!iso) return "";
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return "";
+    return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+  function showOnly(id) {
+    ["loginCard", "deniedCard", "bootCard", "panelCard"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
+    $("signOutBtn").classList.toggle("hidden", !(session && id !== "loginCard"));
+  }
+  function loginMsg(text, kind) {
+    var m = $("loginMsg");
+    if (!text) { m.className = "msg hidden"; m.textContent = ""; return; }
+    m.className = "msg " + (kind || "err");
+    m.textContent = text;
+  }
+
+  function api(body) {
+    if (!session || !session.access_token) return Promise.reject(new Error("Please sign in."));
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + session.access_token, "apikey": SUPABASE_ANON_KEY },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.ok === false) {
+          var err = new Error(j.error || ("Request failed (" + r.status + ")"));
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+
+  // ---------- Login flow ----------
+  function showEmailStep() {
+    $("emailStep").classList.remove("hidden");
+    $("codeStep").classList.add("hidden");
+  }
+  function showCodeStep() {
+    $("emailStep").classList.add("hidden");
+    $("codeStep").classList.remove("hidden");
+    $("sentTo").textContent = pendingEmail;
+    setTimeout(function () { $("codeInput").focus(); }, 50);
+  }
+  function sendCode() {
+    var email = ($("emailInput").value || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { loginMsg("Please enter a valid email address."); return; }
+    loginMsg("");
+    $("sendBtn").disabled = true; $("resendBtn").disabled = true;
+    var redirect = location.origin + location.pathname;
+    sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: redirect } }).then(function (res) {
+      $("sendBtn").disabled = false; $("resendBtn").disabled = false;
+      if (res.error) {
+        var msg = res.error.message || "Couldn't send the code.";
+        if (/signups not allowed|user not found/i.test(msg)) msg = "This email isn't registered for PFB admin.";
+        loginMsg(msg);
+        return;
+      }
+      pendingEmail = email;
+      showCodeStep();
+      loginMsg("Code sent. Check your inbox (and spam folder).", "ok");
+    }).catch(function (e) {
+      $("sendBtn").disabled = false; $("resendBtn").disabled = false;
+      loginMsg(e.message || "Couldn't send the code.");
+    });
+  }
+  function verifyCode() {
+    var code = ($("codeInput").value || "").replace(/\D/g, "");
+    if (code.length !== 6) { loginMsg("Enter the 6-digit code from the email."); return; }
+    loginMsg("");
+    $("verifyBtn").disabled = true;
+    sb.auth.verifyOtp({ email: pendingEmail, token: code, type: "email" }).then(function (res) {
+      $("verifyBtn").disabled = false;
+      if (res.error) { loginMsg(res.error.message || "Invalid or expired code."); return; }
+      session = res.data && res.data.session;
+      if (session) afterSignIn();
+    }).catch(function (e) {
+      $("verifyBtn").disabled = false;
+      loginMsg(e.message || "Couldn't verify the code.");
+    });
+  }
+  $("sendBtn").addEventListener("click", sendCode);
+  $("resendBtn").addEventListener("click", sendCode);
+  $("verifyBtn").addEventListener("click", verifyCode);
+  $("changeEmailBtn").addEventListener("click", function () { loginMsg(""); showEmailStep(); });
+  $("emailInput").addEventListener("keydown", function (e) { if (e.key === "Enter") sendCode(); });
+  $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyCode(); });
+  $("signOutBtn").addEventListener("click", function () {
+    sb.auth.signOut().catch(function () {}).then(function () {
+      session = null; adminData = null;
+      $("adminBody").innerHTML = '<div class="empty">Loading…</div>';
+      showEmailStep(); loginMsg("");
+      showOnly("loginCard");
+    });
+  });
+
+  // ---------- Admin panel (same as the in-Telegram Admin tab) ----------
+  function tierOf(t) { t = String(t || "free").toLowerCase(); return ["free", "pro", "premium"].indexOf(t) < 0 ? "free" : t; }
+  var TIER_RANK = { free: 0, pro: 1, premium: 2 };
+  function miniBadge(t) { t = tierOf(t); return '<span class="plan ' + t + '">' + t.toUpperCase() + "</span>"; }
+
+  function renderAdmin() {
+    var a = adminData;
+    if (!a) { $("adminBody").innerHTML = '<div class="empty">Loading…</div>'; return; }
+    var tc = a.tier_counts || {}, st = a.stats || {};
+    var html = '<div class="kpi-grid">' +
+      '<div class="kpi"><div class="v">' + (tc.total || 0) + '</div><div class="k">Users</div></div>' +
+      '<div class="kpi free"><div class="v">' + (tc.free || 0) + '</div><div class="k">Free</div></div>' +
+      '<div class="kpi pro"><div class="v">' + (tc.pro || 0) + '</div><div class="k">Pro</div></div>' +
+      '<div class="kpi premium"><div class="v">' + (tc.premium || 0) + '</div><div class="k">Premium</div></div>' +
+      '<div class="kpi"><div class="v">' + (st.total_transactions || 0) + '</div><div class="k">Txns</div></div></div>';
+    var users = a.users || [];
+    html += '<div class="adm-h"><span>Users</span><span>' + users.length + "</span></div>";
+    html += users.length ? users.map(function (u) {
+      var t = tierOf(u.plan_tier);
+      var meta = [];
+      if (u.username) meta.push("@" + u.username);
+      if (t !== "free") meta.push(u.plan_expires_at ? "till " + fmtDT(u.plan_expires_at) : "no expiry");
+      if (u.created_at) meta.push("joined " + fmtDT(u.created_at));
+      if (u.is_admin) meta.push("🛡️ admin");
+      var id = esc(String(u.telegram_user_id));
+      function btn(tier, days, label) {
+        return '<button type="button" data-uid="' + id + '" data-tier="' + tier + '" data-days="' + days + '" data-cur="' + t + '"' + (t === tier ? ' class="cur"' : "") + ">" + label + "</button>";
+      }
+      return '<div class="adm-user"><div class="r1"><div class="uid">' + id + '</div>' + miniBadge(t) + '</div>' +
+        '<div class="meta">' + esc(meta.join(" · ")) + '</div><div class="adm-acts">' +
+        btn("free", 0, "Free") + btn("pro", 30, "Pro 30d") + btn("premium", 30, "Premium 30d") + "</div></div>";
+    }).join("") : '<div class="empty">No users yet.</div>';
+    var pays = a.recent_payments || [];
+    html += '<div class="adm-h" style="margin-top:16px"><span>Recent Razorpay Payments</span><span>' + (pays.length || "") + "</span></div>";
+    html += pays.length ? pays.map(function (p) {
+      var amt = p.amount != null ? inr(p.amount) : (p.amount_paise != null ? inr(Number(p.amount_paise) / 100) : "");
+      var who = p.telegram_user_id ? "TG " + p.telegram_user_id : "Telegram ID not sent";
+      var bits = [p.plan_tier ? String(p.plan_tier).toUpperCase() : "", p.days ? p.days + "d" : "", who, fmtDT(p.created_at)].filter(Boolean);
+      return '<div class="adm-pay"><div><div>' + esc(String(p.event || "payment")) + (p.auto_upgraded ? " · ✅ auto-upgraded" : "") + '</div><div class="t2">' + esc(bits.join(" · ")) + '</div></div><div class="amt">' + amt + "</div></div>";
+    }).join("") : '<div class="empty">No live payments yet.</div>';
+    html += '<div class="adm-stats">Active goals: ' + (st.active_goals || 0) + " · Active subscriptions/EMIs: " + (st.active_recurring || 0) + "</div>";
+    $("adminBody").innerHTML = html;
+  }
+
+  function loadAdmin() {
+    return api({ action: "admin_overview" }).then(function (a) {
+      adminData = a;
+      renderAdmin();
+      showOnly("panelCard");
+    }).catch(function (e) {
+      if (e.status === 403) {
+        $("deniedMsg").textContent = "This email is signed in, but it isn't linked to a PFB admin account.";
+        showOnly("deniedCard");
+      } else if (e.status === 401) {
+        session = null;
+        showOnly("loginCard");
+        loginMsg(e.message || "Please sign in again.");
+      } else {
+        showOnly("panelCard");
+        $("adminBody").innerHTML = '<div class="empty">' + esc(e.message || "Couldn't load admin data.") + "</div>";
+      }
+    });
+  }
+  $("refreshBtn").addEventListener("click", function () { loadAdmin(); });
+
+  $("adminBody").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-uid]");
+    if (!btn) return;
+    var uid = btn.getAttribute("data-uid"), tier = btn.getAttribute("data-tier"), days = Number(btn.getAttribute("data-days")) || 0;
+    var cur = btn.getAttribute("data-cur") || "free";
+    var me = adminData && adminData.viewer_telegram_user_id != null ? String(adminData.viewer_telegram_user_id) : null;
+    var ownRow = false;
+    if (me) ownRow = me === String(uid);
+    else {
+      var u = ((adminData && adminData.users) || []).filter(function (x) { return String(x.telegram_user_id) === String(uid); })[0];
+      ownRow = !!(u && u.is_admin);
+    }
+    if (ownRow && TIER_RANK[tier] < TIER_RANK[cur]) {
+      if (!confirm("This is your own admin account. Change it from " + cur.toUpperCase() + " to " + tier.toUpperCase() + "?")) return;
+    }
+    var all = $("adminBody").querySelectorAll("button[data-uid]");
+    for (var i = 0; i < all.length; i++) all[i].disabled = true;
+    api({ action: "admin_upgrade", telegram_user_id: Number(uid), plan_tier: tier, days: days }).then(function () {
+      toast("✅ " + uid + " → " + tier.toUpperCase() + (days ? " (" + days + "d)" : ""));
+      return loadAdmin();
+    }).catch(function (err) {
+      toast(err.message || "Update failed");
+      renderAdmin();
+    });
+  });
+
+  function afterSignIn() {
+    showOnly("bootCard");
+    loadAdmin();
+  }
+
+  // ---------- Boot ----------
+  function boot() {
+    if (!window.supabase || !window.supabase.createClient) {
+      showOnly("loginCard");
+      loginMsg("Couldn't load the sign-in library. Check your internet connection and reload.");
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "pfb_admin_auth" }
+    });
+    var hashErr = /error_description=([^&]+)/.exec(location.hash || "");
+    showOnly("bootCard");
+    sb.auth.getSession().then(function (res) {
+      session = res && res.data ? res.data.session : null;
+      if (location.hash && /access_token=|error/.test(location.hash)) {
+        try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+      }
+      if (session) { afterSignIn(); return; }
+      showOnly("loginCard");
+      if (hashErr) loginMsg(decodeURIComponent(hashErr[1].replace(/\+/g, " ")));
+    }).catch(function () { showOnly("loginCard"); });
+    sb.auth.onAuthStateChange(function (event, s) {
+      if (event === "SIGNED_IN" && s && (!session || session.access_token !== s.access_token)) {
+        session = s;
+        afterSignIn();
+      } else if (event === "TOKEN_REFRESHED" && s) {
+        session = s;
+      } else if (event === "SIGNED_OUT") {
+        session = null;
+      }
+    });
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
