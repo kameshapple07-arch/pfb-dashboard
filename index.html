@@ -356,6 +356,34 @@
   .hbar .bar-top .amt { font-size: 12px; }
   .hbar .track { height: 7px; }
   .ptag { font-size: 10px; font-weight: 700; color: var(--muted); background: var(--card2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+
+  /* BB-35: Custom range + share-of-total vs budget/trend pills */
+  .ptag.direct { font-style: italic; opacity: .85; border-style: dashed; }
+  .custom-range { display: flex; align-items: flex-end; gap: 8px; background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px 9px; margin: -2px 0 12px; }
+  .custom-range label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .custom-range input[type=date] { width: 100%; min-width: 0; box-sizing: border-box; height: 34px; padding: 4px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; color-scheme: dark; }
+  .custom-range .cr-sep { flex: 0 0 auto; color: var(--muted); font-size: 14px; padding-bottom: 8px; }
+  .pill-legend { font-size: 11px; color: var(--muted); margin: -2px 0 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill-legend .lg { display: inline-block; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; line-height: 16px; }
+  .hbar .bar-top { align-items: center; }
+  .hbar .bar-top .name { flex: 1 1 auto; }
+  .hbar .bar-top .name .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hbar .hright { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; }
+  .hbar .hvals { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; white-space: nowrap; }
+  .hbar .hvals .amtline { white-space: nowrap; }
+  .hbar .hvals .amt { font-size: 12px; color: var(--text); font-weight: 700; }
+  .hbar .hvals .share { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hbar .hvals .bud { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .spill { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 50px; box-sizing: border-box; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; line-height: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; border: 1px solid transparent; }
+  .spill.up { color: #fca5a5; background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.28); }
+  .spill.down { color: #6ee7b7; background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.28); }
+  .spill.flat { color: var(--muted); background: rgba(154,163,178,.12); border-color: rgba(154,163,178,.22); }
+  .spill.new { color: #cbd5e1; background: rgba(100,116,139,.22); border-color: rgba(148,163,184,.3); }
+  .spill.b-green { color: #6ee7b7; background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.28); }
+  .spill.b-amber { color: #fcd34d; background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.3); }
+  .spill.b-red { color: #fca5a5; background: rgba(248,113,113,.16); border-color: rgba(248,113,113,.32); }
+  @media (max-width: 400px) { .custom-range { gap: 5px; padding: 8px 7px 9px; } .custom-range input[type=date] { font-size: 12px; padding: 4px 3px; } .custom-range input[type=date]::-webkit-calendar-picker-indicator { padding: 0; margin: 0 0 0 2px; } }
+  @media (max-width: 340px) { .hbar .hright { gap: 5px; } .spill { min-width: 44px; padding: 2px 5px; } }
 </style>
 </head>
 <body>
@@ -412,17 +440,24 @@
       <button type="button" role="tab" data-tf="week" aria-selected="false">Week</button>
       <button type="button" role="tab" data-tf="month" class="on" aria-selected="true">Month</button>
       <button type="button" role="tab" data-tf="year" aria-selected="false">Year</button>
+      <button type="button" role="tab" data-tf="custom" aria-selected="false">Custom</button>
     </div>
     <div class="period-nav" id="periodNav" aria-label="Choose period">
       <button type="button" class="pn-btn" id="periodPrev" aria-label="Previous period">&#8249;</button>
       <div class="pn-label" id="periodLabel" aria-live="polite"></div>
       <button type="button" class="pn-btn" id="periodNext" aria-label="Next period">&#8250;</button>
     </div>
+    <div class="custom-range hidden" id="customRange" aria-label="Custom date range">
+      <label>From<input type="date" id="customFrom" aria-label="From date"></label>
+      <span class="cr-sep" aria-hidden="true">&#8594;</span>
+      <label>To<input type="date" id="customTo" aria-label="To date"></label>
+    </div>
     <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Chart view">
       <button type="button" role="tab" data-view="category" class="on" aria-selected="true">Category</button>
       <button type="button" role="tab" data-view="subcategory" aria-selected="false">Sub-category</button>
     </div>
     <div class="ch-range" id="chartsRange"></div>
+    <div class="pill-legend" id="pillLegend"></div>
     <div id="chartCats"></div>
     <div id="chartBudgetWrap">
       <div class="ch-sub second">Budget vs Actual</div>
@@ -1377,7 +1412,8 @@
 
   // ---------- BB-32: Notion-style toggle charts (timeframe + Category/Sub-category view) ----------
   var TF_KEY = "pfb_chart_tf", VIEW_KEY = "pfb_chart_view";
-  var TF_LABEL = { week: "this week", month: "this month", year: "this year" };
+  var TF_LABEL = { week: "this week", month: "this month", year: "this year", custom: "in this range" };
+  var CUSTOM_KEY = "pfb_chart_custom"; // BB-35: remembered { from, to }
   var chartOffset = 0; // 0 = current period, -1 = one week/month/year back, etc. (never > 0)
   function chartTf() { try { var v = localStorage.getItem(TF_KEY); return TF_LABEL[v] ? v : "month"; } catch (e) { return "month"; } }
   function chartView() { try { return localStorage.getItem(VIEW_KEY) === "subcategory" ? "subcategory" : "category"; } catch (e) { return "category"; } }
@@ -1414,6 +1450,10 @@
     var today = isoToday();
     var u = d.user || {};
     var ty = today.slice(0, 4);
+    if (tf === "custom") {
+      var cr = customRange();
+      return { start: cr.from, end: cr.to, label: rangeLabel(cr.from, cr.to) };
+    }
     if (tf === "week") {
       var wEnd = isoAdd(today, 7 * offset), wStart = isoAdd(wEnd, -6);
       var wCross = wStart.slice(0, 4) !== wEnd.slice(0, 4);
@@ -1433,6 +1473,41 @@
     }
     return { start: c.start, end: c.end, label: label };
   }
+  function isIso(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z")); }
+  function daysBetween(a, b) { return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 86400000); }
+  function rangeLabel(a, b) {
+    var cross = a.slice(0, 4) !== b.slice(0, 4);
+    if (a === b) return shortD(a, true);
+    return shortD(a, cross || a.slice(0, 4) !== isoToday().slice(0, 4)) + " – " + shortD(b, true);
+  }
+  // BB-35: custom range, default = last 14 days (today and the 13 days before).
+  function customRange() {
+    var today = isoToday(), from = isoAdd(today, -13), to = today;
+    try {
+      var v = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "null");
+      if (v && isIso(v.from) && isIso(v.to)) { from = v.from; to = v.to; }
+    } catch (e) {}
+    if (from > to) { var t = from; from = to; to = t; }
+    return { from: from, to: to };
+  }
+  function saveCustomRange(from, to) { try { localStorage.setItem(CUSTOM_KEY, JSON.stringify({ from: from, to: to })); } catch (e) {} }
+  // Previous matching period: previous 7 days (Week), previous salary cycle (Month),
+  // previous calendar year (Year), previous N days right before From (Custom).
+  function prevWindow(tf, win, d) {
+    if (tf === "week") return { start: isoAdd(win.start, -7), end: isoAdd(win.start, -1) };
+    if (tf === "year") { var y = Number(win.start.slice(0, 4)) - 1; return { start: y + "-01-01", end: y + "-12-31" }; }
+    if (tf === "custom") {
+      var n = daysBetween(win.start, win.end) + 1;
+      var pe = isoAdd(win.start, -1);
+      return { start: isoAdd(pe, -(n - 1)), end: pe };
+    }
+    var cd = Math.min(28, Math.max(1, Math.floor(Number((d.user || {}).cycle_day) || 1)));
+    return cycleFor(win.start, cd, -1);
+  }
+  function prevLabel(tf) {
+    return tf === "week" ? "previous week" : tf === "year" ? "previous year" : tf === "custom" ? "previous period" : "previous month";
+  }
+
   function chartRows(d) {
     if (Array.isArray(d.chart_transactions)) return d.chart_transactions;
     return null; // older API: fall back to the month breakdown
@@ -1442,23 +1517,48 @@
     rows.forEach(function (r) {
       var k = keyFn(r);
       if (!k) return;
-      if (!map[k.key]) { map[k.key] = { name: k.name, parent: k.parent || null, amount: 0 }; order.push(k.key); }
+      if (!map[k.key]) { map[k.key] = { key: k.key, name: k.name, parent: k.parent || null, direct: !!k.direct, amount: 0 }; order.push(k.key); }
       map[k.key].amount += Number(r.amount) || 0;
     });
     return order.map(function (k) { return map[k]; }).filter(function (g) { return g.amount > 0; })
       .sort(function (a, b) { return b.amount - a.amount; });
   }
-  function hbarsHtml(groups, total, withParent) {
+  // BB-35: status pill for one row. Budget pill when this category has a budget (Month + Category,
+  // current loaded cycle); otherwise trend vs the previous matching period.
+  function statusPillHtml(g, ctx) {
+    var lim = ctx.budgets ? ctx.budgets[g.name] : 0;
+    if (lim > 0) {
+      var bp = (g.amount / lim) * 100;
+      var bc = bp > 100 ? "b-red" : bp >= 80 ? "b-amber" : "b-green";
+      return { budget: true, html: '<span class="bud">' + inr(g.amount) + " / " + inr(lim) + '</span>',
+        pill: '<span class="spill ' + bc + '" title="' + Math.round(bp) + '% of budget">' + Math.round(bp) + "% of budget</span>" };
+    }
+    var prev = ctx.prev ? (ctx.prev[g.key] || 0) : 0;
+    var title = ' title="vs ' + esc(ctx.prevName) + '"';
+    if (prev <= 0) return { budget: false, html: "", pill: '<span class="spill new"' + title + ">New</span>" };
+    var ch = Math.round(((g.amount - prev) / prev) * 100);
+    if (ch > 0) return { budget: false, html: "", pill: '<span class="spill up"' + title + ">&#9650; +" + ch + "%</span>" };
+    if (ch < 0) return { budget: false, html: "", pill: '<span class="spill down"' + title + ">&#9660; " + ch + "%</span>" };
+    return { budget: false, html: "", pill: '<span class="spill flat"' + title + ">0%</span>" };
+  }
+  function hbarsHtml(groups, total, withParent, ctx) {
     var max = groups.length ? groups[0].amount : 0;
-    return '<div class="hbars">' + groups.map(function (g, i) {
+    var anyBudget = false;
+    var html = groups.map(function (g, i) {
       var pct = total > 0 ? Math.round((g.amount / total) * 100) : 0;
       var w = max > 0 ? Math.max((g.amount / max) * 100, 2) : 0;
       var color = CHART_COLORS[i % CHART_COLORS.length];
-      return '<div class="hbar"><div class="bar-top"><span class="name"><i style="background:' + color + '"></i>' + esc(g.name) +
-        (withParent && g.parent ? '<span class="ptag">' + esc(g.parent) + "</span>" : "") +
-        '</span><span class="amt">' + inr(g.amount) + " · " + pct + '%</span></div>' +
+      var st = ctx ? statusPillHtml(g, ctx) : null;
+      if (st && st.budget) anyBudget = true;
+      var tag = "";
+      if (withParent && g.parent) tag = '<span class="ptag' + (g.direct ? " direct" : "") + '">' + esc(g.parent) + "</span>";
+      return '<div class="hbar"><div class="bar-top"><span class="name"><i style="background:' + color + '"></i><span class="nm">' + esc(g.name) + "</span>" + tag +
+        '</span><span class="hright"><span class="hvals"><span class="amtline"><span class="amt">' + inr(g.amount) + '</span><span class="share"> · ' + pct + "% of total</span></span>" +
+        (st ? st.html : "") + "</span>" + (st ? st.pill : "") + "</span></div>" +
         '<div class="track"><div class="fill" style="width:' + w.toFixed(1) + '%;background:' + color + '"></div></div></div>';
-    }).join("") + "</div>";
+    }).join("");
+    if (ctx) ctx.anyBudget = anyBudget;
+    return '<div class="hbars">' + html + "</div>";
   }
   function donutHtml(groups, total) {
     var R = 52, C = 2 * Math.PI * R, off = 0;
@@ -1506,12 +1606,35 @@
   $("periodPrev").addEventListener("click", function () { stepPeriod(-1); });
   $("periodNext").addEventListener("click", function () { stepPeriod(1); });
 
+  // BB-35: Custom From/To pickers recalc immediately.
+  function onCustomDate() {
+    var f = $("customFrom").value, t = $("customTo").value;
+    var cur = customRange();
+    if (!isIso(f)) f = cur.from;
+    if (!isIso(t)) t = cur.to;
+    if (f > t) {
+      // keep the range valid: the edited side wins, the other side follows it
+      if (this && this.id === "customFrom") t = f; else f = t;
+    }
+    saveCustomRange(f, t);
+    renderCharts();
+  }
+  $("customFrom").addEventListener("change", onCustomDate);
+  $("customTo").addEventListener("change", onCustomDate);
+
   function renderCharts() {
     var d = state.data;
     if (!d || !chartsOn()) return;
     syncChartControls();
     var tf = chartTf(), vw = chartView();
     var win = chartWindow(tf, d, chartOffset);
+    var isCustom = tf === "custom";
+    $("periodNav").classList.toggle("hidden", isCustom);
+    $("customRange").classList.toggle("hidden", !isCustom);
+    if (isCustom) {
+      if ($("customFrom").value !== win.start) $("customFrom").value = win.start;
+      if ($("customTo").value !== win.end) $("customTo").value = win.end;
+    }
     $("periodLabel").textContent = win.label;
     $("periodNext").disabled = chartOffset >= 0;
     var pn = tf === "week" ? "week" : tf === "year" ? "year" : "month";
@@ -1530,32 +1653,64 @@
     }
     var total = rows.reduce(function (a, r) { return a + (Number(r.amount) || 0); }, 0);
     $("chartsTotal").textContent = inr(total);
-    $("chartsPeriod").textContent = chartOffset === 0 ? "spent " + TF_LABEL[tf] : "spent · " + win.label;
+    $("chartsPeriod").textContent = (chartOffset === 0 && !isCustom) ? "spent " + TF_LABEL[tf] : "spent · " + win.label;
     $("chartsRange").textContent = rows.length + (rows.length === 1 ? " expense" : " expenses");
 
+    // BB-35: previous-period totals per group + category budgets for the status pills.
+    var u2 = d.user || {};
+    var budgetMode = vw === "category" && tf === "month" && chartOffset === 0 &&
+      (!u2.cycle_start || (u2.cycle_start === win.start && u2.cycle_end === win.end));
+    var budgetsMap = null;
+    if (budgetMode) {
+      budgetsMap = {};
+      (((d.budgets || {}).categories) || []).forEach(function (x) {
+        var nm = String(x.category_name || ""), lim = Number(x.limit_amount) || 0;
+        if (lim > 0) budgetsMap[nm] = (budgetsMap[nm] || 0) + lim; // "Parent › Sub" budgets only match their own label
+      });
+    }
+    var pw = prevWindow(tf, win, d);
+    var ctx = { budgets: budgetsMap, prev: null, prevName: prevLabel(tf), anyBudget: false };
+    var catKey = function (r) { var n = r.category || "Uncategorised"; return { key: n, name: n }; };
+    var subKey = function (r) {
+      var cat = r.category || "Uncategorised";
+      if (r.subcategory) return { key: "s\u0000" + r.subcategory + "\u0000" + cat, name: r.subcategory, parent: cat };
+      return { key: "g\u0000" + cat, name: cat, parent: "Direct", direct: true };
+    };
+
+    if (all) {
+      var prevRows = all.filter(function (r) { var dt = String(r.transaction_date || "").slice(0, 10); return dt >= pw.start && dt <= pw.end; });
+      var pg = groupSum(prevRows, vw === "category" ? catKey : subKey);
+      ctx.prev = {};
+      pg.forEach(function (g) { ctx.prev[g.key] = g.amount; });
+    }
+
     if (vw === "category") {
-      var cats = groupSum(rows, function (r) { var n = r.category || "Uncategorised"; return { key: n, name: n }; });
+      var cats = groupSum(rows, catKey);
       if (!cats.length || total <= 0) {
         $("chartCats").innerHTML = '<div class="empty">No spending recorded for ' + esc(win.label) + ' yet.</div>';
       } else {
-        $("chartCats").innerHTML = donutHtml(cats, total) + hbarsHtml(cats, total, false);
+        $("chartCats").innerHTML = donutHtml(cats, total) + hbarsHtml(cats, total, false, ctx);
       }
     } else {
-      // Every expense appears: without a sub-category it is grouped as "<Category> (General)".
-      var subs = groupSum(rows, function (r) {
-        var cat = r.category || "Uncategorised";
-        if (r.subcategory) return { key: "s\u0000" + r.subcategory + "\u0000" + cat, name: r.subcategory, parent: cat };
-        return { key: "g\u0000" + cat, name: cat + " (General)", parent: "General" };
-      });
+      // Every expense appears: without a sub-category the category itself is shown with a "Direct" tag.
+      var subs = groupSum(rows, subKey);
       if (!subs.length || total <= 0) {
         $("chartCats").innerHTML = '<div class="empty">No spending recorded for ' + esc(win.label) + ' yet.</div>';
       } else {
-        $("chartCats").innerHTML = hbarsHtml(subs, total, true);
+        $("chartCats").innerHTML = hbarsHtml(subs, total, true, ctx);
       }
     }
 
+    var lg = $("pillLegend");
+    if (!rows.length || total <= 0) lg.innerHTML = "";
+    else {
+      var trendTxt = "change vs " + esc(prevLabel(tf)) + " (" + esc(rangeLabel(pw.start, pw.end)) + ")";
+      lg.innerHTML = ctx.anyBudget
+        ? '<span>Coloured pill on the right: budget pill = share of that category\'s budget · ' + trendTxt + " for categories without a budget</span>"
+        : '<span>Coloured pill on the right: ' + trendTxt + " · grey % beside ₹ = share of total spend</span>";
+    }
+
     // Budget vs Actual: only in Category view for the Month timeframe (budgets are monthly).
-    var u2 = d.user || {};
     var showBudgets = vw === "category" && tf === "month" && (!u2.cycle_start || (u2.cycle_start === win.start && u2.cycle_end === win.end));
     $("chartBudgetWrap").classList.toggle("hidden", !showBudgets);
     if (!showBudgets) return;
