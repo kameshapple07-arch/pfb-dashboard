@@ -275,6 +275,59 @@
   .pin-links button { color: var(--muted); font-size: 14px; font-weight: 600; padding: 4px 6px; }
   .pin-links button.danger { color: var(--red); }
   body.locked { overflow: hidden; }
+
+  /* BB-31: charts toggle */
+  .charts-toggle-row { display: flex; justify-content: flex-end; margin: -2px 2px 10px; }
+  .charts-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 700; transition: color .15s, border-color .15s; }
+  .charts-toggle .sw { position: relative; width: 30px; height: 17px; border-radius: 999px; background: var(--card2); border: 1px solid var(--line); transition: background .15s; }
+  .charts-toggle .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+  .charts-toggle.on { color: var(--text); border-color: rgba(79,140,255,.45); }
+  .charts-toggle.on .sw { background: var(--accent); border-color: var(--accent); }
+  .charts-toggle.on .sw::after { transform: translateX(13px); background: #fff; }
+  .ch-sub { font-size: 12px; font-weight: 800; color: var(--text); margin: 4px 0 10px; letter-spacing: .2px; }
+  .ch-sub.second { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut { position: relative; flex: 0 0 132px; width: 132px; height: 132px; }
+  .donut svg { width: 132px; height: 132px; transform: rotate(-90deg); }
+  .donut .mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .donut .mid b { font-size: 15px; font-weight: 800; }
+  .donut .mid small { font-size: 10px; color: var(--muted); }
+  .legend { flex: 1; min-width: 0; }
+  .legend .lg { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-bottom: 6px; }
+  .legend .lg i { width: 9px; height: 9px; border-radius: 3px; flex: 0 0 auto; }
+  .legend .lg .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend .lg .vl { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bva { margin-bottom: 11px; }
+  .bva:last-child { margin-bottom: 0; }
+  .bva .pct { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  /* BB-31: admin */
+  .admin-pill { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #fde68a; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.4); }
+  .admin-pill:active { transform: scale(.94); }
+  .admin-sheet { z-index: 35; }
+  .admin-backdrop { z-index: 34; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; }
+  .kpi { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 4px; text-align: center; }
+  .kpi .v { font-size: 17px; font-weight: 800; }
+  .kpi .k { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; margin-top: 2px; }
+  .kpi.pro .v { color: #60a5fa; } .kpi.premium .v { color: #fbbf24; } .kpi.free .v { color: #cbd5e1; }
+  .adm-h { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 6px 0 8px; display: flex; justify-content: space-between; }
+  .adm-user { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+  .adm-user .r1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .adm-user .uid { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .adm-user .plan { font-size: 10px; padding: 3px 8px; }
+  .adm-user .meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .adm-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .adm-acts button { padding: 7px 4px; border-radius: 9px; font-size: 12px; font-weight: 800; background: var(--card); border: 1px solid var(--line); color: var(--text); }
+  .adm-acts button.cur { opacity: .45; }
+  .adm-acts button[data-tier="pro"] { color: #93c5fd; }
+  .adm-acts button[data-tier="premium"] { color: #fcd34d; }
+  .adm-acts button:disabled { opacity: .4; }
+  .adm-pay { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .adm-pay:last-child { border-bottom: 0; }
+  .adm-pay .t2 { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .adm-pay .amt { font-weight: 800; }
+  .adm-stats { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
+  @media (max-width: 360px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } .donut-wrap { flex-direction: column; align-items: stretch; } .donut { align-self: center; } }
 </style>
 </head>
 <body>
@@ -304,6 +357,7 @@
       <div class="hello">Hi, <span id="userName">there</span> 👋<small id="monthLabel"></small></div>
       <div>
         <div class="top-actions">
+          <button type="button" class="admin-pill hidden" id="adminBtn" aria-haspopup="dialog" aria-controls="adminSheet">🛡️ Admin</button>
           <button type="button" class="plan free" id="planBadge" title="Plans &amp; Pricing" aria-haspopup="dialog" aria-controls="plansSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z"/></svg><span id="planBadgeText">FREE</span><span class="chev" aria-hidden="true">▾</span></button>
           <div class="month"><input type="month" id="monthInput" aria-label="Month"></div>
         </div>
@@ -316,6 +370,18 @@
       <button data-scope="family">Family</button>
     </div>
   </header>
+
+  <div class="charts-toggle-row">
+    <button type="button" class="charts-toggle" id="chartsToggle" aria-pressed="false" aria-controls="chartsCard"><span>📊 Show Charts</span><span class="sw" aria-hidden="true"></span></button>
+  </div>
+
+  <section class="card hidden" id="chartsCard">
+    <h2>Spending Charts <span id="chartsPeriod"></span></h2>
+    <div class="ch-sub">Category-wise Spending</div>
+    <div id="chartCats"></div>
+    <div class="ch-sub second">Budget vs Actual</div>
+    <div id="chartBudgets"></div>
+  </section>
 
   <section class="card hero">
     <div class="lbl">Total Balance</div>
@@ -422,6 +488,18 @@
 
 
 <!-- BB-26: PIN / biometric lock overlay -->
+<!-- BB-31: Admin Control Panel (admins only) -->
+<div class="backdrop admin-backdrop" id="adminBackdrop"></div>
+<div class="sheet admin-sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="handle"></div>
+  <div class="plans-head">
+    <div><h2 id="adminTitle">🛡️ Admin Control Panel</h2><div class="sub" id="adminSub">Users, plans &amp; payments</div></div>
+    <button type="button" class="plans-close" id="adminClose" aria-label="Close">✕</button>
+  </div>
+  <div id="adminBody"><div class="empty">Loading…</div></div>
+  <button type="button" class="plans-done" id="adminDone">Done</button>
+</div>
+
 <div id="pinLock" class="pin-lock hidden" role="dialog" aria-modal="true" aria-label="Dashboard PIN lock">
   <div class="pin-box">
     <div class="pin-ico" id="pinIco">🔒</div>
@@ -608,6 +686,7 @@
     $("budMonth").textContent = custom ? d.user.cycle_label : "";
     $("budMonth").classList.toggle("cycle", !!custom);
     $("monthInput").value = state.month || "";
+    applyAdminFlag(); // BB-31
 
     // Plan tier badge
     var tier = String(d.plan_tier || (d.user && d.user.plan_tier) || "free").toLowerCase();
@@ -765,6 +844,7 @@
       var via = a.via ? " · " + String(a.via).replace(/_/g, " ") : "";
       return '<div class="item"><div class="ico">' + ico + '</div><div class="grow"><div class="t1">' + esc(what) + '</div><div class="t2">' + esc(fmtTs(a.created_at) + via) + "</div></div></div>";
     }).join("") + "</div>" : '<div class="empty">No activity yet. Deletes and restores will show up here.</div>';
+    renderCharts(); // BB-31
   }
 
   function fmtTs(ts) {
@@ -773,6 +853,7 @@
     if (isNaN(d.getTime())) return "";
     return d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   }
+
 
   // ---------- Delete ----------
   function confirmDelete(cb) {
@@ -1228,6 +1309,167 @@
     else if (e.key === "Backspace") pinKey("del");
     else if (e.key === "Escape" && pin.mode !== "unlock") pinHide();
   });
+
+
+  // ---------- BB-31: Charts toggle (OFF by default, remembered in localStorage) ----------
+  var CHART_KEY = "pfb_show_charts";
+  var CHART_COLORS = ["#4f8cff", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c", "#22d3ee", "#f87171", "#a3e635", "#94a3b8"];
+  function chartsOn() { try { return localStorage.getItem(CHART_KEY) === "1"; } catch (e) { return false; } }
+  function setChartsOn(on) {
+    try { localStorage.setItem(CHART_KEY, on ? "1" : "0"); } catch (e) {}
+    var t = $("chartsToggle");
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-pressed", on ? "true" : "false");
+    $("chartsCard").classList.toggle("hidden", !on);
+    if (on) renderCharts();
+  }
+  $("chartsToggle").addEventListener("click", function () {
+    setChartsOn(!chartsOn());
+    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (e) {}
+  });
+
+  function renderCharts() {
+    var d = state.data;
+    if (!d || !chartsOn()) return;
+    $("chartsPeriod").textContent = $("sumMonth").textContent || "";
+    var s = d.summary || {};
+    var bd = (s.category_breakdown || []).filter(function (c) { return Number(c.amount) > 0; });
+    var total = bd.reduce(function (a, c) { return a + Number(c.amount); }, 0);
+    if (!bd.length || total <= 0) {
+      $("chartCats").innerHTML = '<div class="empty">No spending recorded for this period yet.</div>';
+    } else {
+      var R = 52, C = 2 * Math.PI * R, off = 0;
+      var segs = bd.map(function (c, i) {
+        var frac = Number(c.amount) / total;
+        var len = frac * C;
+        var draw = Math.max(len - (bd.length > 1 ? 1.5 : 0), 0.5);
+        var seg = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + CHART_COLORS[i % CHART_COLORS.length] + '" stroke-width="18" stroke-dasharray="' + draw.toFixed(2) + ' ' + (C - draw).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + esc(c.name) + "</title></circle>";
+        off += len;
+        return seg;
+      }).join("");
+      var legend = bd.map(function (c, i) {
+        var pct = Math.round((Number(c.amount) / total) * 100);
+        return '<div class="lg"><i style="background:' + CHART_COLORS[i % CHART_COLORS.length] + '"></i><span class="nm">' + esc(c.name) + '</span><span class="vl">' + inr(c.amount) + " · " + pct + "%</span></div>";
+      }).join("");
+      $("chartCats").innerHTML = '<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 132 132" role="img" aria-label="Category-wise spending">' +
+        '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="var(--card2)" stroke-width="18"></circle>' + segs + '</svg>' +
+        '<div class="mid"><b>' + inr(total) + '</b><small>spent</small></div></div><div class="legend">' + legend + "</div></div>";
+    }
+
+    // Budget vs Actual
+    var b = d.budgets || {};
+    var rows = (b.overall || []).concat(b.categories || []);
+    if (!rows.length) {
+      $("chartBudgets").innerHTML = '<div class="empty">No budgets set for this period yet. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
+    } else {
+      $("chartBudgets").innerHTML = rows.map(function (x) {
+        var limit = Number(x.limit_amount) || 0, spent = Number(x.spent) || 0;
+        var pct = limit > 0 ? (spent / limit) * 100 : (spent > 0 ? 100 : 0);
+        var cls = spent > limit ? "red" : pct >= 80 ? "amber" : "green";
+        var note = spent > limit ? "Over by " + inr(spent - limit) : inr(Math.max(limit - spent, 0)) + " left";
+        return '<div class="bva"><div class="bar-top"><span class="name">' + (x.is_overall ? "🎯 " : "") + esc(x.category_name) +
+          (state.scope === "all" && x.scope ? '<span class="tag">' + esc(x.scope) + "</span>" : "") +
+          '</span><span class="amt">' + inr(spent) + " / " + inr(limit) + '</span></div>' +
+          '<div class="track"><div class="fill ' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>' +
+          '<div class="pct">' + Math.round(pct) + "% used · " + note + "</div></div>";
+      }).join("");
+    }
+  }
+
+  // ---------- BB-31: Admin Control Panel (only when is_admin === true) ----------
+  var adminData = null;
+  function applyAdminFlag() {
+    var isAdmin = !!(state.data && state.data.is_admin === true);
+    $("adminBtn").classList.toggle("hidden", !isAdmin);
+    if (!isAdmin) closeAdmin();
+  }
+  function fmtDT(v) {
+    if (!v) return "";
+    var dt = new Date(v);
+    if (isNaN(dt.getTime())) return String(v);
+    return dt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+  }
+  function tierOf(t) { t = String(t || "free").toLowerCase(); return ["free", "pro", "premium"].indexOf(t) < 0 ? "free" : t; }
+  function miniBadge(t) { t = tierOf(t); return '<span class="plan ' + t + '">' + tierBadgeHtml(t, false) + "</span>"; }
+  function renderAdmin() {
+    var a = adminData;
+    if (!a) { $("adminBody").innerHTML = '<div class="empty">Loading…</div>'; return; }
+    var tc = a.tier_counts || {}, st = a.stats || {};
+    var html = '<div class="kpi-grid">' +
+      '<div class="kpi"><div class="v">' + (tc.total || 0) + '</div><div class="k">Users</div></div>' +
+      '<div class="kpi free"><div class="v">' + (tc.free || 0) + '</div><div class="k">Free</div></div>' +
+      '<div class="kpi pro"><div class="v">' + (tc.pro || 0) + '</div><div class="k">Pro</div></div>' +
+      '<div class="kpi premium"><div class="v">' + (tc.premium || 0) + '</div><div class="k">Premium</div></div>' +
+      '<div class="kpi"><div class="v">' + (st.total_transactions || 0) + '</div><div class="k">Txns</div></div></div>';
+    var users = a.users || [];
+    html += '<div class="adm-h"><span>Users</span><span>' + users.length + "</span></div>";
+    html += users.length ? users.map(function (u) {
+      var t = tierOf(u.plan_tier);
+      var meta = [];
+      if (u.username) meta.push("@" + u.username);
+      if (t !== "free") meta.push(u.plan_expires_at ? "till " + fmtDT(u.plan_expires_at) : "no expiry");
+      if (u.created_at) meta.push("joined " + fmtDT(u.created_at));
+      if (u.is_admin) meta.push("🛡️ admin");
+      var id = esc(String(u.telegram_user_id));
+      function btn(tier, days, label) {
+        return '<button type="button" data-uid="' + id + '" data-tier="' + tier + '" data-days="' + days + '"' + (t === tier && tier === "free" ? ' class="cur"' : "") + ">" + label + "</button>";
+      }
+      return '<div class="adm-user"><div class="r1"><div class="uid">' + id + '</div>' + miniBadge(t) + '</div>' +
+        '<div class="meta">' + esc(meta.join(" · ")) + '</div><div class="adm-acts">' +
+        btn("free", 0, "Free") + btn("pro", 30, "Pro 30d") + btn("premium", 30, "Premium") + "</div></div>";
+    }).join("") : '<div class="empty">No users yet.</div>';
+    var pays = a.recent_payments || [];
+    html += '<div class="adm-h" style="margin-top:16px"><span>Recent Razorpay Payments</span><span>' + (pays.length || "") + "</span></div>";
+    html += pays.length ? pays.map(function (p) {
+      var amt = p.amount != null ? inr(p.amount) : (p.amount_paise != null ? inr(Number(p.amount_paise) / 100) : "");
+      var who = p.telegram_user_id ? "TG " + p.telegram_user_id : "Telegram ID not sent";
+      var bits = [p.plan_tier ? String(p.plan_tier).toUpperCase() : "", p.days ? p.days + "d" : "", who, fmtDT(p.created_at)].filter(Boolean);
+      return '<div class="adm-pay"><div><div>' + esc(String(p.event || "payment")) + (p.auto_upgraded ? " · ✅ auto-upgraded" : "") + '</div><div class="t2">' + esc(bits.join(" · ")) + '</div></div><div class="amt">' + amt + "</div></div>";
+    }).join("") : '<div class="empty">No live payments yet.</div>';
+    html += '<div class="adm-stats">Active goals: ' + (st.active_goals || 0) + " · Active subscriptions/EMIs: " + (st.active_recurring || 0) + "</div>";
+    $("adminBody").innerHTML = html;
+  }
+  function loadAdmin() {
+    return api("POST", { action: "admin_overview" }).then(function (a) {
+      adminData = a;
+      renderAdmin();
+    }).catch(function (e) {
+      $("adminBody").innerHTML = '<div class="empty">' + esc(e.message || "Couldn't load admin data.") + "</div>";
+    });
+  }
+  function openAdmin() {
+    if (!(state.data && state.data.is_admin === true)) return;
+    $("adminBackdrop").classList.add("show");
+    $("adminSheet").classList.add("show");
+    loadAdmin();
+  }
+  function closeAdmin() {
+    $("adminBackdrop").classList.remove("show");
+    $("adminSheet").classList.remove("show");
+  }
+  $("adminBtn").addEventListener("click", openAdmin);
+  $("adminClose").addEventListener("click", closeAdmin);
+  $("adminDone").addEventListener("click", closeAdmin);
+  $("adminBackdrop").addEventListener("click", closeAdmin);
+  $("adminBody").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-uid]");
+    if (!btn) return;
+    var uid = btn.getAttribute("data-uid"), tier = btn.getAttribute("data-tier"), days = Number(btn.getAttribute("data-days")) || 0;
+    var all = $("adminBody").querySelectorAll("button[data-uid]");
+    for (var i = 0; i < all.length; i++) all[i].disabled = true;
+    api("POST", { action: "admin_upgrade", telegram_user_id: Number(uid), plan_tier: tier, days: days }).then(function () {
+      toast("✅ " + uid + " → " + tier.toUpperCase() + (days ? " (" + days + "d)" : ""));
+      return loadAdmin();
+    }).then(function () {
+      load(true); // refresh own badge if the admin changed their own plan
+    }).catch(function (err) {
+      toast(err.message || "Update failed");
+      renderAdmin();
+    });
+  });
+
+  // BB-31: initialise charts toggle state
+  setChartsOn(chartsOn());
 
   // ---------- Start ----------
   if (!initData) {
