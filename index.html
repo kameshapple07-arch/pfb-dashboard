@@ -211,6 +211,11 @@
   .pcard.premium li::before { color: #fbbf24; }
   .cur-tag { font-size: 10px; font-weight: 800; letter-spacing: .6px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.1); color: var(--text); text-transform: uppercase; }
   .pop-tag { font-size: 10px; font-weight: 800; letter-spacing: .6px; padding: 3px 8px; border-radius: 999px; background: rgba(37,99,235,.22); color: #93c5fd; text-transform: uppercase; }
+  /* BB-29: live Razorpay Pro subscribe button + Premium coming-soon pill */
+  .plan-buy { display: block; width: 100%; margin-top: 12px; padding: 11px 12px; border-radius: 12px; text-align: center; text-decoration: none; font-size: 14px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #2563eb, #06b6d4); box-shadow: 0 6px 16px rgba(37,99,235,.3); }
+  .plan-buy:active { transform: scale(.98); }
+  .plan-buy small { display: block; font-size: 11px; font-weight: 600; opacity: .85; margin-top: 2px; }
+  .soon-pill { font-size: 10px; font-weight: 800; letter-spacing: .4px; padding: 3px 8px; border-radius: 999px; background: rgba(245,158,11,.16); color: #fbbf24; border: 1px solid rgba(245,158,11,.35); white-space: nowrap; }
   .plans-cta { margin-top: 6px; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px dashed var(--line); font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
   .plans-cta b { color: var(--text); }
   .plans-cta code { background: var(--card2); padding: 1px 6px; border-radius: 6px; color: var(--text); }
@@ -407,7 +412,7 @@
     <button type="button" data-cycle="12">12 Months<small>Best Value · Save 16%</small></button>
   </div>
   <div id="planCards"></div>
-  <div class="plans-cta">⬆️ To upgrade, message the admin or send <code>/plan</code> in Telegram and pay via <b>UPI / Razorpay</b>.</div>
+  <div class="plans-cta">⚡ Tap <b>Subscribe to Pro</b> to pay securely with <b>UPI Autopay / Razorpay</b>. Your plan activates automatically, or the admin activates it shortly. You can also send <code>/plan</code> in Telegram.</div>
   <button type="button" class="plans-done" id="plansDone">Done</button>
 </div>
 
@@ -795,6 +800,9 @@
     { tier: "premium", name: "PREMIUM", price: { 1: 249, 3: 679, 12: 2499 }, feats: ["Everything in Pro", "👨‍👩‍👧 Family shared workspace", "💬 WhatsApp &amp; ChatGPT sync (as they roll out)", "⭐ Priority support"] }
   ];
   var CYCLE_LABEL = { 1: "/ 1 month", 3: "/ 3 months", 12: "/ 12 months" };
+  // BB-29: live Razorpay Pro subscription links
+  var PRO_LINKS = { 1: "https://rzp.io/rzp/b6wMhbjC", 3: "https://rzp.io/rzp/do959UV", 12: "https://rzp.io/rzp/bBjYP4Jr" };
+  var CYCLE_NAME = { 1: "1 Month", 3: "3 Months", 12: "12 Months" };
   state.tier = "free";
   state.billCycle = 1;
 
@@ -811,11 +819,19 @@
       var per = "";
       if (p.tier !== "free" && c > 1) per = "≈ " + fmtINR(Math.round(price / c)) + " / month";
       var tag = isCur ? '<span class="cur-tag">Current Plan</span>' : (p.tier === "pro" && state.tier === "free" ? '<span class="pop-tag">Popular</span>' : "");
+      if (p.tier === "premium" && !isCur) tag = '<span class="soon-pill">Coming Soon (WhatsApp + ChatGPT)</span>';
+      var action = "";
+      if (p.tier === "pro") {
+        var url = PRO_LINKS[c] || PRO_LINKS[1];
+        action = '<a class="plan-buy" href="' + url + '" target="_blank" rel="noopener" data-pay="' + url + '">⚡ ' +
+          "Subscribe to Pro" + " · " + fmtINR(price) + " / " + CYCLE_NAME[c] +
+          "<small>Secure payment via UPI Autopay / Razorpay</small></a>";
+      }
       return '<div class="pcard ' + p.tier + (isCur ? " current" : "") + '">' +
         '<div class="top-row"><span class="plan ' + p.tier + '" style="cursor:default">' + tierBadgeHtml(p.tier, false) + "</span>" + tag + "</div>" +
         '<div class="price"><b>' + fmtINR(price) + "</b><span>" + sub + "</span></div>" +
         '<div class="per">' + per + "</div>" +
-        "<ul>" + p.feats.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul></div>";
+        "<ul>" + p.feats.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" + action + "</div>";
     }).join("");
     var btns = $("billSeg").querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", Number(btns[i].getAttribute("data-cycle")) === c);
@@ -833,6 +849,18 @@
   }
   $("planBadge").addEventListener("click", openPlans);
   $("plansClose").addEventListener("click", closePlans);
+  // BB-29: open Razorpay outside the Telegram WebView when possible
+  $("planCards").addEventListener("click", function (e) {
+    var a = e.target.closest("a.plan-buy");
+    if (!a) return;
+    var url = a.getAttribute("data-pay");
+    try {
+      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openLink === "function" && window.Telegram.WebApp.initData) {
+        e.preventDefault();
+        window.Telegram.WebApp.openLink(url);
+      }
+    } catch (err) {}
+  });
   $("plansDone").addEventListener("click", closePlans);
   $("plansBackdrop").addEventListener("click", closePlans);
   $("billSeg").addEventListener("click", function (e) {
