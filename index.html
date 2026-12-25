@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Finance Dashboard</title>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -26,8 +26,8 @@
     --radius: 18px;
     --safe-b: env(safe-area-inset-bottom, 0px);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; padding: 0; }
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
   body {
     background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -41,21 +41,34 @@
 
   /* Header */
   header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  /* BB-42: two-row header grid that never overflows, at any width.
+     Row 1: "Hi, Name" (left) + month picker (right). Row 2: cycle label (left) + Admin / plan badges (right).
+     Wrappers use display:contents so their children join the grid. No max-width media query:
+     an overflowing one-row header widens the mobile layout viewport past 400px, which switched the old
+     narrow-phone stacking rule off and kept the overflow (WebView zoomed out / clipped the right edge). */
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 6px; }
+  .top > div:last-child { display: contents; }
   .hello { font-size: 20px; font-weight: 700; letter-spacing: -.2px; }
-  .hello { white-space: nowrap; }
-  .top > div:last-child { flex: 0 0 auto; }
-  /* BB-28: on narrow phones stack the badge above the month picker so the header never overflows */
-  @media (max-width: 400px) {
-    .top > div:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
-    .top-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
-    .plan-exp { margin-top: 0; }
-  }
+  .hello { grid-column: 1; grid-row: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hello small, .top > small { grid-column: 1; grid-row: 2; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top > small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .top .month { grid-column: 2; grid-row: 1; justify-self: end; max-width: 100%; }
+  .top-actions { grid-column: 2; grid-row: 2; justify-self: end; display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .top > div:last-child > .plan-exp, .top .plan-exp { grid-column: 1 / -1; grid-row: 3; }
   .hello small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 2px; }
   .month { position: relative; }
   .month input {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 8px 10px; color: var(--text); color-scheme: dark; max-width: 150px;
+    width: 150px; min-width: 0;
+  }
+  /* BB-42: compact month pill on phones so "Hi, Name" stays fully readable beside it */
+  @media (max-width: 430px) {
+    .month input { width: 124px; max-width: 124px; padding: 7px 4px; font-size: 12.5px; }
+  }
+  @media (max-width: 380px) { .hello { font-size: 18px; } }
+  @media (max-width: 340px) {
+    .hello { font-size: 17px; }
   }
   .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
   .seg button { flex: 1; padding: 8px 0; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 14px; transition: background .15s, color .15s; }
@@ -299,6 +312,16 @@
   .trash-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .trash-backdrop { z-index: 36; }
   .trash-sheet { z-index: 37; border-top: 1px solid var(--line); max-height: 86vh; }
+  /* BB-42: keep sheets and drawer rows inside the screen; Restore always fully visible */
+  .sheet { width: 100%; max-width: min(560px, 100%); overflow-x: hidden; }
+  .trash-sheet .plans-head > div { min-width: 0; }
+  .trash-sheet .plans-head h2 { overflow-wrap: anywhere; }
+  .trash-sheet .item { gap: 8px; min-width: 0; max-width: 100%; }
+  .trash-sheet .item .grow { min-width: 0; flex: 1; }
+  .trash-sheet .item .ico { width: 34px; height: 34px; }
+  .trash-sheet .item .amt { flex-shrink: 0; }
+  .trash-sheet .restore { flex-shrink: 0; font-size: 12px; padding: 6px 9px; }
+  @media (max-width: 380px) { .trash-sheet .restore { font-size: 11.5px; padding: 6px 8px; } .trash-sheet .item { gap: 6px; } }
   .trash-sheet .subh:first-of-type { margin-top: 2px; }
   .bva .name.yr-lbl { color: var(--muted); font-weight: 600; }
 
@@ -461,13 +484,13 @@
 <main id="app" class="hidden">
   <header>
     <div class="top">
-      <div class="hello">Hi, <span id="userName">there</span> 👋<small id="monthLabel"></small></div>
+      <div class="hello">Hi, <span id="userName">there</span> 👋</div><small id="monthLabel"></small>
       <div>
         <div class="top-actions">
           <button type="button" class="admin-pill hidden" id="adminBtn" aria-haspopup="dialog" aria-controls="adminSheet">🛡️ Admin</button>
           <button type="button" class="plan free" id="planBadge" title="Plans &amp; Pricing" aria-haspopup="dialog" aria-controls="plansSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z"/></svg><span id="planBadgeText">FREE</span><span class="chev" aria-hidden="true">▾</span></button>
-          <div class="month"><input type="month" id="monthInput" aria-label="Month"></div>
         </div>
+        <div class="month"><input type="month" id="monthInput" aria-label="Month"></div>
         <div class="plan-exp hidden" id="planExp"></div>
       </div>
     </div>
@@ -1618,6 +1641,8 @@
       return { budget: true, html: '<span class="bud">' + inr(g.amount) + " / " + inr(lim) + '</span>',
         pill: '<span class="spill ' + bc + '" title="' + Math.round(bp) + '% of budget">' + Math.round(bp) + "% of budget</span>" };
     }
+    // BB-42: Year mode never compares with the previous year (no New / up / down pills).
+    if (ctx.noTrend) return { budget: false, html: "", pill: "" };
     var prev = ctx.prev ? (ctx.prev[g.key] || 0) : 0;
     var title = ' title="vs ' + esc(ctx.prevName) + '"';
     if (prev <= 0) return { budget: false, html: "", pill: '<span class="spill new"' + title + ">New</span>" };
@@ -1783,6 +1808,30 @@
     return { sum: Math.round(sum * 100) / 100, months: Object.keys(months).length };
   }
 
+  // BB-42: yearly budget per category = sum of that category's monthly budgets whose month_year starts with YYYY-.
+  // Returns { name: summedLimit } (scopes summed, like the Month pills). Overall budgets are excluded.
+  function yearlyCategoryBudgets(d, year) {
+    var prefix = String(year) + "-";
+    var list = Array.isArray(d.all_budgets) ? d.all_budgets : null;
+    if (!list) {
+      var u = d.user || {};
+      var loadedKey = String(u.cycle_start || "").slice(0, 7) || String(u.month || "");
+      list = loadedKey.indexOf(prefix) === 0 ? (((d.budgets || {}).categories) || []).map(function (x) {
+        return { month_year: loadedKey, is_overall: false, category_name: x.category_name, limit_amount: x.limit_amount };
+      }) : [];
+    }
+    var map = {};
+    list.forEach(function (b) {
+      var my = String(b.month_year || b.month || "");
+      if (my.indexOf(prefix) !== 0) return;
+      if (b.is_overall || b.category_name == null) return;
+      var nm = String(b.category_name || ""), lim = Number(b.limit_amount) || 0;
+      if (!nm || lim <= 0) return;
+      map[nm] = (map[nm] || 0) + lim;
+    });
+    return map;
+  }
+
   function renderCharts() {
     var d = state.data;
     if (!d || !chartsOn()) return;
@@ -1831,7 +1880,13 @@
       });
     }
     var pw = prevWindow(tf, win, d);
-    var ctx = { budgets: budgetsMap, prev: null, prevName: prevLabel(tf), anyBudget: false };
+    // BB-42: Year + Category — yearly budget per category (sum of that year's monthly category budgets).
+    if (tf === "year" && vw === "category") {
+      var ycb = yearlyCategoryBudgets(d, String(win.start).slice(0, 4));
+      budgetsMap = {};
+      Object.keys(ycb).forEach(function (k) { budgetsMap[k] = ycb[k]; });
+    }
+    var ctx = { budgets: budgetsMap, prev: null, prevName: prevLabel(tf), anyBudget: false, noTrend: tf === "year" };
     var catKey = function (r) { var n = r.category || "Uncategorised"; return { key: n, name: n }; };
     var subKey = function (r) {
       var cat = r.category || "Uncategorised";
@@ -1867,6 +1922,11 @@
     if (!rows.length || total <= 0) lg.innerHTML = "";
     else {
       var trendTxt = "change vs " + esc(prevLabel(tf)) + " (" + esc(rangeLabel(pw.start, pw.end)) + ")";
+      if (tf === "year") {
+        lg.innerHTML = ctx.anyBudget
+          ? "<span>Coloured pill on the right: % of yearly budget · grey % beside ₹ = share of total spend</span>"
+          : "<span>Grey % beside ₹ = share of total spend</span>";
+      } else
       lg.innerHTML = ctx.anyBudget
         ? '<span>Coloured pill on the right: budget pill = share of that category\'s budget · ' + trendTxt + " for categories without a budget</span>"
         : '<span>Coloured pill on the right: ' + trendTxt + " · grey % beside ₹ = share of total spend</span>";
