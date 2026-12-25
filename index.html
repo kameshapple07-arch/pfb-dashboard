@@ -1675,6 +1675,57 @@
   $("customFrom").addEventListener("change", onCustomDate);
   $("customTo").addEventListener("change", onCustomDate);
 
+  // BB-39: budgets for the salary-cycle month shown in Charts (any chartOffset), from all_budgets.
+  // Returns rows shaped like d.budgets rows ({ is_overall, category_name, scope, limit_amount, spent }),
+  // with spent computed from chart_transactions inside `win` using the same per-scope rule as the API.
+  function budgetsForWindow(d, win) {
+    var key = String(win.start || "").slice(0, 7); // month in which the cycle starts = budgets.month
+    var u = d.user || {};
+    var loadedKey = String(u.cycle_start || "").slice(0, 7) || String(u.month || "");
+    var isLoaded = !loadedKey || loadedKey === key;
+    var cur = d.budgets || {};
+    var curRows = (cur.overall || []).concat(cur.categories || []);
+    if (!Array.isArray(d.all_budgets)) return isLoaded ? curRows : [];
+    var defs = d.all_budgets.filter(function (b) { return String(b.month_year || b.month || "").slice(0, 7) === key; });
+    // Current loaded cycle: keep the API's own figures (identical behaviour to before).
+    if (chartOffset === 0 && isLoaded) return curRows;
+    var all = chartRows(d) || [];
+    var rows = all.filter(function (r) { var dt = String(r.transaction_date || "").slice(0, 10); return dt >= win.start && dt <= win.end; });
+    var viewScope = (state && state.scope) || u.scope || "all";
+    var scopesPerKey = {};
+    defs.forEach(function (b) {
+      var k = b.is_overall || b.category_name == null ? "__overall__" : String(b.category_id || b.category_name);
+      (scopesPerKey[k] = scopesPerKey[k] || {})[b.scope || ""] = true;
+    });
+    return defs.map(function (b) {
+      var overall = !!b.is_overall || b.category_name == null;
+      var k = overall ? "__overall__" : String(b.category_id || b.category_name);
+      var multi = Object.keys(scopesPerKey[k] || {}).length > 1;
+      var ids = Array.isArray(b.category_ids) ? b.category_ids : null;
+      var spent = 0;
+      rows.forEach(function (r) {
+        var amt = Number(r.amount) || 0;
+        if (!overall) {
+          if (ids && r.category_id !== undefined) {
+            if (!r.category_id || ids.indexOf(r.category_id) < 0) return;
+          } else {
+            // Name fallback (older payloads without category ids).
+            var nm = String(b.category_name || ""), parts = nm.split(" \u203a ");
+            var rc = r.category || "Uncategorised";
+            if (parts.length > 1) { if (rc !== parts[0] || r.subcategory !== parts.slice(1).join(" \u203a ")) return; }
+            else if (rc !== nm) return;
+          }
+        }
+        if (viewScope === "all" && multi && r.scope !== undefined && r.scope !== b.scope) return;
+        spent += amt;
+      });
+      return { is_overall: overall, category_name: overall ? "Overall monthly" : (b.category_name || "Category"),
+        scope: b.scope, limit_amount: Number(b.limit_amount) || 0, spent: Math.round(spent * 100) / 100 };
+    }).sort(function (a, b) {
+      return a.is_overall === b.is_overall ? String(a.category_name).localeCompare(String(b.category_name)) : (a.is_overall ? -1 : 1);
+    });
+  }
+
   function renderCharts() {
     var d = state.data;
     if (!d || !chartsOn()) return;
@@ -1711,12 +1762,13 @@
 
     // BB-35: previous-period totals per group + category budgets for the status pills.
     var u2 = d.user || {};
-    var budgetMode = vw === "category" && tf === "month" && chartOffset === 0 &&
-      (!u2.cycle_start || (u2.cycle_start === win.start && u2.cycle_end === win.end));
+    // BB-39: budget pills for any month (current or past) that has category budgets.
+    var budgetMode = vw === "category" && tf === "month";
+    var winBudgets = tf === "month" ? budgetsForWindow(d, win) : [];
     var budgetsMap = null;
     if (budgetMode) {
       budgetsMap = {};
-      (((d.budgets || {}).categories) || []).forEach(function (x) {
+      winBudgets.filter(function (x) { return !x.is_overall; }).forEach(function (x) {
         var nm = String(x.category_name || ""), lim = Number(x.limit_amount) || 0;
         if (lim > 0) budgetsMap[nm] = (budgetsMap[nm] || 0) + lim; // "Parent › Sub" budgets only match their own label
       });
@@ -1763,14 +1815,16 @@
         : '<span>Coloured pill on the right: ' + trendTxt + " · grey % beside ₹ = share of total spend</span>";
     }
 
-    // Budget vs Actual: only in Category view for the Month timeframe (budgets are monthly).
-    var showBudgets = vw === "category" && tf === "month" && (!u2.cycle_start || (u2.cycle_start === win.start && u2.cycle_end === win.end));
+    // Budget vs Actual: Category view + Month timeframe, for any month (BB-39: past months too).
+    var showBudgets = vw === "category" && tf === "month";
     $("chartBudgetWrap").classList.toggle("hidden", !showBudgets);
     if (!showBudgets) return;
-    var b = d.budgets || {};
-    var brows = (b.overall || []).concat(b.categories || []);
+    var brows = winBudgets;
+    var loadedWin = !u2.cycle_start || (u2.cycle_start === win.start && u2.cycle_end === win.end);
     if (!brows.length) {
-      $("chartBudgets").innerHTML = '<div class="empty">No budgets set for this period yet. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
+      $("chartBudgets").innerHTML = (chartOffset === 0 && loadedWin)
+        ? '<div class="empty">No budgets set for this period yet. Send <b>/setbudget 20000</b> to the bot to set one.</div>'
+        : '<div class="empty">No budgets set for ' + esc(win.label) + '.</div>';
     } else {
       $("chartBudgets").innerHTML = brows.map(function (x) {
         var limit = Number(x.limit_amount) || 0, spent = Number(x.spent) || 0;
