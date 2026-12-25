@@ -384,6 +384,27 @@
   .spill.b-red { color: #fca5a5; background: rgba(248,113,113,.16); border-color: rgba(248,113,113,.32); }
   @media (max-width: 400px) { .custom-range { gap: 5px; padding: 8px 7px 9px; } .custom-range input[type=date] { font-size: 12px; padding: 4px 3px; } .custom-range input[type=date]::-webkit-calendar-picker-indicator { padding: 0; margin: 0 0 0 2px; } }
   @media (max-width: 340px) { .hbar .hright { gap: 5px; } .spill { min-width: 44px; padding: 2px 5px; } }
+  /* BB-36: THIS MONTH (Safe to Spend + Category | Sub-category toggle) and upgraded BUDGETS */
+  .safe-strip { display: flex; align-items: center; gap: 9px; margin: -4px 0 14px; padding: 9px 12px; border-radius: 12px; background: rgba(52,211,153,.10); border: 1px solid rgba(52,211,153,.26); color: #6ee7b7; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .safe-strip .si { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+  .safe-strip .st-main { color: var(--text); }
+  .safe-strip .st-main b { font-weight: 800; }
+  .safe-strip .st-sub { color: var(--muted); font-weight: 600; }
+  .safe-strip.over { background: rgba(248,113,113,.10); border-color: rgba(248,113,113,.28); color: #fca5a5; }
+  .safe-strip.over .st-main { color: #fca5a5; }
+  #monthViewTabs { margin-bottom: 8px; }
+  .month-legend { margin-bottom: 10px; }
+  .bud-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .bud-head h2 { margin: 0; }
+  .bud-head-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .days-pill { padding: 3px 9px; border-radius: 999px; background: rgba(79,140,255,.14); border: 1px solid rgba(79,140,255,.28); color: var(--accent); font-size: 11.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bud2 .bar-top { align-items: center; }
+  .bud2 .bar-top .name { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+  .bud2 .bar-top .amt { font-size: 12px; }
+  .bud2 .spill { font-size: 10.5px; }
+  .bud2 .track { height: 8px; }
+  .bud2 .bud-amt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin: -1px 0 5px; }
+  .bud2 .bar-top { margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -478,11 +499,20 @@
       <div class="stat out"><div class="k">Expense</div><div class="v" id="sumOut">₹0</div></div>
     </div>
     <div class="net"><span>Net (income − expense)</span><b id="sumNet">₹0</b></div>
+    <div class="safe-strip hidden" id="safeSpend" aria-live="polite"></div>
+    <div class="view-tabs" id="monthViewTabs" role="tablist" aria-label="This month breakdown view">
+      <button type="button" role="tab" data-mview="category" class="on" aria-selected="true">Category</button>
+      <button type="button" role="tab" data-mview="subcategory" aria-selected="false">Sub-category</button>
+    </div>
+    <div class="pill-legend month-legend" id="monthLegend"></div>
     <div id="catBars"></div>
   </section>
 
   <section class="card">
-    <h2>Budgets <span id="budMonth"></span></h2>
+    <div class="bud-head">
+      <h2>Budgets</h2>
+      <div class="bud-head-right"><span id="budMonth"></span><span class="days-pill" id="budDays"></span></div>
+    </div>
     <div id="budgetList"></div>
   </section>
 
@@ -765,8 +795,10 @@
     $("monthLabel").textContent = periodLabel + (state.scope !== "all" ? " · " + cap(state.scope) : "");
     $("sumMonth").textContent = periodLabel;
     $("sumMonth").classList.toggle("cycle", !!custom);
-    $("budMonth").textContent = custom ? d.user.cycle_label : "";
-    $("budMonth").classList.toggle("cycle", !!custom);
+    var budLabel = (d.user && d.user.cycle_label) || periodLabel;
+    $("budMonth").textContent = budLabel || "";
+    $("budMonth").classList.toggle("cycle", !!budLabel);
+    $("budMonth").classList.toggle("hidden", !budLabel);
     $("monthInput").value = state.month || "";
     applyAdminFlag(); // BB-31
 
@@ -793,26 +825,9 @@
     $("sumIn").textContent = inr(s.total_income);
     $("sumOut").textContent = inr(s.total_expense);
     $("sumNet").textContent = inr(s.net, true);
-    var bd = s.category_breakdown || [];
-    var max = bd.reduce(function (m, c) { return Math.max(m, c.amount); }, 0);
-    $("catBars").innerHTML = bd.length ? bd.map(function (c) {
-      var w = max > 0 ? Math.max(3, (c.amount / max) * 100) : 0;
-      return '<div class="bar-row"><div class="bar-top"><span class="name">' + esc(c.name) + '</span><span class="amt">' + inr(c.amount) + " · " + Math.round(c.pct) + '%</span></div><div class="track"><div class="fill" style="width:' + w + '%"></div></div></div>';
-    }).join("") : '<div class="empty">No spending recorded this month.</div>';
+    renderMonthCard(); // BB-36: Safe to Spend + Category | Sub-category bars
 
-    // Budgets
-    var b = d.budgets || {};
-    var rows = (b.overall || []).concat(b.categories || []);
-    $("budgetList").innerHTML = rows.length ? rows.map(function (x) {
-      var pct = x.pct_used == null ? 0 : x.pct_used;
-      var cls = x.status === "over_budget" ? "red" : x.status === "near_limit" ? "amber" : "green";
-      var left = x.remaining < 0 ? "Over by " + inr(-x.remaining) : inr(x.remaining) + " left";
-      return '<div class="bud"><div class="bar-top"><span class="name">' + (x.is_overall ? "🎯 " : "") + esc(x.category_name) +
-        (state.scope === "all" ? '<span class="tag">' + esc(x.scope) + "</span>" : "") +
-        '</span><span class="amt">' + inr(x.spent) + " / " + inr(x.limit_amount) + (x.pct_used != null ? " · " + Math.round(pct) + "%" : "") + '</span></div>' +
-        '<div class="track"><div class="fill ' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></div></div>' +
-        '<div class="left">' + left + "</div></div>";
-    }).join("") : '<div class="empty">No budgets set for this month. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
+    renderBudgetsCard(); // BB-36: days left + coloured status pills
 
     // Loans
     var items = [];
@@ -1731,6 +1746,130 @@
           '<div class="pct">' + Math.round(pct) + "% used · " + note + "</div></div>";
       }).join("");
     }
+  }
+
+  // ---------- BB-36: THIS MONTH card + upgraded BUDGETS card ----------
+  var MONTH_VIEW_KEY = "pfb_month_view";
+  function monthView() { try { return localStorage.getItem(MONTH_VIEW_KEY) === "subcategory" ? "subcategory" : "category"; } catch (e) { return "category"; } }
+  // The salary cycle the dashboard loaded (server decides; defaults to the cycle active today).
+  function loadedCycle(d) {
+    var u = d.user || {};
+    if (isIso(u.cycle_start) && isIso(u.cycle_end)) return { start: u.cycle_start, end: u.cycle_end };
+    var cd = Math.min(28, Math.max(1, Math.floor(Number(u.cycle_day) || 1)));
+    return cycleFor(isoToday(), cd, 0);
+  }
+  // Days left in the cycle, counting today (min 1). A cycle already finished shows 0.
+  function cycleDaysLeft(c) {
+    var today = isoToday();
+    if (today > c.end) return 0;
+    if (today < c.start) return daysBetween(c.start, c.end) + 1;
+    return Math.max(1, daysBetween(today, c.end) + 1);
+  }
+  function daysLeftText(n) { return n + (n === 1 ? " day left" : " days left"); }
+  // Expense rows of the loaded cycle, from chart_transactions when available.
+  function cycleExpenseRows(d, c) {
+    var all = chartRows(d);
+    if (all) return all.filter(function (r) { var dt = String(r.transaction_date || "").slice(0, 10); return dt >= c.start && dt <= c.end; });
+    return (((d.summary || {}).category_breakdown) || []).map(function (x) {
+      var parts = String(x.name || "Uncategorised").split(" › ");
+      return { amount: x.amount, category: parts[0], subcategory: parts[1] || null, transaction_date: c.start };
+    });
+  }
+  function renderMonthCard() {
+    var d = state.data;
+    if (!d) return;
+    var vw = monthView();
+    Array.prototype.forEach.call($("monthViewTabs").querySelectorAll("button"), function (b) {
+      var on = b.getAttribute("data-mview") === vw; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var c = loadedCycle(d);
+    var daysLeft = cycleDaysLeft(c);
+
+    // Safe to Spend Today: only when an overall monthly budget is set.
+    var overall = (((d.budgets || {}).overall) || []).filter(function (x) { return Number(x.limit_amount) > 0; });
+    var strip = $("safeSpend");
+    if (!overall.length) {
+      strip.classList.add("hidden"); strip.innerHTML = "";
+    } else {
+      var limit = 0, spent = 0;
+      overall.forEach(function (x) { limit += Number(x.limit_amount) || 0; spent += Number(x.spent) || 0; });
+      var remaining = Math.round((limit - spent) * 100) / 100;
+      var dl = Math.max(1, daysLeft);
+      var tail = ' <span class="st-sub">· ' + dl + (dl === 1 ? " day" : " days") + " left in cycle</span>";
+      if (remaining >= 0) {
+        strip.className = "safe-strip";
+        strip.innerHTML = '<span class="si" aria-hidden="true">🟢</span><span><span class="st-main">Safe to spend today: <b>' + inr(Math.round(remaining / dl)) + "/day</b></span>" + tail + "</span>";
+      } else {
+        strip.className = "safe-strip over";
+        strip.innerHTML = '<span class="si" aria-hidden="true">🔴</span><span><span class="st-main">Over monthly budget by <b>' + inr(-remaining) + "</b></span>" + tail + "</span>";
+      }
+    }
+
+    // Ranked bars: same look as the Spending Charts card (no donut).
+    var rows = cycleExpenseRows(d, c);
+    var total = rows.reduce(function (a, r) { return a + (Number(r.amount) || 0); }, 0);
+    var budgetsMap = null;
+    if (vw === "category") {
+      budgetsMap = {};
+      (((d.budgets || {}).categories) || []).forEach(function (x) {
+        var nm = String(x.category_name || ""), lim = Number(x.limit_amount) || 0;
+        if (lim > 0) budgetsMap[nm] = (budgetsMap[nm] || 0) + lim;
+      });
+    }
+    var ctx = { budgets: budgetsMap, prev: null, prevName: "previous month", anyBudget: false };
+    var all = chartRows(d);
+    if (all) {
+      var pc = cycleFor(c.start, Math.min(28, Math.max(1, Math.floor(Number((d.user || {}).cycle_day) || 1))), -1);
+      var prevRows = all.filter(function (r) { var dt = String(r.transaction_date || "").slice(0, 10); return dt >= pc.start && dt <= pc.end; });
+      var pg = groupSum(prevRows, vw === "category" ? monthCatKey : monthSubKey);
+      ctx.prev = {};
+      pg.forEach(function (g) { ctx.prev[g.key] = g.amount; });
+    }
+    var groups = groupSum(rows, vw === "category" ? monthCatKey : monthSubKey);
+    if (!groups.length || total <= 0) {
+      $("catBars").innerHTML = '<div class="empty">No spending recorded this month.</div>';
+      $("monthLegend").innerHTML = "";
+      return;
+    }
+    $("catBars").innerHTML = hbarsHtml(groups, total, vw === "subcategory", ctx);
+    var trendTxt = "change vs previous month";
+    $("monthLegend").innerHTML = ctx.anyBudget
+      ? "<span>Coloured pill on the right: budget pill = share of that category's budget · " + trendTxt + " for categories without a budget</span>"
+      : "<span>Coloured pill on the right: " + trendTxt + " · grey % beside ₹ = share of total spend</span>";
+  }
+  function monthCatKey(r) { var n = r.category || "Uncategorised"; return { key: n, name: n }; }
+  function monthSubKey(r) {
+    var cat = r.category || "Uncategorised";
+    if (r.subcategory) return { key: "s\u0000" + r.subcategory + "\u0000" + cat, name: r.subcategory, parent: cat };
+    return { key: "g\u0000" + cat, name: cat, parent: "Direct", direct: true };
+  }
+  $("monthViewTabs").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-mview]"); if (!b) return;
+    try { localStorage.setItem(MONTH_VIEW_KEY, b.getAttribute("data-mview")); } catch (err) {}
+    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (err) {}
+    renderMonthCard();
+  });
+
+  function renderBudgetsCard() {
+    var d = state.data;
+    if (!d) return;
+    var c = loadedCycle(d);
+    $("budDays").textContent = daysLeftText(cycleDaysLeft(c));
+    var b = d.budgets || {};
+    var rows = (b.overall || []).concat(b.categories || []);
+    $("budgetList").innerHTML = rows.length ? rows.map(function (x) {
+      var limit = Number(x.limit_amount) || 0, spent = Number(x.spent) || 0;
+      var pct = limit > 0 ? (spent / limit) * 100 : (x.pct_used == null ? 0 : Number(x.pct_used));
+      var over = spent > limit;
+      var cls = over ? "red" : pct >= 80 ? "amber" : "green";
+      var pillCls = over ? "b-red" : pct >= 80 ? "b-amber" : "b-green";
+      var left = over ? "Over by " + inr(spent - limit) : inr(Math.max(limit - spent, 0)) + " left";
+      return '<div class="bud bud2"><div class="bar-top"><span class="name">' + (x.is_overall ? "🎯 " : "") + esc(x.category_name) +
+        (state.scope === "all" && x.scope ? '<span class="tag">' + esc(x.scope) + "</span>" : "") +
+        '</span><span class="spill ' + pillCls + '">' + Math.round(pct) + "% · " + left + "</span></div>" +
+        '<div class="bud-amt">' + inr(spent) + " / " + inr(limit) + "</div>" +
+        '<div class="track"><div class="fill ' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)).toFixed(1) + '%"></div></div></div>';
+    }).join("") : '<div class="empty">No budgets set for this month. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
   }
 
   // ---------- BB-31: Admin Control Panel (only when is_admin === true) ----------
