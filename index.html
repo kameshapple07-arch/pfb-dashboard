@@ -276,6 +276,22 @@
   .pin-links button.danger { color: var(--red); }
   body.locked { overflow: hidden; }
 
+
+  /* BB-37: collapsible Recent Transactions & Recently Deleted */
+  .collapse-card { padding: 0; }
+  .collapse-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; background: none; border: 0; border-radius: var(--radius); color: var(--muted); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .collapse-head:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .collapse-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+  .collapse-meta { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .count-pill { min-width: 24px; text-align: center; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chev { display: inline-block; font-size: 14px; line-height: 1; color: var(--muted); transition: transform .25s ease; }
+  .collapse-card.open .chev { transform: rotate(180deg); }
+  .collapse-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+  .collapse-card.open .collapse-body { grid-template-rows: 1fr; }
+  .collapse-inner { overflow: hidden; min-height: 0; padding: 0 16px; transition: padding-bottom .28s ease; }
+  .collapse-card.open .collapse-inner { padding-bottom: 16px; }
+  @media (prefers-reduced-motion: reduce) { .chev, .collapse-body, .collapse-inner { transition: none; } }
+
   /* BB-31: charts toggle */
   .charts-toggle-row { display: flex; justify-content: flex-end; margin: -2px 2px 10px; }
   .charts-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 700; transition: color .15s, border-color .15s; }
@@ -536,16 +552,28 @@
     <div id="commitList"></div>
   </section>
 
-  <section class="card">
-    <h2>Recent Transactions <span id="txnCount"></span></h2>
-    <div id="txnList"></div>
+  <section class="card collapse-card" id="recentCard">
+    <button type="button" class="collapse-head" id="recentToggle" aria-expanded="false" aria-controls="recentBody">
+      <span class="collapse-title">Recent Transactions</span>
+      <span class="collapse-meta"><span class="count-pill" id="txnCount">0</span><span class="chev" aria-hidden="true">▾</span></span>
+    </button>
+    <div class="collapse-body" id="recentBody" aria-hidden="true">
+      <div class="collapse-inner"><div id="txnList"></div></div>
+    </div>
   </section>
 
-  <section class="card" id="deletedCard">
-    <h2>🗑️ Recently Deleted (30 days) &amp; Activity <span id="delCount"></span></h2>
-    <div id="deletedList"></div>
-    <div class="subh">Activity log</div>
-    <div id="auditList"></div>
+  <section class="card collapse-card" id="deletedCard">
+    <button type="button" class="collapse-head" id="deletedToggle" aria-expanded="false" aria-controls="deletedBody">
+      <span class="collapse-title">🗑️ Recently Deleted (30 days) &amp; Activity</span>
+      <span class="collapse-meta"><span class="count-pill" id="delCount">0</span><span class="chev" aria-hidden="true">▾</span></span>
+    </button>
+    <div class="collapse-body" id="deletedBody" aria-hidden="true">
+      <div class="collapse-inner">
+        <div id="deletedList"></div>
+        <div class="subh">Activity log</div>
+        <div id="auditList"></div>
+      </div>
+    </div>
   </section>
 
   <footer class="dash-foot">
@@ -910,7 +938,7 @@
 
     // Transactions
     var tx = d.transactions || [];
-    $("txnCount").textContent = tx.length ? tx.length + " shown" : "";
+    $("txnCount").textContent = String(tx.length); // BB-37 count pill
     $("txnList").innerHTML = tx.length ? tx.map(function (t) {
       var inflow = ["income", "loan_taken", "lending_received"].indexOf(t.type) >= 0;
       var cls = t.type === "transfer" ? "" : inflow ? "pos" : "neg";
@@ -922,7 +950,7 @@
     }).join("") : '<div class="empty">No transactions this month.</div>';
     // BB-27: Recently deleted (30 days) & activity log
     var deleted = d.deleted_transactions || [];
-    $("delCount").textContent = deleted.length ? deleted.length + " recoverable" : "";
+    $("delCount").textContent = String(deleted.length); // BB-37 count pill
     $("deletedList").innerHTML = deleted.length ? deleted.map(function (t) {
       var title = t.note || t.category || cap(t.type);
       var cat = t.category && t.note ? t.category : null;
@@ -1131,6 +1159,24 @@
     var b = e.target.closest("[data-del]");
     if (b) deleteTxn(b.dataset.del);
   });
+
+  // BB-37: collapsible Recent Transactions & Recently Deleted (always start collapsed on page load)
+  function setCollapsed(cardId, bodyId, btnId, open) {
+    var card = $(cardId), body = $(bodyId), btn = $(btnId);
+    card.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    body.setAttribute("aria-hidden", open ? "false" : "true");
+    if ("inert" in body) body.inert = !open;
+  }
+  [["recentCard", "recentBody", "recentToggle"], ["deletedCard", "deletedBody", "deletedToggle"]].forEach(function (c) {
+    setCollapsed(c[0], c[1], c[2], false);
+    $(c[2]).addEventListener("click", function () {
+      var open = !$(c[0]).classList.contains("open");
+      setCollapsed(c[0], c[1], c[2], open);
+      haptic();
+    });
+  });
+
   // BB-27: 1-tap restore from Recently Deleted
   $("deletedList").addEventListener("click", function (e) {
     var b = e.target.closest("[data-restore]");
