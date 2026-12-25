@@ -401,6 +401,10 @@
   @media (max-width: 400px) { .custom-range { gap: 5px; padding: 8px 7px 9px; } .custom-range input[type=date] { font-size: 12px; padding: 4px 3px; } .custom-range input[type=date]::-webkit-calendar-picker-indicator { padding: 0; margin: 0 0 0 2px; } }
   @media (max-width: 340px) { .hbar .hright { gap: 5px; } .spill { min-width: 44px; padding: 2px 5px; } }
   /* BB-36: THIS MONTH (Safe to Spend + Category | Sub-category toggle) and upgraded BUDGETS */
+  /* BB-37: Overall monthly budget bar moved into THIS MONTH (BUDGETS card removed) */
+  .overall-bud { margin: 12px 0 10px; padding: 11px 12px 12px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); }
+  .overall-bud .bud2 { margin-bottom: 0; }
+  .overall-bud .bud2 .bar-top .name { color: var(--text); }
   .safe-strip { display: flex; align-items: center; gap: 9px; margin: -4px 0 14px; padding: 9px 12px; border-radius: 12px; background: rgba(52,211,153,.10); border: 1px solid rgba(52,211,153,.26); color: #6ee7b7; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .safe-strip .si { flex: 0 0 auto; font-size: 15px; line-height: 1; }
   .safe-strip .st-main { color: var(--text); }
@@ -515,6 +519,7 @@
       <div class="stat out"><div class="k">Expense</div><div class="v" id="sumOut">₹0</div></div>
     </div>
     <div class="net"><span>Net (income − expense)</span><b id="sumNet">₹0</b></div>
+    <div class="overall-bud hidden" id="overallBud"></div>
     <div class="safe-strip hidden" id="safeSpend" aria-live="polite"></div>
     <div class="view-tabs" id="monthViewTabs" role="tablist" aria-label="This month breakdown view">
       <button type="button" role="tab" data-mview="category" class="on" aria-selected="true">Category</button>
@@ -522,14 +527,6 @@
     </div>
     <div class="pill-legend month-legend" id="monthLegend"></div>
     <div id="catBars"></div>
-  </section>
-
-  <section class="card">
-    <div class="bud-head">
-      <h2>Budgets</h2>
-      <div class="bud-head-right"><span id="budMonth"></span><span class="days-pill" id="budDays"></span></div>
-    </div>
-    <div id="budgetList"></div>
   </section>
 
   <section class="card" id="goalsCard">
@@ -823,10 +820,6 @@
     $("monthLabel").textContent = periodLabel + (state.scope !== "all" ? " · " + cap(state.scope) : "");
     $("sumMonth").textContent = periodLabel;
     $("sumMonth").classList.toggle("cycle", !!custom);
-    var budLabel = (d.user && d.user.cycle_label) || periodLabel;
-    $("budMonth").textContent = budLabel || "";
-    $("budMonth").classList.toggle("cycle", !!budLabel);
-    $("budMonth").classList.toggle("hidden", !budLabel);
     $("monthInput").value = state.month || "";
     applyAdminFlag(); // BB-31
 
@@ -855,7 +848,6 @@
     $("sumNet").textContent = inr(s.net, true);
     renderMonthCard(); // BB-36: Safe to Spend + Category | Sub-category bars
 
-    renderBudgetsCard(); // BB-36: days left + coloured status pills
 
     // Loans
     var items = [];
@@ -1834,9 +1826,25 @@
     // Safe to Spend Today: only when an overall monthly budget is set.
     var overall = (((d.budgets || {}).overall) || []).filter(function (x) { return Number(x.limit_amount) > 0; });
     var strip = $("safeSpend");
+    var ob = $("overallBud");
     if (!overall.length) {
+      ob.classList.add("hidden"); ob.innerHTML = "";
       strip.classList.add("hidden"); strip.innerHTML = "";
     } else {
+      var oLimit = 0, oSpent = 0;
+      overall.forEach(function (x) { oLimit += Number(x.limit_amount) || 0; oSpent += Number(x.spent) || 0; });
+      var oPct = oLimit > 0 ? (oSpent / oLimit) * 100 : 0;
+      var oOver = oSpent > oLimit;
+      var oCls = oOver ? "red" : oPct >= 80 ? "amber" : "green";
+      var oPill = oOver ? "b-red" : oPct >= 80 ? "b-amber" : "b-green";
+      var oLeft = oOver ? "Over by " + inr(oSpent - oLimit) : inr(Math.max(oLimit - oSpent, 0)) + " left";
+      var oScope = overall.length === 1 && state.scope === "all" && overall[0].scope ? '<span class="tag">' + esc(overall[0].scope) + "</span>" : "";
+      ob.classList.remove("hidden");
+      ob.innerHTML = '<div class="bud bud2"><div class="bar-top"><span class="name">🎯 Overall monthly' + oScope +
+        '</span><span class="spill ' + oPill + '">' + Math.round(oPct) + "% · " + oLeft + "</span></div>" +
+        '<div class="bud-amt">' + inr(oSpent) + " / " + inr(oLimit) + "</div>" +
+        '<div class="track"><div class="fill ' + oCls + '" style="width:' + Math.min(100, Math.max(0, oPct)).toFixed(1) + '%"></div></div></div>';
+
       var limit = 0, spent = 0;
       overall.forEach(function (x) { limit += Number(x.limit_amount) || 0; spent += Number(x.spent) || 0; });
       var remaining = Math.round((limit - spent) * 100) / 100;
@@ -1895,28 +1903,6 @@
     try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (err) {}
     renderMonthCard();
   });
-
-  function renderBudgetsCard() {
-    var d = state.data;
-    if (!d) return;
-    var c = loadedCycle(d);
-    $("budDays").textContent = daysLeftText(cycleDaysLeft(c));
-    var b = d.budgets || {};
-    var rows = (b.overall || []).concat(b.categories || []);
-    $("budgetList").innerHTML = rows.length ? rows.map(function (x) {
-      var limit = Number(x.limit_amount) || 0, spent = Number(x.spent) || 0;
-      var pct = limit > 0 ? (spent / limit) * 100 : (x.pct_used == null ? 0 : Number(x.pct_used));
-      var over = spent > limit;
-      var cls = over ? "red" : pct >= 80 ? "amber" : "green";
-      var pillCls = over ? "b-red" : pct >= 80 ? "b-amber" : "b-green";
-      var left = over ? "Over by " + inr(spent - limit) : inr(Math.max(limit - spent, 0)) + " left";
-      return '<div class="bud bud2"><div class="bar-top"><span class="name">' + (x.is_overall ? "🎯 " : "") + esc(x.category_name) +
-        (state.scope === "all" && x.scope ? '<span class="tag">' + esc(x.scope) + "</span>" : "") +
-        '</span><span class="spill ' + pillCls + '">' + Math.round(pct) + "% · " + left + "</span></div>" +
-        '<div class="bud-amt">' + inr(spent) + " / " + inr(limit) + "</div>" +
-        '<div class="track"><div class="fill ' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)).toFixed(1) + '%"></div></div></div>';
-    }).join("") : '<div class="empty">No budgets set for this month. Send <b>/setbudget 20000</b> to the bot to set one.</div>';
-  }
 
   // ---------- BB-31: Admin Control Panel (only when is_admin === true) ----------
   var adminData = null;
