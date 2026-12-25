@@ -292,6 +292,16 @@
   .collapse-card.open .collapse-inner { padding-bottom: 16px; }
   @media (prefers-reduced-motion: reduce) { .chev, .collapse-body, .collapse-inner { transition: none; } }
 
+  /* BB-41: minimal Recently Deleted & Activity footer link + bottom-sheet drawer */
+  .trash-foot { display: flex; justify-content: center; margin: 4px 0 -4px; }
+  .trash-link { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 8px 12px; border-radius: 999px; opacity: .85; }
+  .trash-link:active { opacity: .55; }
+  .trash-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .trash-backdrop { z-index: 36; }
+  .trash-sheet { z-index: 37; border-top: 1px solid var(--line); max-height: 86vh; }
+  .trash-sheet .subh:first-of-type { margin-top: 2px; }
+  .bva .name.yr-lbl { color: var(--muted); font-weight: 600; }
+
   /* BB-31: charts toggle */
   .charts-toggle-row { display: flex; justify-content: flex-end; margin: -2px 2px 10px; }
   .charts-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 700; transition: color .15s, border-color .15s; }
@@ -559,19 +569,10 @@
     </div>
   </section>
 
-  <section class="card collapse-card" id="deletedCard">
-    <button type="button" class="collapse-head" id="deletedToggle" aria-expanded="false" aria-controls="deletedBody">
-      <span class="collapse-title">🗑️ Recently Deleted (30 days) &amp; Activity</span>
-      <span class="collapse-meta"><span class="count-pill" id="delCount">0</span><span class="chev" aria-hidden="true">▾</span></span>
-    </button>
-    <div class="collapse-body" id="deletedBody" aria-hidden="true">
-      <div class="collapse-inner">
-        <div id="deletedList"></div>
-        <div class="subh">Activity log</div>
-        <div id="auditList"></div>
-      </div>
-    </div>
-  </section>
+  <!-- BB-41: Recently Deleted & Activity moved into a bottom-sheet drawer, opened from this minimal footer link -->
+  <div class="trash-foot">
+    <button type="button" class="trash-link" id="trashLink" aria-haspopup="dialog" aria-controls="trashSheet">🗑️ Recently Deleted · Activity</button>
+  </div>
 
   <footer class="dash-foot">
     <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
@@ -604,6 +605,20 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- BB-41: Recently Deleted & Activity drawer -->
+<div class="backdrop trash-backdrop" id="trashBackdrop"></div>
+<div class="sheet trash-sheet" id="trashSheet" role="dialog" aria-modal="true" aria-labelledby="trashTitle">
+  <div class="handle"></div>
+  <div class="plans-head">
+    <div><h2 id="trashTitle">🗑️ Recently Deleted &amp; Activity</h2><div class="sub">Deleted items can be restored within 30 days</div></div>
+    <button type="button" class="plans-close" id="trashClose" aria-label="Close">✕</button>
+  </div>
+  <div class="subh">Recently Deleted (30 days)</div>
+  <div id="deletedList"></div>
+  <div class="subh">Activity log</div>
+  <div id="auditList"></div>
+</div>
 
 <!-- BB-28: Plans & Pricing -->
 <div class="backdrop plans-backdrop" id="plansBackdrop"></div>
@@ -942,7 +957,7 @@
     }).join("") : '<div class="empty">No transactions this month.</div>';
     // BB-27: Recently deleted (30 days) & activity log
     var deleted = d.deleted_transactions || [];
-    $("delCount").textContent = String(deleted.length); // BB-37 count pill
+    $("trashLink").textContent = deleted.length > 0 ? "🗑️ Recently Deleted (" + deleted.length + ") · Activity" : "🗑️ Recently Deleted · Activity"; // BB-41
     $("deletedList").innerHTML = deleted.length ? deleted.map(function (t) {
       var title = t.note || t.category || cap(t.type);
       var cat = t.category && t.note ? t.category : null;
@@ -974,7 +989,7 @@
 
   // ---------- Delete ----------
   function confirmDelete(cb) {
-    var msg = "Delete this transaction? You can restore it within 30 days from Recently Deleted below.";
+    var msg = "Delete this transaction? You can restore it within 30 days from Recently Deleted · Activity at the bottom.";
     if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast("6.2")) {
       tg.showConfirm(msg, function (ok) { if (ok) cb(); });
     } else if (window.confirm(msg)) cb();
@@ -1160,13 +1175,30 @@
     body.setAttribute("aria-hidden", open ? "false" : "true");
     if ("inert" in body) body.inert = !open;
   }
-  [["recentCard", "recentBody", "recentToggle"], ["deletedCard", "deletedBody", "deletedToggle"]].forEach(function (c) {
+  [["recentCard", "recentBody", "recentToggle"]].forEach(function (c) {
     setCollapsed(c[0], c[1], c[2], false);
     $(c[2]).addEventListener("click", function () {
       var open = !$(c[0]).classList.contains("open");
       setCollapsed(c[0], c[1], c[2], open);
       haptic();
     });
+  });
+
+  // BB-41: minimal footer link opens the Recently Deleted & Activity drawer
+  function openTrash() {
+    $("trashBackdrop").classList.add("show");
+    $("trashSheet").classList.add("show");
+    haptic();
+  }
+  function closeTrash() {
+    $("trashBackdrop").classList.remove("show");
+    $("trashSheet").classList.remove("show");
+  }
+  $("trashLink").addEventListener("click", openTrash);
+  $("trashClose").addEventListener("click", closeTrash);
+  $("trashBackdrop").addEventListener("click", closeTrash);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("trashSheet").classList.contains("show")) closeTrash();
   });
 
   // BB-27: 1-tap restore from Recently Deleted
@@ -1726,6 +1758,31 @@
     });
   }
 
+  // BB-41: lightweight yearly planned budget = sum of Overall budgets (category_name null / is_overall)
+  // whose month_year starts with that year, plus how many distinct months had an Overall budget.
+  function yearlyOverallBudget(d, year) {
+    var prefix = String(year) + "-";
+    var list = Array.isArray(d.all_budgets) ? d.all_budgets : null;
+    if (!list) {
+      var u = d.user || {};
+      var loadedKey = String(u.cycle_start || "").slice(0, 7) || String(u.month || "");
+      list = loadedKey.indexOf(prefix) === 0 ? (((d.budgets || {}).overall) || []).map(function (x) {
+        return { month_year: loadedKey, is_overall: true, category_name: null, limit_amount: x.limit_amount };
+      }) : [];
+    }
+    var months = {}, sum = 0;
+    list.forEach(function (b) {
+      var my = String(b.month_year || b.month || "");
+      if (my.indexOf(prefix) !== 0) return;
+      if (!(b.is_overall || b.category_name == null)) return;
+      var lim = Number(b.limit_amount) || 0;
+      if (lim <= 0) return;
+      sum += lim;
+      months[my.slice(0, 7)] = true;
+    });
+    return { sum: Math.round(sum * 100) / 100, months: Object.keys(months).length };
+  }
+
   function renderCharts() {
     var d = state.data;
     if (!d || !chartsOn()) return;
@@ -1813,6 +1870,26 @@
       lg.innerHTML = ctx.anyBudget
         ? '<span>Coloured pill on the right: budget pill = share of that category\'s budget · ' + trendTxt + " for categories without a budget</span>"
         : '<span>Coloured pill on the right: ' + trendTxt + " · grey % beside ₹ = share of total spend</span>";
+    }
+
+    // BB-41: Year mode — one lightweight Overall Yearly bar (planned vs spent), no per-category bars.
+    if (tf === "year") {
+      $("chartBudgetWrap").classList.remove("hidden");
+      var yr = String(win.start).slice(0, 4);
+      var yb = yearlyOverallBudget(d, yr);
+      if (!yb.months || yb.sum <= 0) {
+        $("chartBudgets").innerHTML = '<div class="empty">No budgets set for ' + esc(yr) + '</div>';
+        return;
+      }
+      var ySpent = total, yLimit = yb.sum;
+      var yPct = yLimit > 0 ? (ySpent / yLimit) * 100 : 0;
+      var yCls = ySpent > yLimit ? "red" : yPct >= 80 ? "amber" : "green";
+      var yNote = ySpent > yLimit ? "Over by " + inr(ySpent - yLimit) : inr(Math.max(yLimit - ySpent, 0)) + " left";
+      $("chartBudgets").innerHTML = '<div class="bva"><div class="bar-top"><span class="name yr-lbl">Overall · ' + yb.months +
+        (yb.months === 1 ? " month budgeted" : " months budgeted") + '</span><span class="amt">' + inr(ySpent) + " / " + inr(yLimit) + '</span></div>' +
+        '<div class="track"><div class="fill ' + yCls + '" style="width:' + Math.min(100, Math.max(0, yPct)) + '%"></div></div>' +
+        '<div class="pct">' + Math.round(yPct) + "% used · " + yNote + "</div></div>";
+      return;
     }
 
     // Budget vs Actual: Category view + Month timeframe, for any month (BB-39: past months too).
