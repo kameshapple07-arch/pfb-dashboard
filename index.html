@@ -4,10 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<script>
+  /* BB-64: apply saved Light/Dark choice before first paint (Dark is default) */
+  (function () { var t = "dark"; try { if (localStorage.getItem("pfb-theme") === "light") t = "light"; } catch (e) {} document.documentElement.setAttribute("data-theme", t); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <title>Finance Dashboard</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-title" content="PFB">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- BB-59: Supabase Auth for the standalone web dashboard (no Telegram needed) -->
@@ -486,6 +493,232 @@
   .ws-foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
   .ws-foot a { color: var(--muted); }
   .ws-checking { text-align: center; color: var(--muted); padding: 10px 0; }
+
+  /* ================= BB-64: Nothing OS–inspired minimal fintech theme ================= */
+  :root {
+    --bg: #000000;
+    --card: #0D0D0F;
+    --card2: #141416;
+    --text: #FFFFFF;
+    --muted: #8A8A8E;
+    --line: rgba(255,255,255,0.10);
+    --line2: rgba(255,255,255,0.18);
+    --accent: #FFFFFF;
+    --accent-text: #000000;
+    --green: #10B981;
+    --amber: #8A8A8E;
+    --red: #D71921;
+    --bar: #FFFFFF;
+    --dot: rgba(255,255,255,0.16);
+    --radius: 16px;
+    --mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg: #F5F5F3;
+    --card: #FFFFFF;
+    --card2: #F1F1EF;
+    --text: #0A0A0A;
+    --muted: #6E6E73;
+    --line: rgba(0,0,0,0.09);
+    --line2: rgba(0,0,0,0.18);
+    --accent: #0A0A0A;
+    --accent-text: #FFFFFF;
+    --bar: #0A0A0A;
+    --dot: rgba(0,0,0,0.14);
+  }
+  body {
+    font-family: var(--sans);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 0.7px, transparent 0.9px);
+    background-size: 14px 14px;
+    background-attachment: fixed;
+    transition: background-color .2s, color .2s;
+  }
+  .mono, .bal, .amt, .chip .v, .stat .v, .net b, .bar-top .amt, .pace, .bud, .spill, .count-pill,
+  .charts-total b, .safe-strip, .lp-amt, .lp-total, .amount-wrap input, .kpi .v, .adm-amt {
+    font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  }
+
+  /* Header */
+  .hello { font-weight: 600; letter-spacing: -0.4px; }
+  .top > small, .hello small { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; }
+  .month input { background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 12px; color-scheme: dark; }
+  html[data-theme="light"] .month input, html[data-theme="light"] .custom-range input[type=date] { color-scheme: light; }
+  .theme-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line2); background: var(--card);
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; padding: 0;
+  }
+  .theme-btn svg { width: 16px; height: 16px; }
+  .theme-btn:active { transform: scale(.94); }
+  .theme-btn.ws-theme { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 5; }
+  .plan { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line2) !important; box-shadow: none !important; font-family: var(--mono); letter-spacing: .12em; }
+  .plan.premium { border-style: dashed !important; }
+  .admin-pill { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line2) !important; font-family: var(--mono); letter-spacing: .08em; }
+
+  /* Segmented controls: monochrome */
+  .seg { background: var(--card); border: 1px solid var(--line); }
+  .seg button { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+  .seg button.on { background: var(--accent); color: var(--accent-text); }
+  .tf-seg button, .view-tabs button, .bill-seg button { font-family: var(--mono); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+  .tf-seg button.on { background: var(--accent) !important; color: var(--accent-text) !important; }
+  .view-tabs button.on { color: var(--text); }
+  .charts-toggle { background: var(--card); border: 1px solid var(--line); font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+
+  /* Cards + dotted section headers */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: none; }
+  .card h2, .collapse-title {
+    font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .12em;
+  }
+  .card h2::before, .collapse-title::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    margin-right: 8px; flex: 0 0 auto; opacity: .8;
+  }
+  .collapse-title { display: inline-flex; align-items: center; }
+  .card h2 { justify-content: flex-start; gap: 0; }
+  .card h2 > span { margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
+  .card h2 span.cycle { background: transparent; border: 1px solid var(--line2); color: var(--text); border-radius: 999px; padding: 2px 8px; }
+  .subh, .ch-sub, .lbl2 { font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-size: 10.5px; }
+
+  /* Balance hero: flat monochrome with dot matrix */
+  .hero {
+    background-color: var(--card) !important; color: var(--text) !important; border: 1px solid var(--line) !important;
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px) !important; background-size: 9px 9px !important;
+    padding: 18px 16px 14px;
+  }
+  .hero .lbl { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); opacity: 1; display: flex; align-items: center; gap: 8px; }
+  .hero .lbl::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  .hero .bal { font-size: 36px; font-weight: 500; letter-spacing: -0.04em; }
+  .chip { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; }
+  .chip .n { opacity: 1; color: var(--text); }
+  .chip .s { opacity: 1; color: var(--muted); font-family: var(--mono); letter-spacing: .08em; }
+
+  /* Summary */
+  .stat { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; }
+  .stat .k { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; }
+  .stat .v { font-weight: 500; }
+  .stat.in .v { color: var(--green); }
+  .stat.out .v { color: var(--text); }
+  .net span { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+  .track { height: 4px; background: var(--card2); border-radius: 2px; border: 0; }
+  .fill { background: var(--bar); border-radius: 2px; }
+  .fill.green { background: var(--green); }
+  .fill.amber { background: var(--bar); opacity: .55; }
+  .fill.red { background: var(--red); }
+  .amt.neg { color: var(--text); }
+  .amt.pos { color: var(--green); }
+  .due.soon { color: var(--muted); }
+  .due.late, .pill.late, .rem-date.late .d1 { color: var(--red); }
+  .pill.soon, .rem-date.soon .d1 { color: var(--text); }
+  .pill { background: transparent; border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+  .pace { background: transparent; border: 1px dashed var(--line2); color: var(--green); font-weight: 500; }
+  .ico { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; filter: grayscale(1); }
+  .tag { font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); background: transparent; }
+  .tag.emi, .tag.sub { color: var(--muted); }
+  .count-pill { background: transparent; border: 1px solid var(--line2); color: var(--text); }
+  .spill { border-radius: 999px; font-weight: 500; }
+  .spill.up, .spill.new, .spill.flat { color: var(--muted) !important; background: transparent !important; border-color: var(--line2) !important; }
+  .spill.down, .spill.b-green { color: var(--green) !important; background: rgba(16,185,129,.08) !important; border-color: rgba(16,185,129,.35) !important; }
+  .spill.b-amber { color: var(--text) !important; background: transparent !important; border-color: var(--line2) !important; }
+  .spill.b-red { color: var(--red) !important; background: rgba(215,25,33,.08) !important; border-color: rgba(215,25,33,.4) !important; }
+  .safe-strip { background: rgba(16,185,129,.07) !important; border: 1px solid rgba(16,185,129,.35) !important; border-radius: 12px; }
+  .safe-strip.over { background: rgba(215,25,33,.07) !important; border-color: rgba(215,25,33,.45) !important; color: var(--red) !important; }
+  .safe-strip.over .st-main { color: var(--red) !important; }
+  .donut circle { }
+
+  /* Loans & EMIs payoff card */
+  .lp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 2px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+  .lp-head .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .lp-total { font-size: 26px; font-weight: 500; margin-top: 2px; }
+  .lp-count { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; text-align: right; white-space: nowrap; }
+  .lp { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lp:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .lp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .lp-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .lp-name .tag { margin-left: 6px; }
+  .lp-amt { font-weight: 500; white-space: nowrap; }
+  .lp .track { margin: 9px 0 7px; height: 3px; }
+  .lp-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .lp-bot .lp-paid { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lp-due { font-family: var(--mono); font-size: 10.5px; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
+  .lp-due.late { color: var(--red); border-color: rgba(215,25,33,.5); }
+  .lp-due.soon { color: var(--text); }
+  .lp-lent-h { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 14px 0 2px; padding-top: 12px; border-top: 1px dashed var(--line2); display: flex; align-items: center; gap: 8px; }
+  .lp-lent-h::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .lp-lent { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; }
+  .lp-lent .n { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lp-lent .s { font-size: 11.5px; color: var(--muted); }
+  .lp-lent .r { text-align: right; }
+  .lp-lent .lp-amt { color: var(--green); }
+
+  /* Floating + */
+  .fab {
+    width: 56px; height: 56px; padding: 0; border-radius: 50%; right: 18px;
+    background: var(--accent) !important; color: var(--accent-text) !important;
+    font-family: var(--sans); font-weight: 300; font-size: 32px; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--line2); box-shadow: 0 8px 28px rgba(0,0,0,.35);
+  }
+  html[data-theme="light"] .fab { box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+
+  /* Quick-add sheet */
+  .sheet { background: var(--card); border-top: 1px solid var(--line2); border-radius: 20px 20px 0 0; }
+  .handle { background: var(--line2); }
+  .qa-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 12px; }
+  .qa-head h2 { margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .qa-head h2::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+  .qa-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line2); color: var(--text); font-size: 13px; }
+  .amount-wrap { border-bottom: 1px solid var(--line2); }
+  .amount-wrap span, .amount-wrap input { font-family: var(--mono); font-weight: 500; }
+  .qa-field { margin-top: 12px; }
+  .qa-field label, .qa-field .lbl2 { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 6px; }
+  .qa-field select, .qa-field input, .row2 select, .note input {
+    width: 100%; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+    padding: 11px 12px; font-size: 15px; outline: none; color-scheme: dark;
+  }
+  html[data-theme="light"] .qa-field select, html[data-theme="light"] .qa-field input, html[data-theme="light"] .row2 select, html[data-theme="light"] .note input { color-scheme: light; }
+  .qa-field select:focus, .qa-field input:focus, .row2 select:focus { border-color: var(--line2); }
+  .row2 { margin-top: 12px; grid-template-columns: 1fr; }
+  .scope-pills { display: flex; gap: 8px; }
+  .scope-pills button { flex: 1; padding: 9px 0; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+  .scope-pills button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .save { background: var(--accent) !important; color: var(--accent-text) !important; border-radius: 999px !important; font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-size: 13px; margin-top: 16px; }
+  .cats button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .toast { background: var(--accent) !important; color: var(--accent-text) !important; border-radius: 999px !important; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; box-shadow: none !important; }
+
+  /* Footer, drawers, plans, admin: monochrome */
+  .trash-link, .dash-foot button, .dash-foot a { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+  .dash-foot button.on { color: var(--green); }
+  .plans-done, .retry { background: var(--accent) !important; color: var(--accent-text) !important; border-radius: 999px !important; }
+  .plan-buy { background: var(--accent) !important; color: var(--accent-text) !important; box-shadow: none !important; border-radius: 999px; }
+  .soon-pill, .pop-tag { background: transparent !important; color: var(--muted) !important; border: 1px solid var(--line2) !important; }
+  .pcard { background: var(--card2); border-color: var(--line); }
+  .pcard li { color: var(--text); }
+  .pcard.pro.current, .pcard.premium.current { border-color: var(--line2); }
+  .pcard.pro li::before { color: var(--text); }
+  .pcard.premium li::before { color: var(--text); }
+  .plans-cta { background: var(--bg); }
+  .kpi.pro .v, .kpi.premium .v, .kpi.free .v { color: var(--text); }
+  .adm-acts button[data-tier="pro"], .adm-acts button[data-tier="premium"] { color: var(--text); }
+  .restore { color: var(--green); background: transparent; }
+  .pin-lock { background-color: var(--bg); }
+  .pin-dots i.on { background: var(--accent); border-color: var(--accent); }
+  .pin-pad button { background: var(--card); border: 1px solid var(--line); }
+
+  /* Web sign-in */
+  #webSignIn { background-color: var(--bg); }
+  .ws-brand b { font-weight: 600; }
+  .ws-brand small { font-family: var(--mono); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+  .ws-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
+  .ws-card h1 { font-weight: 600; }
+  .ws-card label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; font-weight: 500; }
+  .ws-card input { background: var(--card2); border-radius: 10px; }
+  .ws-card input:focus { border-color: var(--line2); box-shadow: none; }
+  .ws-card input.ws-otp { font-family: var(--mono); }
+  .ws-primary { background: var(--accent) !important; color: var(--accent-text) !important; border-radius: 999px !important; }
+  .ws-ghost { border-radius: 999px !important; }
+  .center h1 { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -498,6 +731,7 @@
 
 <!-- BB-59: standalone web sign-in card (shown in a normal browser when not signed in) -->
 <div id="webSignIn" class="hidden">
+  <button type="button" class="theme-btn ws-theme" id="themeBtnWs" aria-label="Switch to light mode" title="Light / Dark"></button>
   <div class="ws-wrap">
     <div class="ws-brand">
       <img src="./icon-192.png" alt="PFB">
@@ -547,6 +781,7 @@
       <div class="hello">Hi, <span id="userName">there</span> 👋</div><small id="monthLabel"></small>
       <div>
         <div class="top-actions">
+          <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light mode" title="Light / Dark"></button>
           <button type="button" class="admin-pill hidden" id="adminBtn" aria-haspopup="dialog" aria-controls="adminSheet">🛡️ Admin</button>
           <button type="button" class="plan free" id="planBadge" title="Plans &amp; Pricing" aria-haspopup="dialog" aria-controls="plansSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z"/></svg><span id="planBadgeText">FREE</span><span class="chev" aria-hidden="true">▾</span></button>
         </div>
@@ -638,7 +873,7 @@
   </section>
 
   <section class="card">
-    <h2>Loans</h2>
+    <h2>Loans &amp; EMIs Payoff <span id="loanCount"></span></h2>
     <div id="commitList"></div>
   </section>
 
@@ -663,27 +898,41 @@
     <button type="button" id="webSignOutBtn" class="hidden">Sign out</button>
   </footer>
 
-  <button class="fab" id="fabBtn">+ Add</button>
+  <button class="fab" id="fabBtn" aria-label="Quick add expense or income" aria-haspopup="dialog" aria-controls="sheet">+</button>
 </main>
 
 <div class="backdrop" id="backdrop"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="qaTitle">
   <div class="handle"></div>
+  <div class="qa-head"><h2 id="qaTitle">Quick Add</h2><button type="button" class="qa-close" id="qaClose" aria-label="Close">✕</button></div>
   <div class="seg" id="typeSeg">
     <button data-type="expense" class="on">Expense</button>
     <button data-type="income">Income</button>
   </div>
-  <div class="amount-wrap"><span>₹</span><input id="amountInput" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-  <div class="lbl2">Category</div>
-  <div class="cats" id="catPick"></div>
+  <div class="amount-wrap"><span>₹</span><input id="amountInput" type="text" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount"></div>
+  <div class="qa-field">
+    <label for="noteInput">Description</label>
+    <input id="noteInput" type="text" maxlength="300" placeholder="e.g. Petrol, Groceries, Salary" autocomplete="off">
+  </div>
+  <div class="qa-field">
+    <label for="catSelect">Category</label>
+    <select id="catSelect" aria-label="Category"></select>
+    <div class="cats hidden" id="catPick"></div>
+  </div>
   <div class="row2">
     <select id="accSelect" aria-label="Account"></select>
-    <select id="scopeSelect" aria-label="Scope">
+    <select id="scopeSelect" class="hidden" aria-label="Scope" tabindex="-1" aria-hidden="true">
       <option value="personal">Personal</option>
       <option value="family">Family</option>
     </select>
   </div>
-  <div class="note"><input id="noteInput" type="text" maxlength="300" placeholder="Note (optional)" autocomplete="off"></div>
+  <div class="qa-field">
+    <div class="lbl2">Scope</div>
+    <div class="scope-pills" id="scopePills" role="radiogroup" aria-label="Scope">
+      <button type="button" role="radio" data-scope="personal" class="on" aria-checked="true">Personal</button>
+      <button type="button" role="radio" data-scope="family" aria-checked="false">Family</button>
+    </div>
+  </div>
   <button class="save" id="saveBtn">Save</button>
   <div class="err" id="sheetErr"></div>
 </div>
@@ -836,30 +1085,39 @@
     ["fallback", "webSignIn", "errorBox", "loading", "app"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
   }
 
-  // ---------- Telegram theme ----------
+  // ---------- BB-64: Nothing-style Light / Dark theme (Dark default, saved in localStorage) ----------
+  var THEME_KEY = "pfb-theme";
+  var ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+  function currentTheme() { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
   function applyTheme() {
-    if (!tg) return;
-    var p = tg.themeParams || {};
-    var root = document.documentElement.style;
-    var dark = tg.colorScheme !== "light";
-    if (p.bg_color) root.setProperty("--bg", p.secondary_bg_color || p.bg_color);
-    if (p.secondary_bg_color) root.setProperty("--card", p.bg_color || p.secondary_bg_color);
-    if (p.section_bg_color && !dark) root.setProperty("--card", p.section_bg_color);
-    if (p.text_color) root.setProperty("--text", p.text_color);
-    if (p.hint_color) root.setProperty("--muted", p.hint_color);
-    if (p.button_color) root.setProperty("--accent", p.button_color);
-    if (p.button_text_color) root.setProperty("--accent-text", p.button_text_color);
-    if (!dark) {
-      root.setProperty("--card2", p.secondary_bg_color || "#eef1f6");
-      root.setProperty("--line", "rgba(0,0,0,.08)");
-      document.querySelector('meta[name="color-scheme"]').setAttribute("content", "light");
-      document.querySelectorAll(".month input").forEach(function (i) { i.style.colorScheme = "light"; });
-    }
+    var light = currentTheme() === "light";
+    var bg = light ? "#F5F5F3" : "#000000";
+    try { document.querySelector('meta[name="color-scheme"]').setAttribute("content", light ? "light" : "dark"); } catch (e) {}
+    try { document.querySelector('meta[name="theme-color"]').setAttribute("content", bg); } catch (e) {}
+    ["themeBtn", "themeBtnWs"].forEach(function (id) {
+      var btn = $(id);
+      if (!btn) return;
+      btn.innerHTML = light ? ICON_MOON : ICON_SUN;
+      btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
+    });
     try {
-      if (tg.setHeaderColor && p.bg_color) tg.setHeaderColor(p.secondary_bg_color || p.bg_color);
-      if (tg.setBackgroundColor && p.bg_color) tg.setBackgroundColor(p.secondary_bg_color || p.bg_color);
+      if (tg && initData) {
+        if (tg.setHeaderColor) tg.setHeaderColor(bg);
+        if (tg.setBackgroundColor) tg.setBackgroundColor(bg);
+      }
     } catch (e) {}
   }
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+    try { localStorage.setItem(THEME_KEY, t === "light" ? "light" : "dark"); } catch (e) {}
+    applyTheme();
+    // BB-64: repaint chart colours for the new theme
+    try { if (state.data && !$("app").classList.contains("hidden")) render(); } catch (e) {}
+  }
+  function toggleTheme() { setTheme(currentTheme() === "light" ? "dark" : "light"); haptic(); }
+  ["themeBtn", "themeBtnWs"].forEach(function (id) { if ($(id)) $(id).addEventListener("click", toggleTheme); });
+  applyTheme();
 
   // ---------- BB-59: standalone web session (Supabase Auth) ----------
   var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
@@ -972,23 +1230,63 @@
     renderMonthCard(); // BB-36: Safe to Spend + Category | Sub-category bars
 
 
-    // Loans
-    var items = [];
-    (d.loans || []).forEach(function (l) {
-      items.push({
-        icon: l.direction === "borrowed" ? "📤" : "📥",
-        title: l.counterparty,
-        sub: (l.direction === "borrowed" ? "You owe" : "Owed to you") + (state.scope === "all" ? " · " + cap(l.scope) : ""),
-        amount: inr(l.remaining),
-        due: l.due_date, sort: l.due_date || "9999"
+    // BB-64: Loans & EMIs payoff card (borrowed loans + EMI plans), lent money kept separate
+    (function () {
+      var loans = d.loans || [];
+      var borrowed = loans.filter(function (l) { return l.direction === "borrowed"; });
+      var lent = loans.filter(function (l) { return l.direction !== "borrowed"; });
+      var recs = d.recurring_payments || d.recurring || [];
+      var emis = recs.filter(function (r) { return r.kind === "emi" && Number(r.total_installments) > 0; });
+      var totalDebt = 0, active = 0;
+      var rows = borrowed.map(function (l) {
+        var principal = Number(l.principal) || 0, repaid = Number(l.repaid) || 0;
+        var remaining = l.remaining != null ? Number(l.remaining) : Math.max(principal - repaid, 0);
+        var pct = principal > 0 ? Math.min(100, Math.max(0, repaid / principal * 100)) : 0;
+        totalDebt += remaining; active++;
+        return { name: l.counterparty || "Loan", tag: "Loan", remaining: remaining, pct: pct,
+          paid: inr(repaid) + " of " + inr(principal) + " paid · " + Math.round(pct) + "%",
+          due: l.due_date, scope: l.scope, sort: l.due_date || "9999" };
       });
-    });
-    items.sort(function (a, b2) { return a.sort < b2.sort ? -1 : a.sort > b2.sort ? 1 : 0; });
-    $("commitList").innerHTML = items.length ? items.map(function (x) {
-      var dt = dueText(x.due);
-      return '<div class="item"><div class="ico">' + x.icon + '</div><div class="grow"><div class="t1">' + esc(x.title) + '</div><div class="t2">' + esc(x.sub) +
-        '</div></div><div><div class="amt" style="text-align:right">' + x.amount + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div></div>";
-    }).join("") : '<div class="empty">No open loans. 🎉</div>';
+      emis.forEach(function (r) {
+        var tot = Number(r.total_installments) || 0, paid = Math.min(Number(r.paid_installments) || 0, tot);
+        var left = Math.max(tot - paid, 0), amt = Number(r.amount) || 0;
+        var pct = tot > 0 ? paid / tot * 100 : 0;
+        totalDebt += left * amt; active++;
+        rows.push({ name: r.name || "EMI", tag: "EMI", remaining: left * amt, pct: pct,
+          paid: paid + "/" + tot + " EMIs paid · " + inr(amt) + " each",
+          due: r.next_due_date, scope: r.scope, sort: r.next_due_date || "9999" });
+      });
+      rows.sort(function (x, y) { return x.sort < y.sort ? -1 : x.sort > y.sort ? 1 : 0; });
+      $("loanCount").textContent = "";
+      var html = "";
+      if (rows.length) {
+        html += '<div class="lp-head"><div><div class="k">Total debt remaining</div><div class="lp-total">' + inr(totalDebt) + '</div></div>' +
+          '<div class="lp-count">' + active + " active</div></div>";
+        html += rows.map(function (x) {
+          var dt = dueText(x.due);
+          return '<div class="lp"><div class="lp-top"><span class="lp-name">' + esc(x.name) + '<span class="tag">' + x.tag + "</span>" +
+            (state.scope === "all" && x.scope ? '<span class="tag">' + esc(cap(x.scope)) + "</span>" : "") + '</span><span class="lp-amt">' + inr(x.remaining) + "</span></div>" +
+            '<div class="track"><div class="fill" style="width:' + x.pct.toFixed(1) + '%"></div></div>' +
+            '<div class="lp-bot"><span class="lp-paid">' + esc(x.paid) + '</span><span class="lp-due ' + dt.cls + '">' + esc(dt.text) + "</span></div></div>";
+        }).join("");
+      } else if (!lent.length) {
+        html += '<div class="empty">No open loans. 🎉</div>';
+      } else {
+        html += '<div class="lp-head"><div><div class="k">Total debt remaining</div><div class="lp-total">' + inr(0) + '</div></div><div class="lp-count">0 active</div></div>';
+      }
+      if (lent.length) {
+        var lentTotal = lent.reduce(function (sum, l) { return sum + (Number(l.remaining) || 0); }, 0);
+        html += '<div class="lp-lent-h"><span>Lent / Recoverable</span><span style="margin-left:auto">' + inr(lentTotal) + "</span></div>";
+        html += lent.map(function (l) {
+          var dt = dueText(l.due_date);
+          return '<div class="lp-lent"><div style="min-width:0"><div class="n">' + esc(l.counterparty || "Lent") + '</div><div class="s">Owed to you' +
+            (Number(l.repaid) > 0 ? " · " + inr(l.repaid) + " of " + inr(l.principal) + " back" : "") +
+            (state.scope === "all" && l.scope ? " · " + esc(cap(l.scope)) : "") + (l.due_date ? " · " + esc(dt.text) : "") +
+            '</div></div><div class="r"><div class="lp-amt">' + inr(l.remaining) + "</div></div></div>";
+        }).join("");
+      }
+      $("commitList").innerHTML = html;
+    })();
 
     // Savings goals (with target-date pacing)
     var goals = d.savings_goals || d.goals || [];
@@ -1206,6 +1504,7 @@
     var accs = d.all_accounts || d.accounts || [];
     var scope = state.scope === "family" ? "family" : "personal";
     $("scopeSelect").value = scope;
+    syncScopePills();
     $("accSelect").innerHTML = accs.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.name) + "</option>"; }).join("");
     var def = accs.filter(function (a) { return a.scope === scope && a.type === "bank"; })[0] || accs.filter(function (a) { return a.scope === scope; })[0] || accs[0];
     if (def) $("accSelect").value = def.id;
@@ -1228,6 +1527,10 @@
       var ic = CAT_ICONS[String(c.name).toLowerCase()];
       return '<button data-cat="' + esc(c.id) + '">' + (ic ? ic + " " : "") + esc(c.label || c.name) + "</button>";
     }).join("") || '<span class="empty">No categories</span>';
+    // BB-64: category dropdown built from the user's real categories for this type
+    $("catSelect").innerHTML = '<option value="">Choose a category</option>' + cats.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.label || c.name) + "</option>";
+    }).join("");
   }
   function saveTxn() {
     if (state.busy) return;
@@ -1248,7 +1551,7 @@
     }).then(function () {
       haptic("ok");
       closeSheet();
-      toast("Saved ✅");
+      toast("✓ " + (state.add.type === "income" ? "Income" : "Expense") + " " + inr(amount) + " saved");
       return load(true);
     }).catch(function (e) {
       $("sheetErr").textContent = e.message;
@@ -1340,6 +1643,30 @@
   })();
   $("fabBtn").addEventListener("click", openSheet);
   $("backdrop").addEventListener("click", closeSheet);
+  $("qaClose").addEventListener("click", closeSheet);
+  function syncScopePills() {
+    var v = $("scopeSelect").value;
+    document.querySelectorAll("#scopePills button").forEach(function (b) {
+      var on = b.dataset.scope === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+  $("scopePills").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    $("scopeSelect").value = b.dataset.scope;
+    $("scopeSelect").dispatchEvent(new Event("change"));
+    syncScopePills();
+    haptic();
+  });
+  $("catSelect").addEventListener("change", function () {
+    state.add.category_id = this.value || null;
+    $("sheetErr").textContent = "";
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("sheet").classList.contains("show")) closeSheet();
+  });
   $("typeSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (b) { setType(b.dataset.type); haptic(); }
@@ -1588,7 +1915,9 @@
 
   // ---------- BB-31: Charts toggle (OFF by default, remembered in localStorage) ----------
   var CHART_KEY = "pfb_show_charts";
-  var CHART_COLORS = ["#4f8cff", "#34d399", "#fbbf24", "#f472b6", "#a78bfa", "#fb923c", "#22d3ee", "#f87171", "#a3e635", "#94a3b8"];
+  var CHART_COLORS = ["#FFFFFF", "#A1A1A6", "#6E6E73", "#D4D4D8", "#52525B", "#E4E4E7", "#8A8A8E", "#3F3F46", "#C7C7CC", "#71717A"];
+  var CHART_COLORS_LIGHT = ["#0A0A0A", "#52525B", "#8A8A8E", "#27272A", "#A1A1A6", "#3F3F46", "#6E6E73", "#D4D4D8", "#18181B", "#71717A"];
+  function chartColor(i) { var pal = currentTheme() === "light" ? CHART_COLORS_LIGHT : CHART_COLORS; return pal[i % pal.length]; }
   function chartsOn() { try { return localStorage.getItem(CHART_KEY) === "1"; } catch (e) { return false; } }
   function setChartsOn(on) {
     try { localStorage.setItem(CHART_KEY, on ? "1" : "0"); } catch (e) {}
@@ -1742,7 +2071,7 @@
     var html = groups.map(function (g, i) {
       var pct = total > 0 ? Math.round((g.amount / total) * 100) : 0;
       var w = max > 0 ? Math.max((g.amount / max) * 100, 2) : 0;
-      var color = CHART_COLORS[i % CHART_COLORS.length];
+      var color = chartColor(i);
       var st = ctx ? statusPillHtml(g, ctx) : null;
       if (st && st.budget) anyBudget = true;
       var tag = "";
@@ -1760,7 +2089,7 @@
     var segs = groups.map(function (c, i) {
       var len = (c.amount / total) * C;
       var draw = Math.max(len - (groups.length > 1 ? 1.5 : 0), 0.5);
-      var seg = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + CHART_COLORS[i % CHART_COLORS.length] + '" stroke-width="18" stroke-dasharray="' + draw.toFixed(2) + ' ' + (C - draw).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + esc(c.name) + "</title></circle>";
+      var seg = '<circle cx="66" cy="66" r="' + R + '" fill="none" stroke="' + chartColor(i) + '" stroke-width="18" stroke-dasharray="' + draw.toFixed(2) + ' ' + (C - draw).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + esc(c.name) + "</title></circle>";
       off += len;
       return seg;
     }).join("");
@@ -2398,7 +2727,6 @@
   }
   try { tg.ready(); tg.expand(); } catch (e) {}
   applyTheme();
-  try { tg.onEvent("themeChanged", applyTheme); } catch (e) {}
   initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
 })();
