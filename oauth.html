@@ -100,7 +100,7 @@
       <img src="./icon-192.png" alt="PFB">
       <div>
         <div class="brand-title">Personal Finance Buddy</div>
-        <div class="brand-sub">Connect your account to ChatGPT</div>
+        <div class="brand-sub">Connect your account to ChatGPT / Claude</div>
       </div>
     </div>
 
@@ -114,37 +114,37 @@
       <!-- Step 1A: Enter email -->
       <div id="stepEmail" class="hidden">
         <h1>Sign in to PFB</h1>
-        <p class="sub">Enter your email to get a 6-digit sign-in code. New users get a PFB account automatically with all 20 categories ready.</p>
+        <p class="sub">Enter your email to get a sign-in link. New users get a PFB account automatically with all 20 categories ready.</p>
         <div id="paramNotice" class="msg warn hidden"></div>
         <label for="emailInput">Email address</label>
         <input id="emailInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-        <button id="sendBtn" class="btn-primary" type="button">Send 6-digit code</button>
+        <button id="sendBtn" class="btn-primary" type="button">Send Sign-In Link</button>
         <div id="emailMsg" class="msg"></div>
       </div>
 
       <!-- Step 1B: Enter 6-digit OTP -->
       <div id="stepCode" class="hidden">
-        <h1>Enter your 6-digit code</h1>
-        <p class="sub">We sent a sign-in code to <strong id="sentToEmail"></strong>.</p>
-        <label for="codeInput">6-digit code</label>
+        <h1>Check your email</h1>
+        <p class="sub">We sent a sign-in email to <strong id="sentToEmail"></strong>.</p>
+        <label for="codeInput">6-digit code (optional)</label>
         <input id="codeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
         <button id="verifyBtn" class="btn-primary" type="button">Verify &amp; continue</button>
-        <button id="resendBtn" class="btn-ghost" type="button">Resend code</button>
+        <button id="resendBtn" class="btn-ghost" type="button">Resend sign-in link</button>
         <button id="backEmailBtn" class="btn-ghost" type="button">Use a different email</button>
         <div id="codeMsg" class="msg"></div>
       </div>
 
       <!-- Step 2: Authorize ChatGPT -->
       <div id="stepAuth" class="hidden">
-        <h1>Authorize ChatGPT</h1>
+        <h1>Authorize ChatGPT / Claude to access PFB</h1>
         <p class="sub">You're signed in as:</p>
         <div class="pill"><span class="dot"></span><span id="signedInEmail"></span></div>
-        <p class="sub" style="margin-bottom:6px"><strong>PFB Financial Expert (ChatGPT)</strong> will be able to:</p>
+        <p class="sub" style="margin-bottom:6px"><strong>PFB Financial Expert (ChatGPT / Claude)</strong> will be able to:</p>
         <ul class="perms">
           <li>Read your balances, budgets, savings goals, loans, subscriptions, and transaction history</li>
           <li>Log new expenses, income, and transfers to your PFB ledger when you ask</li>
         </ul>
-        <button id="authorizeBtn" class="btn-green" type="button">Authorize ChatGPT to access PFB</button>
+        <button id="authorizeBtn" class="btn-green" type="button">Authorize ChatGPT / Claude to access PFB</button>
         <button id="signOutBtn" class="btn-ghost" type="button">Sign out / switch account</button>
         <div id="authMsg" class="msg"></div>
       </div>
@@ -165,14 +165,70 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
+  var PENDING_KEY = "pfb_oauth_pending";
+  var PENDING_TTL = 30 * 60 * 1000;
   var params = new URLSearchParams(window.location.search);
   var oauthClientId = (params.get("client_id") || "pfb-chatgpt").trim();
   var oauthRedirectUri = (params.get("redirect_uri") || "").trim();
   var oauthState = params.get("state") || "";
   var oauthScope = (params.get("scope") || "read write").trim();
+  var restoredPending = false;
+
+  function readPending() {
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      var age = p && typeof p.savedAt === "number" ? Date.now() - p.savedAt : -1;
+      if (p && p.client_id && p.redirect_uri && age >= 0 && age <= PENDING_TTL) return p;
+      localStorage.removeItem(PENDING_KEY);
+    } catch (e) {}
+    return null;
+  }
+  function clearPending() {
+    try { localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  }
+  function savePending() {
+    if (!params.get("client_id") || !params.get("redirect_uri")) return;
+    try {
+      localStorage.setItem(PENDING_KEY, JSON.stringify({
+        client_id: oauthClientId,
+        redirect_uri: oauthRedirectUri,
+        state: oauthState,
+        scope: oauthScope,
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function restorePending() {
+    if (params.get("redirect_uri")) return;
+    var p = readPending();
+    if (p) {
+      oauthClientId = String(p.client_id);
+      oauthRedirectUri = String(p.redirect_uri);
+      oauthState = p.state || "";
+      oauthScope = p.scope || "read write";
+      restoredPending = true;
+    } else if (restoredPending) {
+      oauthRedirectUri = "";
+      oauthState = "";
+      restoredPending = false;
+    }
+  }
+
+  savePending();
+  restorePending();
+
+  var hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+  var linkError = hashParams.get("error_description") || hashParams.get("error") ||
+    params.get("error_description") || params.get("error") || "";
+  if (linkError) {
+    linkError = "This sign-in link is invalid or has expired. Please request a new sign-in link.";
+  }
 
   var pendingEmail = "";
   var currentSession = null;
+  var authorized = false;
 
   function $(id) { return document.getElementById(id); }
   function showOnly(id) {
@@ -187,11 +243,14 @@
   }
 
   function showAuthStep(session) {
+    if (authorized) return;
+    restorePending();
     currentSession = session;
+    $("paramNotice").classList.add("hidden");
     $("signedInEmail").textContent = (session && session.user && session.user.email) ? session.user.email : "Signed-in user";
     showOnly("stepAuth");
     if (!oauthRedirectUri) {
-      setMsg("authMsg", "Signed in! To connect ChatGPT, start from ChatGPT's 'Sign in with PFB' button so it provides a redirect_uri.", "warn");
+      setMsg("authMsg", "Signed in! Start connecting again from ChatGPT or Claude. If you opened the email link in a different browser, open it in the same browser where you started.", "warn");
       $("authorizeBtn").disabled = true;
     } else {
       setMsg("authMsg", "");
@@ -205,26 +264,32 @@
       setMsg("emailMsg", "Please enter a valid email address.", "err");
       return;
     }
-    setMsg("emailMsg", "Sending code…");
+    var isResend = !$("stepCode").classList.contains("hidden");
+    var msgId = isResend ? "codeMsg" : "emailMsg";
+    setMsg(msgId, "Sending sign-in link…");
+    savePending();
     $("sendBtn").disabled = true;
     $("resendBtn").disabled = true;
     try {
       var res = await sb.auth.signInWithOtp({
         email: email,
-        options: { shouldCreateUser: true }
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: 'https://kameshapple07-arch.github.io/pfb-dashboard/oauth.html'
+        }
       });
       if (res.error) {
-        setMsg("emailMsg", res.error.message || "Could not send code.", "err");
+        setMsg(msgId, res.error.message || "Could not send sign-in link.", "err");
         return;
       }
       pendingEmail = email;
+      if (currentSession || authorized) return;
       $("sentToEmail").textContent = email;
       $("codeInput").value = "";
       showOnly("stepCode");
-      setMsg("codeMsg", "Code sent! Check your inbox (and spam folder).", "ok");
-      $("codeInput").focus();
+      setMsg("codeMsg", "Check your email and tap the sign-in link (or paste a 6-digit code below if shown).", "ok");
     } catch (e) {
-      setMsg("emailMsg", (e && e.message) || "Could not send code.", "err");
+      setMsg(msgId, (e && e.message) || "Could not send sign-in link.", "err");
     } finally {
       $("sendBtn").disabled = false;
       $("resendBtn").disabled = false;
@@ -254,12 +319,13 @@
   }
 
   async function authorizeChatGPT() {
+    restorePending();
     if (!oauthRedirectUri) {
-      setMsg("authMsg", "Missing redirect_uri. Please open this page from ChatGPT.", "err");
+      setMsg("authMsg", "Connection request missing or expired. Please start connecting again from ChatGPT or Claude.", "err");
       return;
     }
     $("authorizeBtn").disabled = true;
-    setMsg("authMsg", "Authorizing ChatGPT…");
+    setMsg("authMsg", "Authorizing…");
     try {
       var sessRes = await sb.auth.getSession();
       var session = (sessRes.data && sessRes.data.session) || currentSession;
@@ -287,7 +353,14 @@
         $("authorizeBtn").disabled = false;
         return;
       }
-      setMsg("authMsg", "Authorized! Returning to ChatGPT…", "ok");
+      authorized = true;
+      try {
+        var saved = JSON.parse(localStorage.getItem(PENDING_KEY) || "null");
+        if (!saved || (saved.client_id === oauthClientId && saved.redirect_uri === oauthRedirectUri && (saved.state || "") === oauthState)) {
+          clearPending();
+        }
+      } catch (e) { clearPending(); }
+      setMsg("authMsg", "Authorized! Returning to your AI app…", "ok");
       window.location.href = data.redirect_url;
     } catch (e) {
       setMsg("authMsg", (e && e.message) || "Network error while authorizing.", "err");
@@ -310,18 +383,58 @@
   });
 
   if (!oauthRedirectUri) {
-    $("paramNotice").textContent = "Opened directly without ChatGPT OAuth params. You can still test signing in, or launch from ChatGPT.";
+$("paramNotice").textContent = "No active connection request found. Start connecting from ChatGPT or Claude, and open the email link in the same browser within 30 minutes.";
     $("paramNotice").classList.remove("hidden");
   }
 
+  function showSignedOut() {
+    if (authorized) return;
+    currentSession = null;
+    if (!$("stepCode").classList.contains("hidden")) return;
+    showOnly("stepEmail");
+    if (linkError) setMsg("emailMsg", linkError, "err");
+  }
+
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (authorized) return;
+    if (event === "SIGNED_OUT") {
+      showSignedOut();
+    } else if (session) {
+      if (currentSession && currentSession.access_token === session.access_token && !$("stepAuth").classList.contains("hidden")) return;
+      if (currentSession && currentSession.user && session.user && currentSession.user.id === session.user.id && !$("stepAuth").classList.contains("hidden")) {
+        currentSession = session;
+        return;
+      }
+      linkError = "";
+      showAuthStep(session);
+    }
+  });
+
   sb.auth.getSession().then(function (res) {
+    if (authorized) return;
     if (res.data && res.data.session) {
-      showAuthStep(res.data.session);
-    } else {
-      showOnly("stepEmail");
+      if (!currentSession) showAuthStep(res.data.session);
+    } else if (!currentSession) {
+      showSignedOut();
     }
   }).catch(function () {
-    showOnly("stepEmail");
+    if (!currentSession) showSignedOut();
+  });
+
+  window.addEventListener("storage", function (e) {
+    if (authorized) return;
+    if (e.key === PENDING_KEY && !params.get("redirect_uri")) {
+      restorePending();
+      if (currentSession) showAuthStep(currentSession);
+    }
+  });
+
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || authorized) return;
+    sb.auth.getSession().then(function (res) {
+      if (res.data && res.data.session) showAuthStep(res.data.session);
+      else showSignedOut();
+    }).catch(function () {});
   });
 })();
 </script>
