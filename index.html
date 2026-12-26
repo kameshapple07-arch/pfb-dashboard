@@ -10,6 +10,8 @@
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-title" content="PFB">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- BB-59: Supabase Auth for the standalone web dashboard (no Telegram needed) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
 <style>
   :root {
     --bg: #0f1115;
@@ -458,6 +460,32 @@
   .bud2 .track { height: 8px; }
   .bud2 .bud-amt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin: -1px 0 5px; }
   .bud2 .bar-top { margin-bottom: 2px; }
+  /* BB-59: standalone web sign-in (browser / ChatGPT link, no Telegram) */
+  #webSignIn { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    background-image: radial-gradient(640px 360px at 10% -10%, rgba(52,211,153,.12), transparent 60%), radial-gradient(640px 360px at 95% 0%, rgba(79,140,255,.12), transparent 60%); background-repeat: no-repeat; }
+  #webSignIn.hidden { display: none; }
+  .ws-wrap { width: 100%; max-width: 420px; }
+  .ws-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+  .ws-brand img { width: 46px; height: 46px; border-radius: 13px; }
+  .ws-brand b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .ws-brand small { display: block; font-size: 12.5px; color: var(--muted); }
+  .ws-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.18); }
+  .ws-card h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .ws-card .ws-sub { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+  .ws-card label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .ws-card input { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 16px; outline: none; }
+  .ws-card input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(52,211,153,.18); }
+  .ws-card input.ws-otp { letter-spacing: 0.35em; text-align: center; font-weight: 800; font-size: 22px; }
+  .ws-card button { width: 100%; padding: 13px 16px; border-radius: 12px; border: 0; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .ws-card button:disabled { opacity: .55; cursor: not-allowed; }
+  .ws-primary { background: #10b981; color: #fff; margin-top: 14px; }
+  .ws-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line) !important; margin-top: 10px; font-size: 13.5px !important; padding: 10px 14px !important; }
+  .ws-msg { font-size: 13px; margin-top: 12px; min-height: 18px; color: var(--muted); }
+  .ws-msg.err { color: var(--red, #f87171); }
+  .ws-msg.ok { color: var(--green); }
+  .ws-foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  .ws-foot a { color: var(--muted); }
+  .ws-checking { text-align: center; color: var(--muted); padding: 10px 0; }
 </style>
 </head>
 <body>
@@ -466,6 +494,38 @@
   <div class="big">📲</div>
   <h1>Open in Telegram</h1>
   <p>Open this dashboard from <code>@Km_finlog_2026_Bot</code> in Telegram.</p>
+</div>
+
+<!-- BB-59: standalone web sign-in card (shown in a normal browser when not signed in) -->
+<div id="webSignIn" class="hidden">
+  <div class="ws-wrap">
+    <div class="ws-brand">
+      <img src="./icon-192.png" alt="PFB">
+      <div><b>Personal Finance Buddy</b><small>Your dashboard, anywhere</small></div>
+    </div>
+    <div class="ws-card">
+      <div id="wsChecking" class="ws-checking">Checking your sign-in…</div>
+      <div id="wsEmailStep" class="hidden">
+        <h1>Sign in to PFB</h1>
+        <p class="ws-sub">Enter your email and we'll send you a sign-in link and a code. No password needed.</p>
+        <label for="wsEmail">Email address</label>
+        <input id="wsEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <button id="wsSendBtn" class="ws-primary" type="button">Send Sign-In Link / Code</button>
+        <div id="wsEmailMsg" class="ws-msg"></div>
+      </div>
+      <div id="wsCodeStep" class="hidden">
+        <h1>Check your email</h1>
+        <p class="ws-sub">We sent a sign-in email to <strong id="wsSentTo"></strong>. Tap the link in it, or enter the 6-digit code below.</p>
+        <label for="wsCode">6-digit code</label>
+        <input id="wsCode" class="ws-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        <button id="wsVerifyBtn" class="ws-primary" type="button">Verify &amp; open dashboard</button>
+        <button id="wsResendBtn" class="ws-ghost" type="button">Resend sign-in email</button>
+        <button id="wsBackBtn" class="ws-ghost" type="button">Use a different email</button>
+        <div id="wsCodeMsg" class="ws-msg"></div>
+      </div>
+    </div>
+    <div class="ws-foot">Secured by Supabase Auth · <a href="./privacy.html">Privacy Policy</a></div>
+  </div>
 </div>
 
 <div id="errorBox" class="center hidden">
@@ -600,6 +660,7 @@
   <footer class="dash-foot">
     <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
     <a href="./privacy.html" id="privacyLink">Privacy Policy</a>
+    <button type="button" id="webSignOutBtn" class="hidden">Sign out</button>
   </footer>
 
   <button class="fab" id="fabBtn">+ Add</button>
@@ -772,7 +833,7 @@
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
   }
   function show(id) {
-    ["fallback", "errorBox", "loading", "app"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
+    ["fallback", "webSignIn", "errorBox", "loading", "app"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
   }
 
   // ---------- Telegram theme ----------
@@ -800,10 +861,32 @@
     } catch (e) {}
   }
 
+  // ---------- BB-59: standalone web session (Supabase Auth) ----------
+  var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JV-zVYpupq3UXZ0RyEowg";
+  var WEB_REDIRECT = "https://kameshapple07-arch.github.io/pfb-dashboard/";
+  var webMode = false; // true only in a normal browser (no Telegram initData)
+  var sb = null;
+
+  function authHeaders() {
+    if (!webMode) return Promise.resolve({ "X-Telegram-Init-Data": initData });
+    if (!sb) return Promise.reject(new Error("Sign-in is unavailable right now. Please reload."));
+    return sb.auth.getSession().then(function (res) {
+      var s = res && res.data && res.data.session;
+      if (!s || !s.access_token) {
+        var e = new Error("Please sign in again.");
+        e.status = 401;
+        throw e;
+      }
+      return { "Authorization": "Bearer " + s.access_token, "apikey": SUPABASE_ANON_KEY };
+    });
+  }
+
   // ---------- API ----------
   function api(method, body, query) {
     var url = API + (query || "");
-    var opts = { method: method, headers: { "X-Telegram-Init-Data": initData } };
+    return authHeaders().then(function (headers) {
+    var opts = { method: method, headers: headers };
     if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
     return fetch(url, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -814,6 +897,7 @@
         }
         return j;
       });
+    });
     });
   }
 
@@ -828,6 +912,7 @@
     }).catch(function (e) {
       if (silent && state.data) { toast(e.message); return; }
       $("errorTitle").textContent = e.status === 401 ? "Session expired" : e.status === 403 ? "Not linked yet" : "Couldn't load";
+      if (webMode && e.status === 401) { webShowSignIn("Your sign-in has expired. Please sign in again."); return; }
       $("errorMsg").textContent = e.status === 401
         ? "Close this dashboard and open it again from @Km_finlog_2026_Bot."
         : e.message;
@@ -2190,9 +2275,125 @@
   // BB-31: initialise charts toggle state
   setChartsOn(chartsOn());
 
+  // ---------- BB-59: standalone web sign-in ----------
+  var wsPendingEmail = "";
+  var wsStarted = false;
+
+  function wsStep(id) {
+    ["wsChecking", "wsEmailStep", "wsCodeStep"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
+  }
+  function wsMsg(id, text, cls) {
+    var el = $(id);
+    el.textContent = text || "";
+    el.className = "ws-msg" + (cls ? " " + cls : "");
+  }
+  function webShowSignIn(msg, cls) {
+    wsStarted = false;
+    $("webSignOutBtn").classList.add("hidden");
+    show("webSignIn");
+    wsStep("wsEmailStep");
+    wsMsg("wsEmailMsg", msg || "", cls || (msg ? "err" : ""));
+  }
+  function webStartDashboard() {
+    wsStarted = true;
+    $("webSignOutBtn").classList.remove("hidden");
+    initBio(function () {});
+    load(false);
+  }
+  function wsSend() {
+    var email = ($("wsEmail").value || "").trim().toLowerCase();
+    var resend = !$("wsCodeStep").classList.contains("hidden");
+    var msgId = resend ? "wsCodeMsg" : "wsEmailMsg";
+    if (!resend && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { wsMsg("wsEmailMsg", "Please enter a valid email address.", "err"); return; }
+    if (resend) email = wsPendingEmail;
+    wsMsg(msgId, "Sending sign-in email…");
+    $("wsSendBtn").disabled = true; $("wsResendBtn").disabled = true;
+    sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: WEB_REDIRECT } }).then(function (res) {
+      if (res.error) { wsMsg(msgId, res.error.message || "Could not send the sign-in email.", "err"); return; }
+      wsPendingEmail = email;
+      if (wsStarted) return;
+      $("wsSentTo").textContent = email;
+      $("wsCode").value = "";
+      wsStep("wsCodeStep");
+      wsMsg("wsCodeMsg", "Check your email: tap the sign-in link, or type the 6-digit code here.", "ok");
+    }).catch(function (e) {
+      wsMsg(msgId, (e && e.message) || "Could not send the sign-in email.", "err");
+    }).then(function () {
+      $("wsSendBtn").disabled = false; $("wsResendBtn").disabled = false;
+    });
+  }
+  function wsVerify() {
+    var code = ($("wsCode").value || "").replace(/\D/g, "");
+    if (code.length !== 6) { wsMsg("wsCodeMsg", "Enter the 6-digit code from your email.", "err"); return; }
+    wsMsg("wsCodeMsg", "Verifying…");
+    $("wsVerifyBtn").disabled = true;
+    sb.auth.verifyOtp({ email: wsPendingEmail, token: code, type: "email" }).then(function (res) {
+      if (res.error || !res.data || !res.data.session) { wsMsg("wsCodeMsg", (res.error && res.error.message) || "Invalid or expired code.", "err"); return; }
+      if (!wsStarted) webStartDashboard();
+    }).catch(function (e) {
+      wsMsg("wsCodeMsg", (e && e.message) || "Verification failed.", "err");
+    }).then(function () { $("wsVerifyBtn").disabled = false; });
+  }
+  function startWeb() {
+    webMode = true;
+    show("webSignIn");
+    wsStep("wsChecking");
+    if (!window.supabase || !window.supabase.createClient) {
+      webShowSignIn("Couldn't load sign-in. Check your internet connection and reload.");
+      return;
+    }
+    // Same client settings as oauth.html, so a session from the ChatGPT sign-in page carries over.
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    var hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    var qp = new URLSearchParams(location.search || "");
+    var linkError = (hashParams.get("error_description") || hashParams.get("error") || qp.get("error_description") || qp.get("error"))
+      ? "This sign-in link is invalid or has expired. Please request a new one." : "";
+
+    $("wsSendBtn").addEventListener("click", wsSend);
+    $("wsEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") wsSend(); });
+    $("wsVerifyBtn").addEventListener("click", wsVerify);
+    $("wsCode").addEventListener("keydown", function (e) { if (e.key === "Enter") wsVerify(); });
+    $("wsResendBtn").addEventListener("click", wsSend);
+    $("wsBackBtn").addEventListener("click", function () { wsStep("wsEmailStep"); wsMsg("wsEmailMsg", ""); });
+    $("webSignOutBtn").addEventListener("click", function () {
+      sb.auth.signOut().catch(function () {}).then(function () {
+        wsStarted = false;
+        state.data = null;
+        $("webSignOutBtn").classList.add("hidden");
+        $("wsEmail").value = "";
+        webShowSignIn("Signed out.", "ok");
+      });
+    });
+
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (event === "SIGNED_OUT") {
+        if (wsStarted) { wsStarted = false; state.data = null; $("webSignOutBtn").classList.add("hidden"); }
+        webShowSignIn("");
+      } else if (session && session.access_token && !wsStarted && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION")) {
+        if (location.hash && /access_token=/.test(location.hash)) {
+          try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+        }
+        webStartDashboard();
+      }
+    });
+    sb.auth.getSession().then(function (res) {
+      var s = res && res.data && res.data.session;
+      if (s && s.access_token) {
+        if (!wsStarted) webStartDashboard();
+        if (location.hash && /access_token=/.test(location.hash)) {
+          try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+        }
+      } else if (!wsStarted) {
+        webShowSignIn(linkError);
+      }
+    }).catch(function () { if (!wsStarted) webShowSignIn(linkError); });
+  }
+
   // ---------- Start ----------
   if (!initData) {
-    show("fallback");
+    startWeb();
     return;
   }
   try { tg.ready(); tg.expand(); } catch (e) {}
