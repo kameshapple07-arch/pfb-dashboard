@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in with Personal Finance Buddy (PFB)</title>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1115; --card: #181b22; --card2: #20242e; --text: #f2f4f8; --muted: #9aa3b2;
+    --line: rgba(255,255,255,.09); --accent: #4f8cff; --accent-hover: #3b7bff;
+    --green: #34d399; --amber: #fbbf24; --red: #f87171;
+    --radius: 18px; --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f5f7fb; --card: #ffffff; --card2: #eef2f7; --text: #111827; --muted: #5b6474;
+      --line: rgba(17,24,39,.10); --accent: #2563eb; --accent-hover: #1d4ed8;
+      --green: #059669; --amber: #d97706; --red: #dc2626;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px; line-height: 1.5;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 16px calc(28px + var(--safe-b));
+    background-image:
+      radial-gradient(640px 360px at 10% -10%, rgba(52,211,153,.10), transparent 60%),
+      radial-gradient(640px 360px at 95% 0%, rgba(79,140,255,.14), transparent 60%);
+    background-repeat: no-repeat;
+  }
+  .wrap { width: 100%; max-width: 430px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; justify-content: center; }
+  .brand img { width: 42px; height: 42px; border-radius: 12px; }
+  .brand-title { font-weight: 800; font-size: 18px; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12.5px; color: var(--muted); }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.18);
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { font-size: 13.5px; color: var(--muted); margin: 0 0 16px; }
+  label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--text);
+    font: inherit; font-size: 16px; outline: none;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,.18); }
+  .otp-input { letter-spacing: 0.35em; text-align: center; font-weight: 800; font-size: 22px; }
+  button {
+    width: 100%; padding: 13px 16px; border-radius: 12px; border: 0;
+    font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+    transition: opacity .15s, background .15s;
+  }
+  button:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; margin-top: 14px; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-green { background: #10b981; color: #fff; margin-top: 14px; }
+  .btn-green:hover:not(:disabled) { background: #059669; }
+  .btn-ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    margin-top: 10px; font-size: 13.5px; padding: 10px 14px;
+  }
+  .msg { font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--green); }
+  .msg.warn { color: var(--amber); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--card2); border: 1px solid var(--line);
+    padding: 8px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    margin-bottom: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .perms {
+    list-style: none; padding: 12px 14px; margin: 12px 0 4px;
+    background: var(--card2); border-radius: 12px; border: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .perms li { padding: 5px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .perms li::before { content: "✓"; color: var(--green); font-weight: 800; }
+  .hidden { display: none !important; }
+  .foot { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  .foot a { color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <img src="./icon-192.png" alt="PFB">
+      <div>
+        <div class="brand-title">Personal Finance Buddy</div>
+        <div class="brand-sub">Connect your account to ChatGPT</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Loading -->
+      <div id="stepLoading">
+        <h1>Checking your session…</h1>
+        <p class="sub">Just a moment.</p>
+      </div>
+
+      <!-- Step 1A: Enter email -->
+      <div id="stepEmail" class="hidden">
+        <h1>Sign in to PFB</h1>
+        <p class="sub">Enter your email to get a 6-digit sign-in code. New users get a PFB account automatically with all 20 categories ready.</p>
+        <div id="paramNotice" class="msg warn hidden"></div>
+        <label for="emailInput">Email address</label>
+        <input id="emailInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <button id="sendBtn" class="btn-primary" type="button">Send 6-digit code</button>
+        <div id="emailMsg" class="msg"></div>
+      </div>
+
+      <!-- Step 1B: Enter 6-digit OTP -->
+      <div id="stepCode" class="hidden">
+        <h1>Enter your 6-digit code</h1>
+        <p class="sub">We sent a sign-in code to <strong id="sentToEmail"></strong>.</p>
+        <label for="codeInput">6-digit code</label>
+        <input id="codeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        <button id="verifyBtn" class="btn-primary" type="button">Verify &amp; continue</button>
+        <button id="resendBtn" class="btn-ghost" type="button">Resend code</button>
+        <button id="backEmailBtn" class="btn-ghost" type="button">Use a different email</button>
+        <div id="codeMsg" class="msg"></div>
+      </div>
+
+      <!-- Step 2: Authorize ChatGPT -->
+      <div id="stepAuth" class="hidden">
+        <h1>Authorize ChatGPT</h1>
+        <p class="sub">You're signed in as:</p>
+        <div class="pill"><span class="dot"></span><span id="signedInEmail"></span></div>
+        <p class="sub" style="margin-bottom:6px"><strong>PFB Financial Expert (ChatGPT)</strong> will be able to:</p>
+        <ul class="perms">
+          <li>Read your balances, budgets, savings goals, loans, subscriptions, and transaction history</li>
+          <li>Log new expenses, income, and transfers to your PFB ledger when you ask</li>
+        </ul>
+        <button id="authorizeBtn" class="btn-green" type="button">Authorize ChatGPT to access PFB</button>
+        <button id="signOutBtn" class="btn-ghost" type="button">Sign out / switch account</button>
+        <div id="authMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      Secured by Supabase Auth &amp; OAuth 2.0 · <a href="./privacy.html">Privacy Policy</a>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JV-zVYpupq3UXZ0RyEowg";
+  var MINT_CODE_URL = SUPABASE_URL + "/functions/v1/pfb-oauth/mint-code";
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  var params = new URLSearchParams(window.location.search);
+  var oauthClientId = (params.get("client_id") || "pfb-chatgpt").trim();
+  var oauthRedirectUri = (params.get("redirect_uri") || "").trim();
+  var oauthState = params.get("state") || "";
+  var oauthScope = (params.get("scope") || "read write").trim();
+
+  var pendingEmail = "";
+  var currentSession = null;
+
+  function $(id) { return document.getElementById(id); }
+  function showOnly(id) {
+    ["stepLoading", "stepEmail", "stepCode", "stepAuth"].forEach(function (s) {
+      $(s).classList.toggle("hidden", s !== id);
+    });
+  }
+  function setMsg(id, text, cls) {
+    var el = $(id);
+    el.textContent = text || "";
+    el.className = "msg" + (cls ? " " + cls : "");
+  }
+
+  function showAuthStep(session) {
+    currentSession = session;
+    $("signedInEmail").textContent = (session && session.user && session.user.email) ? session.user.email : "Signed-in user";
+    showOnly("stepAuth");
+    if (!oauthRedirectUri) {
+      setMsg("authMsg", "Signed in! To connect ChatGPT, start from ChatGPT's 'Sign in with PFB' button so it provides a redirect_uri.", "warn");
+      $("authorizeBtn").disabled = true;
+    } else {
+      setMsg("authMsg", "");
+      $("authorizeBtn").disabled = false;
+    }
+  }
+
+  async function sendOtp() {
+    var email = ($("emailInput").value || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setMsg("emailMsg", "Please enter a valid email address.", "err");
+      return;
+    }
+    setMsg("emailMsg", "Sending code…");
+    $("sendBtn").disabled = true;
+    $("resendBtn").disabled = true;
+    try {
+      var res = await sb.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: true }
+      });
+      if (res.error) {
+        setMsg("emailMsg", res.error.message || "Could not send code.", "err");
+        return;
+      }
+      pendingEmail = email;
+      $("sentToEmail").textContent = email;
+      $("codeInput").value = "";
+      showOnly("stepCode");
+      setMsg("codeMsg", "Code sent! Check your inbox (and spam folder).", "ok");
+      $("codeInput").focus();
+    } catch (e) {
+      setMsg("emailMsg", (e && e.message) || "Could not send code.", "err");
+    } finally {
+      $("sendBtn").disabled = false;
+      $("resendBtn").disabled = false;
+    }
+  }
+
+  async function verifyOtp() {
+    var code = ($("codeInput").value || "").replace(/\D/g, "");
+    if (code.length !== 6) {
+      setMsg("codeMsg", "Enter the 6-digit code from your email.", "err");
+      return;
+    }
+    setMsg("codeMsg", "Verifying…");
+    $("verifyBtn").disabled = true;
+    try {
+      var res = await sb.auth.verifyOtp({ email: pendingEmail, token: code, type: "email" });
+      if (res.error || !res.data || !res.data.session) {
+        setMsg("codeMsg", (res.error && res.error.message) || "Invalid or expired code.", "err");
+        return;
+      }
+      showAuthStep(res.data.session);
+    } catch (e) {
+      setMsg("codeMsg", (e && e.message) || "Verification failed.", "err");
+    } finally {
+      $("verifyBtn").disabled = false;
+    }
+  }
+
+  async function authorizeChatGPT() {
+    if (!oauthRedirectUri) {
+      setMsg("authMsg", "Missing redirect_uri. Please open this page from ChatGPT.", "err");
+      return;
+    }
+    $("authorizeBtn").disabled = true;
+    setMsg("authMsg", "Authorizing ChatGPT…");
+    try {
+      var sessRes = await sb.auth.getSession();
+      var session = (sessRes.data && sessRes.data.session) || currentSession;
+      if (!session || !session.access_token) {
+        showOnly("stepEmail");
+        setMsg("emailMsg", "Your session expired. Please sign in again.", "err");
+        return;
+      }
+      var resp = await fetch(MINT_CODE_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + session.access_token
+        },
+        body: JSON.stringify({
+          client_id: oauthClientId,
+          redirect_uri: oauthRedirectUri,
+          state: oauthState,
+          scope: oauthScope
+        })
+      });
+      var data = await resp.json().catch(function () { return {}; });
+      if (!resp.ok || !data.redirect_url) {
+        setMsg("authMsg", data.error_description || data.error || "Authorization failed (" + resp.status + ").", "err");
+        $("authorizeBtn").disabled = false;
+        return;
+      }
+      setMsg("authMsg", "Authorized! Returning to ChatGPT…", "ok");
+      window.location.href = data.redirect_url;
+    } catch (e) {
+      setMsg("authMsg", (e && e.message) || "Network error while authorizing.", "err");
+      $("authorizeBtn").disabled = false;
+    }
+  }
+
+  $("sendBtn").addEventListener("click", sendOtp);
+  $("emailInput").addEventListener("keydown", function (e) { if (e.key === "Enter") sendOtp(); });
+  $("verifyBtn").addEventListener("click", verifyOtp);
+  $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyOtp(); });
+  $("resendBtn").addEventListener("click", sendOtp);
+  $("backEmailBtn").addEventListener("click", function () { showOnly("stepEmail"); setMsg("emailMsg", ""); });
+  $("authorizeBtn").addEventListener("click", authorizeChatGPT);
+  $("signOutBtn").addEventListener("click", async function () {
+    await sb.auth.signOut();
+    currentSession = null;
+    showOnly("stepEmail");
+    setMsg("emailMsg", "Signed out.", "ok");
+  });
+
+  if (!oauthRedirectUri) {
+    $("paramNotice").textContent = "Opened directly without ChatGPT OAuth params. You can still test signing in, or launch from ChatGPT.";
+    $("paramNotice").classList.remove("hidden");
+  }
+
+  sb.auth.getSession().then(function (res) {
+    if (res.data && res.data.session) {
+      showAuthStep(res.data.session);
+    } else {
+      showOnly("stepEmail");
+    }
+  }).catch(function () {
+    showOnly("stepEmail");
+  });
+})();
+</script>
+</body>
+</html>
