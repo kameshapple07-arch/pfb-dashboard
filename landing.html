@@ -167,6 +167,19 @@
   .copy-pill.done { border-color: rgba(52,211,153,.6); color: var(--green); }
   .copy-pill:active { transform: scale(.97); }
   .copy-hint { font-size: 12px; color: var(--muted); text-align: center; max-width: 320px; }
+  /* BB-73: per-buyer checkout */
+  button.plan-buy { font-family: inherit; border: 0; cursor: pointer; }
+  button.plan-buy:disabled { opacity: .65; cursor: wait; }
+  .checkout-dialog { width: calc(100% - 32px); max-width: 420px; padding: 24px; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: var(--card); color: var(--text); box-shadow: 0 24px 70px rgba(0,0,0,.55); }
+  .checkout-dialog::backdrop { background: rgba(0,0,0,.65); }
+  .checkout-dialog h3 { margin: 0 0 8px; font-size: 20px; }
+  .checkout-dialog p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+  .checkout-dialog label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+  .checkout-dialog input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: var(--card2); color: var(--text); font: inherit; font-size: 16px; margin-bottom: 16px; }
+  .checkout-dialog input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .checkout-dialog [hidden] { display: none !important; }
+  .checkout-close { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+  .checkout-dialog a { color: #93c5fd; }
 </style>
 </head>
 <body>
@@ -250,7 +263,7 @@
       <button type="button" role="tab" data-cycle="12" aria-selected="false">12 Months<small>Save 16%</small></button>
     </div>
     <div class="plans-grid" id="planCards"></div>
-    <p class="plans-note">⚡ <b>Subscribe to Pro</b> opens secure Razorpay checkout (UPI Autopay / cards). Already using PFB? Send <code>/plan</code> in the bot to see your Telegram ID and plan. Payments are processed by Razorpay.</p>
+    <p class="plans-note">⚡ <b>Subscribe to Pro</b> opens secure Razorpay checkout (UPI Autopay / cards). Use the email linked to your PFB account so your plan upgrades automatically. Payments are processed by Razorpay.</p>
   </div>
 </section>
 
@@ -279,6 +292,19 @@
   </div>
 </footer>
 
+<dialog class="checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
+  <h3 id="checkoutTitle">Upgrade to Pro</h3>
+  <p id="checkoutMessage" role="status" aria-live="polite"></p>
+  <form id="checkoutForm">
+    <div id="checkoutEmailFields">
+      <label for="checkoutEmail">Email linked to your PFB account</label>
+      <input type="email" id="checkoutEmail" name="email" autocomplete="email" inputmode="email" maxlength="200" placeholder="you@example.com" required>
+    </div>
+    <button type="submit" class="plan-buy" id="checkoutSubmit">Continue to Razorpay</button>
+  </form>
+  <button type="button" class="checkout-close" id="checkoutClose">Cancel</button>
+</dialog>
+
 <script>
 (function () {
   var TIER_SVG = {
@@ -293,7 +319,7 @@
   ];
   var CYCLE_LABEL = { 1: "/ 1 month", 3: "/ 3 months", 12: "/ 12 months" };
   var CYCLE_NAME = { 1: "1 Month", 3: "3 Months", 12: "12 Months" };
-  var PRO_LINKS = { 1: "https://rzp.io/rzp/b6wMhbjC", 3: "https://rzp.io/rzp/do959UV", 12: "https://rzp.io/rzp/bBjYP4Jr" };
+  var PRO_PLANS = { 1: "pro_1m", 3: "pro_3m", 12: "pro_12m" };
   var cycle = 1;
   function $(id) { return document.getElementById(id); }
   function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
@@ -307,7 +333,7 @@
       var tag = p.tier === "pro" ? '<span class="pop-tag">Popular</span>' : (p.tier === "premium" ? '<span class="soon-pill">Coming Soon (WhatsApp + ChatGPT)</span>' : "");
       var action = "";
       if (p.tier === "free") action = '<a class="plan-free tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>';
-      if (p.tier === "pro") action = '<a class="plan-buy" href="' + PRO_LINKS[c] + '" target="_blank" rel="noopener">⚡ Subscribe to Pro · ' + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></a>";
+      if (p.tier === "pro") action = "<button type='button' class='plan-buy' data-checkout='" + c + "'>⚡ Subscribe to Pro · " + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></button>";
       if (p.tier === "premium") action = '<div class="plan-soon">Coming Soon (WhatsApp + ChatGPT)</div>';
       return '<div class="pcard ' + p.tier + '"><div class="top-row">' + badge(p.tier) + tag + "</div>" +
         '<div class="price"><b>' + fmtINR(price) + "</b><span>" + sub + "</span></div>" +
@@ -326,6 +352,166 @@
     cycle = Number(b.getAttribute("data-cycle")) || 1;
     render();
   });
+  // BB-73: create a separate Razorpay subscription for each buyer.
+  var SB_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
+  var SB_PUBLIC_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JV-zVYpupq3UXZ0RyEowg";
+  var SB_SESSION_KEY = "sb-kdqkgmbjenbtjqysqvdu-auth-token";
+  var CHECKOUT_URL = SB_URL + "/functions/v1/razorpay-checkout";
+  var checkoutDialog = $("checkoutDialog");
+  var checkoutMonths = 1;
+  var checkoutBusy = false;
+  var checkoutOpening = false;
+  var checkoutBuyer = null;
+
+  function validEmail(e) { return typeof e === "string" && e.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+  async function checkoutSession() {
+    var session = null;
+    try {
+      session = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || "null");
+      if (session && session.currentSession) session = session.currentSession;
+    } catch (e) { return null; }
+    if (!session || !session.access_token || !session.user || !session.user.id) return null;
+    var expires = Number(session.expires_at || 0);
+    if (expires && expires * 1000 <= Date.now() + 30000) {
+      if (!session.refresh_token) return null;
+      try {
+        var res = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SB_PUBLIC_KEY },
+          body: JSON.stringify({ refresh_token: session.refresh_token })
+        });
+        if (!res.ok) return null;
+        var fresh = await res.json();
+        if (!fresh || !fresh.access_token || !fresh.user || !fresh.user.id) return null;
+        if (!fresh.expires_at && fresh.expires_in) fresh.expires_at = Math.floor(Date.now() / 1000) + Number(fresh.expires_in);
+        try {
+          var current = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || "null");
+          if (current && current.refresh_token === session.refresh_token) {
+            localStorage.setItem(SB_SESSION_KEY, JSON.stringify(fresh));
+          } else if (current && current.access_token && current.user && current.user.id === fresh.user.id) {
+            fresh = current;
+          }
+        } catch (e) {}
+        session = fresh;
+      } catch (e) { return null; }
+    }
+    return session;
+  }
+
+  function showCheckout() {
+    if (!checkoutDialog.open) {
+      if (typeof checkoutDialog.showModal === "function") checkoutDialog.showModal();
+      else checkoutDialog.setAttribute("open", "");
+    }
+  }
+
+  function checkoutState(message, mode) {
+    $("checkoutMessage").textContent = message;
+    $("checkoutEmailFields").hidden = mode !== "email";
+    $("checkoutEmail").required = mode === "email";
+    $("checkoutEmail").disabled = mode !== "email";
+    $("checkoutSubmit").hidden = !(mode === "email" || mode === "retry");
+    $("checkoutSubmit").textContent = mode === "retry" ? "Try again" : "Continue to Razorpay";
+    $("checkoutClose").textContent = mode === "email" ? "Cancel" : "Close";
+    $("checkoutClose").disabled = mode === "loading";
+    showCheckout();
+    if (mode === "email") $("checkoutEmail").focus();
+  }
+
+  async function startCheckout() {
+    if (checkoutBusy || !checkoutBuyer) return;
+    var buyer = checkoutBuyer;
+    var months = checkoutMonths;
+    checkoutBusy = true;
+    checkoutState("Opening secure Razorpay checkout…", "loading");
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+    try {
+      var headers = { "Content-Type": "application/json" };
+      if (buyer.token) headers.Authorization = "Bearer " + buyer.token;
+      var res = await fetch(CHECKOUT_URL, {
+        method: "POST",
+        headers: headers,
+        // The deployed function reads plan_months; plan is the corresponding plan name.
+        body: JSON.stringify({
+          plan: PRO_PLANS[months],
+          plan_months: months,
+          email: buyer.email,
+          user_id: buyer.userId || null
+        }),
+        signal: controller ? controller.signal : undefined
+      });
+      var data = await res.json().catch(function () { return {}; });
+      data = data || {};
+      var errorText = String(data.error || data.message || "");
+      if (!res.ok && (res.status === 503 || (Array.isArray(data.missing) && data.missing.length) || /not configured|missing.{0,30}secret/i.test(errorText))) {
+        checkoutBusy = false;
+        checkoutState("Checkout is being activated — check back shortly or message @Km_finlog_2026_Bot", "done");
+        return;
+      }
+      if (!res.ok || !data.short_url) throw new Error("Checkout failed");
+      var target = new URL(data.short_url);
+      if (target.protocol !== "https:") throw new Error("Invalid checkout URL");
+      window.location.assign(target.href);
+    } catch (e) {
+      checkoutBusy = false;
+      checkoutState("Couldn't open checkout right now. Please try again or message @Km_finlog_2026_Bot.", "retry");
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  $("planCards").addEventListener("click", async function (e) {
+    var b = e.target.closest ? e.target.closest("button[data-checkout]") : null;
+    if (!b || checkoutOpening || checkoutBusy) return;
+    var months = Number(b.getAttribute("data-checkout"));
+    if (!PRO_PLANS[months]) return;
+    checkoutMonths = months;
+    var price = PLANS[1].price[months];
+    $("checkoutTitle").textContent = "Upgrade to Pro · " + CYCLE_NAME[months] + " · " + fmtINR(price);
+    checkoutOpening = true;
+    try {
+      var session = await checkoutSession();
+      checkoutBuyer = session ? { email: String(session.user.email || "").trim().toLowerCase(), userId: session.user.id, token: session.access_token } : { email: "", userId: null, token: "" };
+      if (checkoutBuyer.userId && validEmail(checkoutBuyer.email)) {
+        await startCheckout();
+      } else {
+        $("checkoutEmail").setCustomValidity("");
+        checkoutState("Enter the email linked to your PFB account. Your Pro plan will be added to that account after payment.", "email");
+      }
+    } finally {
+      checkoutOpening = false;
+    }
+  });
+
+  $("checkoutEmail").addEventListener("input", function () { this.setCustomValidity(""); });
+  $("checkoutForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (checkoutBusy || !checkoutBuyer) return;
+    if (!$("checkoutEmailFields").hidden) {
+      var email = $("checkoutEmail").value.trim().toLowerCase();
+      if (!validEmail(email)) {
+        $("checkoutEmail").setCustomValidity("Enter a valid email address.");
+        $("checkoutEmail").reportValidity();
+        return;
+      }
+      checkoutBuyer.email = email;
+    }
+    startCheckout();
+  });
+
+  function closeCheckout() {
+    if (typeof checkoutDialog.close === "function") checkoutDialog.close();
+    else checkoutDialog.removeAttribute("open");
+  }
+  $("checkoutClose").addEventListener("click", closeCheckout);
+  checkoutDialog.addEventListener("cancel", function (e) { if (checkoutBusy) e.preventDefault(); });
+  checkoutDialog.addEventListener("click", function (e) { if (e.target === checkoutDialog && !checkoutBusy) closeCheckout(); });
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) { checkoutBusy = false; checkoutOpening = false; closeCheckout(); }
+  });
+
   render();
 
   // PWA: offer install when the browser allows it
