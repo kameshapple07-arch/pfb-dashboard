@@ -12,9 +12,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <title>Finance Dashboard</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="theme-color" content="#000000">
+<!-- BB-68: installable PWA -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./pfb-logo.png">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFB">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- BB-59: Supabase Auth for the standalone web dashboard (no Telegram needed) -->
@@ -873,6 +877,38 @@
   #remCard.slim h2 { margin: 0; flex: 1 1 auto; min-width: 0; }
   #remCard.slim h2 span { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
   #remCard.slim #remList { display: none; }
+
+  /* BB-68: single header action buttons (Savings Goals "+ Contribute", Loans & EMIs "+ Log Payment") */
+  .card h2 > .hdr-btn { margin-left: 8px; flex: 0 0 auto; }
+  .card h2 > span + .hdr-btn { margin-left: 8px; }
+  .card h2 > span:empty + .hdr-btn { margin-left: auto; }
+  .hdr-btn { font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--text); white-space: nowrap; transition: background .15s, transform .1s; }
+  .hdr-btn:active { transform: scale(.97); }
+  .hdr-btn[aria-expanded="true"], .hdr-btn.on { background: var(--card2); border-color: var(--accent); }
+  .hdr-btn:focus-visible, .cal-btn:focus-visible, .hdr-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hdr-btn[disabled] { opacity: .45; }
+  .hdr-panel { margin: -2px 0 14px; padding: 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--card2); }
+  .hdr-panel.hidden { display: none; }
+  .hdr-panel .hp-lbl { display: block; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 0 0 6px; }
+  .hdr-select { width: 100%; height: 40px; padding: 0 34px 0 12px; border-radius: 12px; border: 1px solid var(--line2); background-color: var(--card); color: var(--text); font-size: 14px; appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 18px) 17px, calc(100% - 13px) 17px; background-size: 5px 5px; background-repeat: no-repeat; text-overflow: ellipsis; }
+  .hdr-panel .contrib-form { margin-top: 8px; }
+  .hdr-hint { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .hdr-hint:empty { display: none; }
+  @media (max-width: 360px) { .hdr-panel .contrib-form { flex-wrap: wrap; } .hdr-panel .contrib-amt { flex-basis: 100%; } .hdr-panel .contrib-save, .hdr-panel .contrib-cancel { flex: 1 1 0; } }
+  /* BB-68: Push Alerts pill + tip */
+  .push-tip { margin: -4px 0 10px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--line2); font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .push-tip.hidden { display: none; }
+  #remCard.slim .push-tip { display: none; }
+  #remCard.slim .hdr-btn { margin-left: 8px; }
+  .push-test { margin-left: 6px !important; }
+  /* BB-68: keep reminder / subscription titles readable next to the calendar button */
+  #remList .t1, #subList .t1, #subList .t2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
+  #remCard h2 { flex-wrap: wrap; row-gap: 6px; }
+  /* BB-68: 1-tap calendar (.ics) buttons */
+  .cal-btn { flex: 0 0 auto; width: 34px; height: 34px; margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line2); background: var(--card); color: var(--muted); padding: 0; }
+  .cal-btn:active { transform: scale(.95); }
+  .cal-btn svg { width: 17px; height: 17px; }
+  .item .cal-btn { align-self: center; }
 </style>
 </head>
 <body>
@@ -1023,7 +1059,17 @@
   </section>
 
   <section class="card" id="goalsCard">
-    <h2>Savings Goals <span id="goalCount"></span></h2>
+    <h2>Savings Goals <span id="goalCount"></span><button type="button" class="hdr-btn hidden" id="goalContribBtn" aria-expanded="false" aria-controls="goalContribPanel">+ Contribute</button></h2>
+    <!-- BB-68: one header "+ Contribute" with a goal picker -->
+    <form class="hdr-panel hidden" id="goalContribPanel" autocomplete="off">
+      <label class="hp-lbl" for="goalContribSelect">Goal</label>
+      <select class="hdr-select" id="goalContribSelect" aria-label="Savings goal"></select>
+      <div class="contrib-form">
+        <div class="contrib-amt"><span>₹</span><input type="text" inputmode="decimal" id="goalContribAmt" placeholder="Amount" aria-label="Contribution amount" enterkeyhint="done"></div>
+        <button type="submit" class="contrib-save" id="goalContribSave">Save</button><button type="button" class="contrib-cancel" id="goalContribCancel">Cancel</button>
+      </div>
+      <div class="hdr-hint" id="goalContribHint"></div>
+    </form>
     <div id="goalList"></div>
   </section>
 
@@ -1033,12 +1079,23 @@
   </section>
 
   <section class="card" id="remCard">
-    <h2>Upcoming Reminders <span id="remCount"></span></h2>
+    <h2>Upcoming Reminders <span id="remCount"></span><button type="button" class="hdr-btn" id="pushBtn" aria-pressed="false" title="Phone push notifications">🔔 Push Alerts</button><button type="button" class="hdr-btn push-test hidden" id="pushTestBtn">Test Alert</button></h2>
+    <div class="push-tip hidden" id="pushTip" role="status"></div>
     <div id="remList"></div>
   </section>
 
   <section class="card">
-    <h2>Loans &amp; EMIs Payoff <span id="loanCount"></span></h2>
+    <h2>Loans &amp; EMIs Payoff <span id="loanCount"></span><button type="button" class="hdr-btn hidden" id="loanPayBtn" aria-expanded="false" aria-controls="loanPayPanel">+ Log Payment</button></h2>
+    <!-- BB-68: one header "+ Log Payment" with a loan / EMI picker -->
+    <form class="hdr-panel hidden" id="loanPayPanel" autocomplete="off">
+      <label class="hp-lbl" for="loanPaySelect">Loan / EMI</label>
+      <select class="hdr-select" id="loanPaySelect" aria-label="Loan or EMI"></select>
+      <div class="contrib-form">
+        <div class="contrib-amt"><span>₹</span><input type="text" inputmode="decimal" id="loanPayAmt" placeholder="Amount" aria-label="Payment amount" enterkeyhint="done"></div>
+        <button type="submit" class="contrib-save" id="loanPaySave">Save</button><button type="button" class="contrib-cancel" id="loanPayCancel">Cancel</button>
+      </div>
+      <div class="hdr-hint" id="loanPayHint"></div>
+    </form>
     <div id="commitList"></div>
   </section>
 
@@ -1449,11 +1506,26 @@
         }).join("");
       }
       $("commitList").innerHTML = html;
+      // BB-68: header "+ Log Payment" lists open borrowed loans + EMI plans
+      state.payTargets = borrowed.map(function (l) {
+        var rem = l.remaining != null ? Number(l.remaining) : Math.max((Number(l.principal) || 0) - (Number(l.repaid) || 0), 0);
+        return { key: "loan:" + l.id, kind: "loan", id: l.id, name: l.counterparty || "Loan", remaining: rem, amount: null };
+      }).concat(emis.map(function (r) {
+        var tot = Number(r.total_installments) || 0, paid = Math.min(Number(r.paid_installments) || 0, tot);
+        return { key: "emi:" + r.id, kind: "emi", id: r.id, name: r.name || "EMI", remaining: Math.max(tot - paid, 0) * (Number(r.amount) || 0), amount: Number(r.amount) || 0 };
+      }));
+      $("loanPayBtn").classList.toggle("hidden", state.payTargets.length === 0);
+      if (!state.payTargets.length) closeHeaderPanel("loan");
+      fillLoanPicker();
     })();
 
     // Savings goals (with target-date pacing)
     var goals = d.savings_goals || d.goals || [];
     $("goalCount").textContent = goals.length ? goals.length + (goals.length === 1 ? " goal" : " goals") : "";
+    state.goals = goals; // BB-68
+    $("goalContribBtn").classList.toggle("hidden", goals.length === 0);
+    if (!goals.length) closeHeaderPanel("goal");
+    fillGoalPicker();
     $("goalList").innerHTML = goals.length ? goals.map(function (g) {
       var pct = Math.min(100, Math.max(0, g.pct_complete || 0));
       var remaining = g.remaining_amount != null ? g.remaining_amount : Math.max((g.target_amount || 0) - (g.saved_amount || 0), 0);
@@ -1478,13 +1550,7 @@
       return '<div class="goal"><div class="bar-top"><span class="name">🏆 ' + esc(g.name) + '</span><span class="amt">' + inr(g.saved_amount) + " / " + inr(g.target_amount) + '</span></div>' +
         '<div class="track"><div class="fill green" style="width:' + pct + '%"></div></div>' +
         '<div class="left"><span>' + Math.round(pct) + "% saved</span><span>" + (remaining > 0 ? inr(remaining) + " to go" : "Completed") + "</span></div>" +
-        meta + pace +
-        // BB-67: contribute to this goal straight from the dashboard
-        '<div class="goal-actions"><button type="button" class="contrib-btn" data-contrib="' + esc(g.id) + '" aria-expanded="false">+ Contribute</button></div>' +
-        '<form class="contrib-form hidden" data-contrib-form="' + esc(g.id) + '" autocomplete="off">' +
-          '<div class="contrib-amt"><span>₹</span><input type="text" inputmode="decimal" placeholder="Amount" aria-label="Contribution amount" enterkeyhint="done"></div>' +
-          '<button type="submit" class="contrib-save">Save</button><button type="button" class="contrib-cancel" data-contrib-cancel>Cancel</button>' +
-        "</form></div>";
+        meta + pace + "</div>";
     }).join("") : '<div class="empty">No savings goals yet. Send <b>add savings Arthur Function 30k</b> to the bot to start one.</div>';
 
     // Subscriptions & EMIs
@@ -1504,7 +1570,8 @@
       if (r.next_due_date && daysUntil(r.next_due_date) > 7) dt.text = "Next " + fmtDateY(r.next_due_date);
       return '<div class="item"><div class="ico">' + (isEmi ? "📅" : "🔄") + '</div><div class="grow"><div class="t1">' + esc(r.name) +
         '<span class="tag ' + (isEmi ? "emi" : "sub") + '">' + (isEmi ? "EMI" : "Sub") + '</span></div><div class="t2">' + esc(sub) +
-        '</div></div><div><div class="amt" style="text-align:right">' + inr(r.amount) + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div></div>";
+        '</div></div><div><div class="amt" style="text-align:right">' + inr(r.amount) + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div>" +
+        (r.next_due_date ? calBtn("sub", r.id) : "") + "</div>";
     }).join("") : '<div class="empty">No subscriptions or EMIs yet. Send <b>add subscription Netflix 199 due 5</b> to the bot.</div>';
 
     // Upcoming reminders
@@ -1516,7 +1583,8 @@
       var cls = n == null ? "" : n < 0 ? "late" : n <= 3 ? "soon" : "";
       var rel = n == null ? "" : n < 0 ? Math.abs(n) + (Math.abs(n) === 1 ? " day overdue" : " days overdue") : n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days";
       return '<div class="item"><div class="ico">🔔</div><div class="grow"><div class="t1">' + esc(r.title || r.text) + '</div><div class="t2">' + esc(rel) +
-        '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div></div>";
+        '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div>" +
+        (r.remind_date ? calBtn("rem", r.id) : "") + "</div>";
     }).join("") : "";
 
     // Transactions — BB-66: grouped by date (Today / Yesterday / 25 Dec), coloured category icon, scope pill
@@ -1796,45 +1864,249 @@
   try { localStorage.removeItem("pfb_bottom_tab"); } catch (e) {}
 
 
-  // BB-67: "+ Contribute" on savings goals — inline ₹ input, saved via dashboard-api add_goal_contribution
-  function closeContribForms(except) {
-    Array.prototype.forEach.call($("goalList").querySelectorAll(".contrib-form"), function (f) {
-      if (f !== except) f.classList.add("hidden");
-    });
-    Array.prototype.forEach.call($("goalList").querySelectorAll("[data-contrib]"), function (b) {
-      var f = b.parentNode.parentNode.querySelector(".contrib-form");
-      b.setAttribute("aria-expanded", f && !f.classList.contains("hidden") ? "true" : "false");
-    });
+  // BB-68: one header "+ Contribute" (Savings Goals) and one header "+ Log Payment" (Loans & EMIs), each with a picker.
+  function closeHeaderPanel(which) {
+    var panel = $(which === "goal" ? "goalContribPanel" : "loanPayPanel");
+    var btn = $(which === "goal" ? "goalContribBtn" : "loanPayBtn");
+    if (panel) panel.classList.add("hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
   }
-  $("goalList").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-contrib]");
-    if (b) {
-      var form = b.parentNode.parentNode.querySelector(".contrib-form");
-      var open = form.classList.contains("hidden");
-      closeContribForms(form);
-      form.classList.toggle("hidden", !open);
-      b.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) { var inp = form.querySelector("input"); inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (err) {} }, 30); }
-      haptic();
-      return;
-    }
-    var c = e.target.closest("[data-contrib-cancel]");
-    if (c) { closeContribForms(null); haptic(); }
-  });
-  $("goalList").addEventListener("submit", function (e) {
-    var form = e.target.closest("[data-contrib-form]");
-    if (!form) return;
-    e.preventDefault();
-    var inp = form.querySelector("input");
+  function openHeaderPanel(which) {
+    closeHeaderPanel(which === "goal" ? "loan" : "goal");
+    var panel = $(which === "goal" ? "goalContribPanel" : "loanPayPanel");
+    var btn = $(which === "goal" ? "goalContribBtn" : "loanPayBtn");
+    panel.classList.remove("hidden");
+    btn.setAttribute("aria-expanded", "true");
+    var inp = $(which === "goal" ? "goalContribAmt" : "loanPayAmt");
+    inp.value = "";
+    if (which === "goal") fillGoalPicker(); else { fillLoanPicker(); prefillLoanAmount(); }
+    setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+    haptic();
+  }
+  function toggleHeaderPanel(which) {
+    var panel = $(which === "goal" ? "goalContribPanel" : "loanPayPanel");
+    if (panel.classList.contains("hidden")) openHeaderPanel(which); else { closeHeaderPanel(which); haptic(); }
+  }
+  function fillGoalPicker() {
+    var sel = $("goalContribSelect");
+    if (!sel) return;
+    var goals = state.goals || [];
+    var prev = sel.value;
+    sel.innerHTML = goals.map(function (g) {
+      var rem = g.remaining_amount != null ? g.remaining_amount : Math.max((g.target_amount || 0) - (g.saved_amount || 0), 0);
+      return '<option value="' + esc(g.id) + '">' + esc(g.name) + " · " + (rem > 0 ? inr(rem) + " to go" : "completed") + "</option>";
+    }).join("");
+    if (prev && goals.some(function (g) { return String(g.id) === prev; })) sel.value = prev;
+    sel.disabled = goals.length <= 1;
+  }
+  function fillLoanPicker() {
+    var sel = $("loanPaySelect");
+    if (!sel) return;
+    var list = state.payTargets || [];
+    var prev = sel.value;
+    sel.innerHTML = list.map(function (t) {
+      return '<option value="' + esc(t.key) + '">' + esc(t.name) + (t.kind === "emi" ? " (EMI)" : "") + " · " + inr(t.remaining) + " left</option>";
+    }).join("");
+    if (prev && list.some(function (t) { return t.key === prev; })) sel.value = prev;
+    sel.disabled = list.length <= 1;
+  }
+  function selectedPayTarget() {
+    var key = $("loanPaySelect").value;
+    return (state.payTargets || []).filter(function (t) { return t.key === key; })[0] || null;
+  }
+  function prefillLoanAmount() {
+    var t = selectedPayTarget();
+    var inp = $("loanPayAmt");
+    if (t && t.kind === "emi" && t.amount > 0 && !inp.value) inp.value = String(t.amount);
+    $("loanPayHint").textContent = t ? (t.kind === "emi" ? "Records an EMI expense and marks one installment paid." : "Reduces the loan balance and debits your account.") : "";
+  }
+  function readAmount(inp) {
     var amount = Number(String(inp.value || "").replace(/[₹,\s]/g, ""));
-    if (!isFinite(amount) || amount <= 0) { toast("Enter an amount greater than 0"); inp.focus(); return; }
-    var save = form.querySelector(".contrib-save");
+    if (!isFinite(amount) || amount <= 0) { toast("Enter an amount greater than 0"); inp.focus(); return null; }
+    return Math.round(amount * 100) / 100;
+  }
+  $("goalContribBtn").addEventListener("click", function () { toggleHeaderPanel("goal"); });
+  $("goalContribCancel").addEventListener("click", function () { closeHeaderPanel("goal"); haptic(); });
+  $("goalContribPanel").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var goalId = $("goalContribSelect").value;
+    if (!goalId) { toast("Please choose a goal"); return; }
+    var amount = readAmount($("goalContribAmt"));
+    if (amount == null) return;
+    var save = $("goalContribSave");
     save.disabled = true;
-    api("POST", { action: "add_goal_contribution", goal_id: form.getAttribute("data-contrib-form"), amount: Math.round(amount * 100) / 100 }).then(function () {
+    api("POST", { action: "add_goal_contribution", goal_id: goalId, amount: amount }).then(function () {
       haptic("ok");
       toast("✓ " + inr(amount) + " added to goal");
+      closeHeaderPanel("goal");
       return load(true);
     }).catch(function (err) { toast(err.message); }).then(function () { save.disabled = false; });
+  });
+  $("loanPayBtn").addEventListener("click", function () { toggleHeaderPanel("loan"); });
+  $("loanPayCancel").addEventListener("click", function () { closeHeaderPanel("loan"); haptic(); });
+  $("loanPaySelect").addEventListener("change", function () { $("loanPayAmt").value = ""; prefillLoanAmount(); });
+  $("loanPayPanel").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = selectedPayTarget();
+    if (!t) { toast("Please choose a loan or EMI"); return; }
+    var amount = readAmount($("loanPayAmt"));
+    if (amount == null) return;
+    if (t.kind === "loan" && amount > t.remaining + 0.005) { toast("That is more than the " + inr(t.remaining) + " left on " + t.name); return; }
+    var save = $("loanPaySave");
+    save.disabled = true;
+    var body = { action: "log_loan_payment", amount: amount };
+    if (t.kind === "emi") body.emi_id = t.id; else body.loan_id = t.id;
+    api("POST", body).then(function (res) {
+      haptic("ok");
+      toast("✓ " + inr(amount) + " payment logged for " + t.name + (res && res.settled ? " · settled 🎉" : ""));
+      closeHeaderPanel("loan");
+      return load(true);
+    }).catch(function (err) { toast(err.message); }).then(function () { save.disabled = false; });
+  });
+
+  // BB-68: 1-tap calendar sync — builds a .ics file on the device (works offline, opens in Apple / Google Calendar).
+  var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M9.5 15.5h5"/></svg>';
+  function calBtn(kind, id) {
+    return '<button type="button" class="cal-btn" data-cal-kind="' + kind + '" data-cal-id="' + esc(id) + '" aria-label="Add to calendar" title="Add to calendar">' + CAL_ICON + "</button>";
+  }
+  function icsEsc(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsDay(d) { return String(d).slice(0, 10).replace(/-/g, ""); }
+  function icsNextDay(d) {
+    var t = new Date(String(d).slice(0, 10) + "T00:00:00Z");
+    t.setUTCDate(t.getUTCDate() + 1);
+    return t.toISOString().slice(0, 10).replace(/-/g, "");
+  }
+  function icsStamp() { return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
+  function foldIcs(line) {
+    // RFC 5545: lines longer than 75 octets are folded with CRLF + space.
+    var out = "", cur = "", bytes = 0;
+    var chars = Array.from(line); // BB-68: iterate code points so emoji (surrogate pairs) never break encoding
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i], b = new TextEncoder().encode(ch).length;
+      if (bytes + b > 74) { out += cur + "\r\n "; cur = ""; bytes = 1; }
+      cur += ch; bytes += b;
+    }
+    return out + cur;
+  }
+  function buildIcs(ev) {
+    var lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Personal Finance Buddy//PFB Dashboard//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:" + ev.uid + "@pfb-dashboard",
+      "DTSTAMP:" + icsStamp(),
+      "DTSTART;VALUE=DATE:" + icsDay(ev.date),
+      "DTEND;VALUE=DATE:" + icsNextDay(ev.date),
+      "SUMMARY:" + icsEsc(ev.title),
+      "DESCRIPTION:" + icsEsc(ev.description || "From Personal Finance Buddy")
+    ];
+    if (ev.rrule) lines.push("RRULE:" + ev.rrule);
+    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(ev.title), "TRIGGER:-PT15H", "END:VALARM"); // 9:00 AM the day before
+    lines.push("END:VEVENT", "END:VCALENDAR");
+    return lines.map(foldIcs).join("\r\n") + "\r\n";
+  }
+  function downloadIcs(filename, text) {
+    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename; a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+  }
+  function freqRule(f) {
+    f = String(f || "monthly").toLowerCase();
+    return f === "weekly" ? "FREQ=WEEKLY" : f === "quarterly" ? "FREQ=MONTHLY;INTERVAL=3" : f === "yearly" ? "FREQ=YEARLY" : "FREQ=MONTHLY";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest(".cal-btn");
+    if (!b || !state.data) return;
+    var kind = b.getAttribute("data-cal-kind"), id = b.getAttribute("data-cal-id"), ev = null, fname = "pfb";
+    if (kind === "rem") {
+      var r = (state.data.reminders || []).filter(function (x) { return String(x.id) === id; })[0];
+      if (r) { ev = { uid: "rem-" + r.id, date: r.remind_date, title: "🔔 " + (r.title || r.text || "Reminder"), description: "PFB reminder" }; fname = "pfb-reminder"; }
+    } else {
+      var s = (state.data.recurring_payments || state.data.recurring || []).filter(function (x) { return String(x.id) === id; })[0];
+      if (s) {
+        var label = s.kind === "emi" ? "EMI" : "Subscription";
+        ev = { uid: "rec-" + s.id, date: s.next_due_date, title: (s.kind === "emi" ? "📅 " : "🔄 ") + s.name + " · " + inr(s.amount), description: "PFB " + label.toLowerCase() + " due (" + (s.frequency || "monthly") + ")", rrule: freqRule(s.frequency) };
+        fname = "pfb-" + label.toLowerCase();
+      }
+    }
+    if (!ev || !ev.date) { toast("No date to add"); return; }
+    downloadIcs(fname + "-" + String(ev.date).slice(0, 10) + ".ics", buildIcs(ev));
+    haptic("ok");
+    toast("📅 Calendar file downloaded — open it to add");
+  });
+
+  // BB-68: PWA phone push notifications
+  var VAPID_PUBLIC_KEY = "BJq6_M8cQpICMCiYIhfqgZ_QQQOkHY7ufgtw_ZyY1oik0CYX-mkObElCAr7SgPQOwcCu8UWxMjxPnWNyQSYFsHA";
+  function b64uToU8(s) {
+    var pad = "=".repeat((4 - (s.length % 4)) % 4);
+    var raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function isIos() {
+    var ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  function pushSupported() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+  function showPushTip(msg) {
+    var tip = $("pushTip");
+    tip.textContent = msg || "";
+    tip.classList.toggle("hidden", !msg);
+  }
+  function setPushState(on) {
+    var b = $("pushBtn");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.classList.toggle("on", !!on);
+    b.textContent = on ? "🔔 Push On" : "🔔 Push Alerts";
+    $("pushTestBtn").classList.toggle("hidden", !on);
+  }
+  function currentSub() {
+    if (!pushSupported()) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration("./").then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).catch(function () { return null; });
+  }
+  function refreshPushUi() {
+    currentSub().then(function (sub) { setPushState(!!sub && Notification.permission === "granted"); });
+  }
+  $("pushBtn").addEventListener("click", function () {
+    haptic();
+    if (isIos() && !isStandalone()) { showPushTip("On iPhone, tap Share → Add to Home Screen first to enable Push Alerts"); return; }
+    if (!pushSupported()) { showPushTip("Push Alerts aren't supported in this browser. Add PFB to your Home Screen or use Chrome."); return; }
+    var btn = $("pushBtn");
+    btn.disabled = true;
+    currentSub().then(function (sub) {
+      if (sub) {
+        // Already on: turn off on this device.
+        return api("POST", { action: "remove_push_subscription", endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); }).then(function () {
+          setPushState(false); showPushTip(""); toast("Push Alerts turned off");
+        });
+      }
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== "granted") { showPushTip(perm === "denied" ? "Notifications are blocked. Allow notifications for this site in your browser settings." : ""); return; }
+        return navigator.serviceWorker.ready.then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToU8(VAPID_PUBLIC_KEY) });
+        }).then(function (s) {
+          return api("POST", { action: "save_push_subscription", subscription: s.toJSON() });
+        }).then(function () {
+          setPushState(true); showPushTip(""); haptic("ok"); toast("✓ Push Alerts enabled — try Test Alert");
+        });
+      });
+    }).catch(function (err) { toast(err && err.message ? err.message : "Could not enable Push Alerts"); }).then(function () { btn.disabled = false; });
+  });
+  $("pushTestBtn").addEventListener("click", function () {
+    var btn = $("pushTestBtn");
+    btn.disabled = true;
+    haptic();
+    currentSub().then(function (sub) {
+      if (!sub) { setPushState(false); throw new Error("Turn on Push Alerts on this device first."); }
+      return api("POST", { action: "send_test_push", endpoint: sub.endpoint });
+    }).then(function () { toast("✓ Test alert sent"); }).catch(function (err) { toast(err.message); }).then(function () { btn.disabled = false; });
   });
 
   // BB-66: Edit name (pencil next to the header name) — saved via dashboard-api update_name
@@ -3261,6 +3533,10 @@
   applyTheme();
   initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
+  // BB-68: register the PWA service worker (push + notification click). Network is never intercepted, so updates stay fresh.
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(refreshPushUi).catch(function () {}); });
+  }
 })();
 </script>
 </body>

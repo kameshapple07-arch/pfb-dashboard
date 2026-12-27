@@ -1,0 +1,25 @@
+{
+  "name": "Personal Finance Buddy",
+  "short_name": "PFB",
+  "description": "Your personal finance dashboard — balances, budgets, goals, loans, EMIs and reminders.",
+  "start_url": "/pfb-dashboard/",
+  "scope": "/pfb-dashboard/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    {
+      "src": "./pfb-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
