@@ -904,6 +904,33 @@
   /* BB-68: let long reminder / subscription titles wrap instead of truncating */
   #remList .t1, #subList .t1, #subList .t2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
   #remCard h2 { flex-wrap: wrap; row-gap: 6px; }
+
+  /* BB-78: optional Quick 30s Setup */
+  #welcomeSetup { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + var(--safe-b)); background: rgba(0,0,0,.68); overflow-y: auto; }
+  #welcomeSetup .welcome-card { width: 100%; max-width: 420px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--line2, var(--line)); border-radius: 22px; padding: 22px 20px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  #welcomeSetup .welcome-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  #welcomeSetup h2 { margin: 10px 0 16px; font-size: 26px; line-height: 1.15; font-weight: 600; letter-spacing: -.6px; }
+  #welcomeSetup .welcome-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+  #welcomeSetup .welcome-progress i { flex: 1; height: 4px; border-radius: 99px; background: var(--line2, var(--line)); }
+  #welcomeSetup .welcome-progress i.on { background: var(--text); }
+  #welcomeSetup h3 { margin: 0 0 6px; font-size: 18px; font-weight: 600; outline: none; }
+  #welcomeSetup .welcome-desc { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  #welcomeSetup label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 600; }
+  #welcomeSetup .welcome-field { margin-bottom: 16px; }
+  #welcomeSetup input, #welcomeSetup select { display: block; width: 100%; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line2, var(--line)); border-radius: 12px; padding: 12px 13px; font-size: 16px; color-scheme: dark; }
+  html[data-theme="light"] #welcomeSetup input, html[data-theme="light"] #welcomeSetup select { color-scheme: light; }
+  #welcomeSetup input::placeholder { color: var(--muted); opacity: 1; }
+  #welcomeSetup input:focus, #welcomeSetup select:focus, #welcomeSetup button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  #welcomeSetup .welcome-hint { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  #welcomeSetup .welcome-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+  #welcomeSetup .welcome-chips button { border: 1px solid var(--line2, var(--line)); border-radius: 999px; padding: 6px 12px; font-family: var(--mono); font-size: 12px; color: var(--text); background: var(--card2); }
+  #welcomeSetup .welcome-error { color: var(--red); font-size: 13px; margin: 0 0 12px; }
+  #welcomeSetup .welcome-actions { display: flex; gap: 10px; margin-top: 20px; }
+  #welcomeSetup .welcome-next { flex: 1; background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 13px 16px; font-weight: 600; }
+  #welcomeSetup .welcome-back { border: 1px solid var(--line2, var(--line)); border-radius: 999px; padding: 12px 18px; color: var(--text); }
+  #welcomeSetup .welcome-skip { display: block; width: 100%; margin-top: 8px; padding: 12px; color: var(--muted); font-size: 14px; }
+  #welcomeSetup button:disabled { opacity: .5; cursor: default; }
+  body.welcome-open { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -1122,6 +1149,7 @@
   </section>
 
   <footer class="dash-foot">
+    <button type="button" id="quickSetupBtn" aria-haspopup="dialog" aria-controls="welcomeSetup">Quick Setup</button>
     <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
     <a href="./privacy.html" id="privacyLink">Privacy Policy</a>
     <button type="button" id="webSignOutBtn" class="hidden">Sign out</button>
@@ -1198,6 +1226,68 @@
   </div>
   <div id="adminBody"><div class="empty">Loading…</div></div>
   <button type="button" class="plans-done" id="adminDone">Done</button>
+</div>
+
+
+<!-- BB-78: optional welcome setup -->
+<div id="welcomeSetup" class="hidden" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+  <div class="welcome-card">
+    <div class="welcome-top"><span>PFB</span><span id="welcomeCount" aria-live="polite">Step 1 of 3</span></div>
+    <h2 id="welcomeTitle">Quick 30s Setup</h2>
+    <div class="welcome-progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    <form id="welcomeForm" novalidate>
+      <section id="welcomeStep1">
+        <h3 tabindex="-1">Make PFB yours</h3>
+        <p class="welcome-desc">Set your name and the day your monthly budget starts.</p>
+        <div class="welcome-field">
+          <label for="welcomeName">Display name</label>
+          <input id="welcomeName" type="text" maxlength="40" autocomplete="given-name" placeholder="Your name">
+        </div>
+        <div class="welcome-field">
+          <label for="welcomeCycle">Salary cycle start day</label>
+          <select id="welcomeCycle" aria-describedby="welcomeCycleHint"></select>
+          <span class="welcome-hint" id="welcomeCycleHint">Choose 7th if your salary arrives on the 7th. Default is the 1st.</span>
+        </div>
+      </section>
+      <section id="welcomeStep2" class="hidden">
+        <h3 tabindex="-1">Set your monthly budget</h3>
+        <p class="welcome-desc" id="welcomeBudgetDesc">How much do you plan to spend this salary cycle?</p>
+        <div class="welcome-field">
+          <label for="welcomeBudget">Overall monthly budget (₹) <span class="welcome-hint" style="display:inline">(optional)</span></label>
+          <input id="welcomeBudget" type="number" inputmode="decimal" min="0.01" max="9999999999.99" step="0.01" placeholder="e.g. 25000" aria-describedby="welcomeBudgetHint">
+          <span class="welcome-hint" id="welcomeBudgetHint">Leave blank to continue without changing your budget.</span>
+        </div>
+      </section>
+      <section id="welcomeStep3" class="hidden">
+        <h3 tabindex="-1">Add your primary bank account</h3>
+        <p class="welcome-desc">Choose the account you use most for everyday spending.</p>
+        <div class="welcome-field hidden" id="welcomeAccountChoiceField">
+          <label for="welcomeAccountChoice">Bank account</label>
+          <select id="welcomeAccountChoice"></select>
+        </div>
+        <div class="welcome-field">
+          <label for="welcomeAccount">Primary bank account name</label>
+          <input id="welcomeAccount" type="text" maxlength="60" autocomplete="off" placeholder="e.g. ICICI, HDFC, SBI">
+          <div class="welcome-chips" aria-label="Bank suggestions">
+            <button type="button" data-welcome-bank="ICICI">ICICI</button>
+            <button type="button" data-welcome-bank="HDFC">HDFC</button>
+            <button type="button" data-welcome-bank="SBI">SBI</button>
+          </div>
+        </div>
+        <div class="welcome-field">
+          <label for="welcomeBalance">Starting balance (₹) <span class="welcome-hint" style="display:inline">(optional)</span></label>
+          <input id="welcomeBalance" type="number" inputmode="decimal" min="0" max="9999999999.99" step="0.01" placeholder="0" aria-describedby="welcomeBalanceHint">
+          <span class="welcome-hint" id="welcomeBalanceHint">Leave blank to start at ₹0.</span>
+        </div>
+      </section>
+      <div id="welcomeError" class="welcome-error hidden" role="alert"></div>
+      <div class="welcome-actions">
+        <button type="button" class="welcome-back hidden" id="welcomeBack">Back</button>
+        <button type="submit" class="welcome-next" id="welcomeNext">Save &amp; continue</button>
+      </div>
+      <button type="button" class="welcome-skip" id="welcomeSkip">Skip for now</button>
+    </form>
+  </div>
 </div>
 
 <div id="pinLock" class="pin-lock hidden" role="dialog" aria-modal="true" aria-label="Dashboard PIN lock">
@@ -1460,9 +1550,11 @@ window.__pfbLibsReady.then(function () {
     return api("GET", null, q).then(function (d) {
       state.data = d;
       snapSave(q, d);
+      welcome.fresh = true;
       if (lockIfNeeded()) return; // BB-26: keep balances hidden until the PIN is entered
       render();
       show("app");
+      maybeOpenWelcome();
     }).catch(function (e) {
       if (fromSnapshot && e.status !== 401 && e.status !== 403) { toast("Showing last saved data — " + e.message); return; }
       if (e.status === 401 || e.status === 403) snapClear();
@@ -2317,6 +2409,7 @@ window.__pfbLibsReady.then(function () {
     pinHide();
     render();
     show("app");
+    maybeOpenWelcome();
     if (offerBio) offerBiometrics();
   }
   function offerBiometrics() {
@@ -3427,6 +3520,9 @@ window.__pfbLibsReady.then(function () {
   }
   function webShowSignIn(msg, cls) {
     wsStarted = false;
+    closeWelcome(false);
+    welcome.fresh = false;
+    welcome.autoChecked = false;
     $("webSignOutBtn").classList.add("hidden");
     show("webSignIn");
     wsStep("wsEmailStep");
@@ -3545,6 +3641,250 @@ window.__pfbLibsReady.then(function () {
       }
     }).catch(function () { if (!wsStarted) webShowSignIn(linkError); });
   }
+
+  // ---------- BB-78: optional Quick 30s Setup ----------
+  var WELCOME_KEY = "pfb_welcome_done";
+  var welcome = { open: false, step: 1, busy: false, session: 0, autoChecked: false, fresh: false, saved: false, previousFocus: null, data: null, initialName: "", accountInit: false };
+
+  function welcomeDone() {
+    try { return !!localStorage.getItem(WELCOME_KEY); } catch (e) { return welcome.autoChecked; }
+  }
+  function welcomeMarkDone() {
+    try { localStorage.setItem(WELCOME_KEY, "true"); } catch (e) {}
+  }
+  function welcomeError(msg) {
+    $("welcomeError").textContent = msg || "";
+    $("welcomeError").classList.toggle("hidden", !msg);
+  }
+  function welcomeOrdinal(n) {
+    var s = ["th", "st", "nd", "rd"], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+  (function () {
+    for (var i = 1; i <= 28; i++) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = welcomeOrdinal(i) + " of each month";
+      $("welcomeCycle").appendChild(o);
+    }
+  })();
+
+  function welcomeSetBusy(b) {
+    welcome.busy = b;
+    $("welcomeNext").disabled = b;
+    $("welcomeBack").disabled = b;
+    $("welcomeNext").textContent = b ? "Saving…" : (welcome.step === 3 ? "Finish setup" : "Save & continue");
+    Array.prototype.forEach.call($("welcomeForm").querySelectorAll("input, select, [data-welcome-bank]"), function (el) { el.disabled = b; });
+  }
+
+  function welcomeShowStep(n) {
+    welcome.step = n;
+    for (var i = 1; i <= 3; i++) $("welcomeStep" + i).classList.toggle("hidden", i !== n);
+    Array.prototype.forEach.call($("welcomeSetup").querySelectorAll(".welcome-progress i"), function (el, i) { el.classList.toggle("on", i < n); });
+    $("welcomeCount").textContent = "Step " + n + " of 3";
+    $("welcomeBack").classList.toggle("hidden", n === 1);
+    welcomeError("");
+    welcomeSetBusy(false);
+    if (n === 3 && !welcome.accountInit) welcomeInitAccounts();
+    try { $("welcomeStep" + n).querySelector("h3").focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function welcomeSelectAccount() {
+    var id = $("welcomeAccountChoice").value;
+    var accounts = (welcome.data && welcome.data.accounts) || [];
+    var a = accounts.filter(function (x) { return x.id === id; })[0];
+    $("welcomeAccount").value = a ? a.name : "";
+    $("welcomeBalance").value = "";
+    $("welcomeBalance").placeholder = a ? String(a.opening_balance) : "0";
+    $("welcomeBalanceHint").textContent = a
+      ? "Current starting balance: " + inr(a.opening_balance) + ". Leave blank to keep it."
+      : "Leave blank to start at ₹0.";
+  }
+
+  function welcomeInitAccounts() {
+    var accounts = (welcome.data && welcome.data.accounts) || [];
+    var sel = $("welcomeAccountChoice");
+    sel.textContent = "";
+    accounts.forEach(function (a) {
+      var o = document.createElement("option");
+      o.value = a.id;
+      o.textContent = "Update " + a.name;
+      sel.appendChild(o);
+    });
+    var add = document.createElement("option");
+    add.value = "";
+    add.textContent = "+ Add a new bank account";
+    sel.appendChild(add);
+    $("welcomeAccountChoiceField").classList.toggle("hidden", !accounts.length);
+    sel.value = accounts.length ? accounts[0].id : "";
+    welcomeSelectAccount();
+    welcome.accountInit = true;
+  }
+
+  function welcomeSetBudget(d) {
+    var prev = welcome.data;
+    var changedCycle = !prev || prev.budget_cycle_day !== d.budget_cycle_day;
+    welcome.data = d;
+    if (changedCycle) $("welcomeBudget").value = d.monthly_budget === null || d.monthly_budget === undefined ? "" : String(d.monthly_budget);
+    $("welcomeBudgetDesc").textContent = "How much do you plan to spend during " + d.cycle_label + "?" + (d.budget_scope === "family" ? " This updates your family budget." : "");
+  }
+
+  function openWelcome() {
+    if (welcome.open || !state.data) return;
+    if (!$("pinLock").classList.contains("hidden")) return;
+    welcome.open = true;
+    welcome.autoChecked = true;
+    welcome.saved = false;
+    welcome.accountInit = false;
+    welcome.data = null;
+    welcome.previousFocus = document.activeElement;
+    var session = ++welcome.session;
+    var u = state.data.user || {};
+    var name = u.telegram_name && u.telegram_name !== "there" ? String(u.telegram_name) : "";
+    welcome.initialName = name;
+    $("welcomeName").value = name;
+    $("welcomeCycle").value = String(u.cycle_day || 1);
+    $("welcomeBudget").value = "";
+    $("welcomeAccount").value = "";
+    $("welcomeBalance").value = "";
+    $("welcomeSetup").classList.remove("hidden");
+    document.body.classList.add("welcome-open");
+    welcomeShowStep(1);
+    welcomeSetBusy(true);
+    $("welcomeNext").textContent = "Loading…";
+    api("POST", { action: "get_welcome_setup" }).then(function (d) {
+      if (!welcome.open || session !== welcome.session) return;
+      welcomeSetBudget(d);
+      $("welcomeCycle").value = String(d.budget_cycle_day || 1);
+      welcomeSetBusy(false);
+    }).catch(function (e) {
+      if (!welcome.open || session !== welcome.session) return;
+      welcomeSetBusy(false);
+      welcomeError(e.message || "Could not load setup. You can skip for now.");
+    });
+  }
+
+  function closeWelcome(markDone) {
+    if (!welcome.open) return;
+    if (markDone) welcomeMarkDone();
+    welcome.open = false;
+    welcome.session++;
+    $("welcomeSetup").classList.add("hidden");
+    document.body.classList.remove("welcome-open");
+    var changed = welcome.saved || welcome.busy;
+    welcomeSetBusy(false);
+    if (changed && markDone) { state.month = null; load(true); }
+    try {
+      if (welcome.previousFocus && welcome.previousFocus.focus && document.contains(welcome.previousFocus)) welcome.previousFocus.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+
+  function maybeOpenWelcome() {
+    if (!welcome.fresh || welcome.autoChecked || !state.data) return;
+    if ($("app").classList.contains("hidden") || !$("pinLock").classList.contains("hidden")) return;
+    if (state.data.has_transactions !== false || welcomeDone()) { welcome.autoChecked = true; return; }
+    openWelcome();
+  }
+
+  function welcomeNumber(id, label, allowZero) {
+    var el = $(id);
+    var raw = String(el.value || "").trim();
+    if (el.validity && el.validity.badInput) throw new Error("Enter a valid " + label + ".");
+    if (!raw) return null;
+    var n = Number(raw);
+    if (!isFinite(n) || n < 0 || (!allowZero && roundWelcome(n) === 0) || n > 9999999999.99) {
+      throw new Error("Enter " + label + (allowZero ? " of 0 or more." : " greater than 0."));
+    }
+    return roundWelcome(n);
+  }
+  function roundWelcome(n) { return Math.round(n * 100) / 100; }
+
+  $("welcomeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!welcome.open || welcome.busy) return;
+    var step = welcome.step;
+    var body = { action: "save_welcome_setup", step: step };
+    try {
+      if (step === 1) {
+        var name = String($("welcomeName").value || "").replace(/\s+/g, " ").trim();
+        var day = Number($("welcomeCycle").value);
+        if (!Number.isInteger(day) || day < 1 || day > 28) throw new Error("Choose a salary cycle start day from 1 to 28.");
+        if (name !== welcome.initialName && name) {
+          if (name.length > 40) throw new Error("Name must be 40 characters or fewer.");
+          body.name = name;
+        }
+        body.budget_cycle_day = day;
+      } else if (step === 2) {
+        body.monthly_budget = welcomeNumber("welcomeBudget", "a monthly budget", false);
+      } else {
+        var account = String($("welcomeAccount").value || "").replace(/\s+/g, " ").trim();
+        var balance = welcomeNumber("welcomeBalance", "a starting balance", true);
+        if (!account && balance !== null) throw new Error("Enter your bank account name.");
+        body.account_name = account;
+        body.opening_balance = balance;
+        if (account && $("welcomeAccountChoice").value) body.account_id = $("welcomeAccountChoice").value;
+      }
+    } catch (err) {
+      welcomeError(err.message);
+      return;
+    }
+    welcomeError("");
+    var session = welcome.session;
+    welcomeSetBusy(true);
+    api("POST", body).then(function (d) {
+      if (!welcome.open || session !== welcome.session) {
+        // The user skipped while a save was in flight; refresh only if still signed in.
+        if (state.data && !$("app").classList.contains("hidden")) { state.month = null; load(true); }
+        return;
+      }
+      welcome.saved = true;
+      if (body.name) {
+        welcome.initialName = body.name;
+        if (state.data) { state.data.user = state.data.user || {}; state.data.user.telegram_name = body.name; }
+        $("userName").textContent = body.name;
+      }
+      if (step === 1) welcomeSetBudget(d);
+      else welcome.data = d;
+      welcomeSetBusy(false);
+      if (step < 3) welcomeShowStep(step + 1);
+      else {
+        closeWelcome(true);
+        haptic("ok");
+        toast("✓ Setup saved");
+      }
+    }).catch(function (err) {
+      if (!welcome.open || session !== welcome.session) return;
+      welcomeSetBusy(false);
+      welcomeError(err.message || "Could not save. Please try again or skip for now.");
+    });
+  });
+
+  $("welcomeBack").addEventListener("click", function () {
+    if (!welcome.busy && welcome.step > 1) welcomeShowStep(welcome.step - 1);
+  });
+  $("welcomeSkip").addEventListener("click", function () { closeWelcome(true); });
+  $("welcomeAccountChoice").addEventListener("change", welcomeSelectAccount);
+  $("welcomeSetup").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-welcome-bank]");
+    if (b && !welcome.busy) $("welcomeAccount").value = b.getAttribute("data-welcome-bank");
+  });
+  $("quickSetupBtn").addEventListener("click", function () { haptic(); openWelcome(); });
+  document.addEventListener("keydown", function (e) {
+    if (!welcome.open) return;
+    if (!$("pinLock").classList.contains("hidden")) return;
+    if (e.key === "Escape") { e.preventDefault(); closeWelcome(true); return; }
+    if (e.key !== "Tab") return;
+    var items = Array.prototype.filter.call($("welcomeSetup").querySelectorAll("button, input, select"), function (el) {
+      return !el.disabled && el.getClientRects().length > 0;
+    });
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !$("welcomeSetup").contains(document.activeElement) || document.activeElement.tagName === "H3")) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !$("welcomeSetup").contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
+  });
 
   // ---------- Start ----------
   if (!initData) {
