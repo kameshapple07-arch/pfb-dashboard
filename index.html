@@ -4014,16 +4014,6 @@ window.__pfbLibsReady.then(function () {
     }
   });
 
-  // ---------- Start ----------
-  if (!initData) {
-    startWeb();
-    return;
-  }
-  try { tg.ready(); tg.expand(); } catch (e) {}
-  applyTheme();
-  initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
-  load(false);
-  // BB-68/69: register the PWA service worker (push + notification click, stale-while-revalidate app shell).
   // ---------- BB-83: 1-click feedback ----------
   (function () {
     var fbKind = null, fbBusy = false;
@@ -4100,6 +4090,17 @@ window.__pfbLibsReady.then(function () {
     $("fbSend").addEventListener("click", sendFeedback);
     $("fbNote").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); sendFeedback(); } });
   })();
+
+  // ---------- Start ----------
+  if (!initData) {
+    startWeb();
+    return;
+  }
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  applyTheme();
+  initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
+  load(false);
+  // BB-68/69: register the PWA service worker (push + notification click, stale-while-revalidate app shell).
 
 })();
 });
