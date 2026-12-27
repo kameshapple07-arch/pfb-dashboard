@@ -1,7 +1,54 @@
-/* PFB service worker (BB-68): installable PWA + phone push notifications.
-   No caching / fetch interception, so the dashboard always loads the latest files from the network. */
-self.addEventListener("install", function () { self.skipWaiting(); });
-self.addEventListener("activate", function (event) { event.waitUntil(self.clients.claim()); });
+/* PFB service worker (BB-68/69): installable PWA + phone push notifications.
+   BB-69: stale-while-revalidate cache (pfb-shell-v1) for the static app shell only, so the installed app opens fast.
+   Supabase / API requests (supabase.co) and every other file always go straight to the network. */
+var CACHE = "pfb-shell-v1";
+var SHELL = ["./", "./index.html", "./manifest.json", "./pfb-logo.png"];
+
+self.addEventListener("install", function (event) {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then(function (cache) {
+    return Promise.all(SHELL.map(function (u) { return cache.add(new Request(u, { cache: "reload" })).catch(function () {}); }));
+  }));
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k.indexOf("pfb-shell-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+function shellKey(request, url) {
+  var scopePath = new URL(self.registration.scope).pathname; // e.g. /pfb-dashboard/
+  if (url.origin !== self.location.origin) return null;
+  if (request.mode === "navigate") {
+    return (url.pathname === scopePath || url.pathname === scopePath + "index.html") ? "./index.html" : null;
+  }
+  var rel = url.pathname.indexOf(scopePath) === 0 ? "./" + url.pathname.slice(scopePath.length) : null;
+  if (rel === "./index.html" || rel === "./manifest.json" || rel === "./pfb-logo.png") return rel;
+  return null;
+}
+
+self.addEventListener("fetch", function (event) {
+  var request = event.request;
+  if (request.method !== "GET") return;
+  var url = new URL(request.url);
+  if (/(^|\.)supabase\.co$/.test(url.hostname)) return; // never cache Supabase / API
+  var key = shellKey(request, url);
+  if (!key) return;
+  event.respondWith(caches.open(CACHE).then(function (cache) {
+    return cache.match(key).then(function (cached) {
+      var fresh = fetch(request).then(function (res) {
+        if (res && res.ok && res.type === "basic") cache.put(key, res.clone()).catch(function () {});
+        return res;
+      });
+      if (cached) {
+        event.waitUntil(fresh.catch(function () {}));
+        return cached;
+      }
+      return fresh;
+    });
+  }));
+});
 
 self.addEventListener("push", function (event) {
   var data = {};

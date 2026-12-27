@@ -885,7 +885,7 @@
   .hdr-btn { font-family: var(--mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--text); white-space: nowrap; transition: background .15s, transform .1s; }
   .hdr-btn:active { transform: scale(.97); }
   .hdr-btn[aria-expanded="true"], .hdr-btn.on { background: var(--card2); border-color: var(--accent); }
-  .hdr-btn:focus-visible, .cal-btn:focus-visible, .hdr-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hdr-btn:focus-visible, .hdr-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hdr-btn[disabled] { opacity: .45; }
   .hdr-panel { margin: -2px 0 14px; padding: 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--card2); }
   .hdr-panel.hidden { display: none; }
@@ -901,14 +901,9 @@
   #remCard.slim .push-tip { display: none; }
   #remCard.slim .hdr-btn { margin-left: 8px; }
   .push-test { margin-left: 6px !important; }
-  /* BB-68: keep reminder / subscription titles readable next to the calendar button */
+  /* BB-68: let long reminder / subscription titles wrap instead of truncating */
   #remList .t1, #subList .t1, #subList .t2 { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
   #remCard h2 { flex-wrap: wrap; row-gap: 6px; }
-  /* BB-68: 1-tap calendar (.ics) buttons */
-  .cal-btn { flex: 0 0 auto; width: 34px; height: 34px; margin-left: 8px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line2); background: var(--card); color: var(--muted); padding: 0; }
-  .cal-btn:active { transform: scale(.95); }
-  .cal-btn svg { width: 17px; height: 17px; }
-  .item .cal-btn { align-self: center; }
 </style>
 </head>
 <body>
@@ -1379,16 +1374,75 @@
     });
   }
 
+  // BB-69: last successful dashboard payload, so an installed PWA paints instantly on launch
+  // while fresh data loads in the background. Keyed by who is signed in; cleared on sign-out.
+  var SNAP_PREFIX = "pfb_dash_snapshot_";
+  function snapOwner() {
+    if (!webMode) {
+      try {
+        var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+        return u && u.id ? "tg_" + u.id : null;
+      } catch (e) { return null; }
+    }
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && /^sb-.*-auth-token$/.test(k)) {
+          var v = JSON.parse(localStorage.getItem(k) || "null");
+          var uid = v && ((v.user && v.user.id) || (v.currentSession && v.currentSession.user && v.currentSession.user.id));
+          if (uid) return "web_" + uid;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function snapSave(q, d) {
+    var owner = snapOwner();
+    if (!owner || !d) return;
+    try { localStorage.setItem(SNAP_PREFIX + owner, JSON.stringify({ q: q, at: Date.now(), data: d })); } catch (e) {}
+  }
+  function snapRead(q) {
+    var owner = snapOwner();
+    if (!owner) return null;
+    try {
+      var v = JSON.parse(localStorage.getItem(SNAP_PREFIX + owner) || "null");
+      if (!v || !v.data || v.q !== q) return null;
+      if (Date.now() - (v.at || 0) > 7 * 24 * 60 * 60 * 1000) return null; // ignore snapshots older than a week
+      return v.data;
+    } catch (e) { return null; }
+  }
+  function snapClear() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(SNAP_PREFIX) === 0) keys.push(k); }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+
   function load(silent) {
-    if (!silent) show("loading");
     var q = "?scope=" + encodeURIComponent(state.scope) + (state.month ? "&month=" + encodeURIComponent(state.month) : "");
+    var fromSnapshot = false;
+    if (!silent && !state.data) {
+      var snap = snapRead(q);
+      if (snap) {
+        state.data = snap;
+        fromSnapshot = true;
+        if (lockIfNeeded()) { /* PIN set: keep balances hidden until unlocked */ }
+        else { render(); show("app"); }
+      }
+    }
+    if (!silent && !fromSnapshot) show("loading");
     return api("GET", null, q).then(function (d) {
       state.data = d;
+      snapSave(q, d);
       if (lockIfNeeded()) return; // BB-26: keep balances hidden until the PIN is entered
       render();
       show("app");
     }).catch(function (e) {
-      if (silent && state.data) { toast(e.message); return; }
+      if (fromSnapshot && e.status !== 401 && e.status !== 403) { toast("Showing last saved data — " + e.message); return; }
+      if (e.status === 401 || e.status === 403) snapClear();
+      if (silent && state.data && !fromSnapshot) { toast(e.message); return; }
+      if (fromSnapshot) state.data = null;
       $("errorTitle").textContent = e.status === 401 ? "Session expired" : e.status === 403 ? "Not linked yet" : "Couldn't load";
       if (webMode && e.status === 401) { webShowSignIn("Your sign-in has expired. Please sign in again."); return; }
       $("errorMsg").textContent = e.status === 401
@@ -1570,8 +1624,7 @@
       if (r.next_due_date && daysUntil(r.next_due_date) > 7) dt.text = "Next " + fmtDateY(r.next_due_date);
       return '<div class="item"><div class="ico">' + (isEmi ? "📅" : "🔄") + '</div><div class="grow"><div class="t1">' + esc(r.name) +
         '<span class="tag ' + (isEmi ? "emi" : "sub") + '">' + (isEmi ? "EMI" : "Sub") + '</span></div><div class="t2">' + esc(sub) +
-        '</div></div><div><div class="amt" style="text-align:right">' + inr(r.amount) + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div>" +
-        (r.next_due_date ? calBtn("sub", r.id) : "") + "</div>";
+        '</div></div><div><div class="amt" style="text-align:right">' + inr(r.amount) + '</div><div class="due ' + dt.cls + '">' + esc(dt.text) + "</div></div></div>";
     }).join("") : '<div class="empty">No subscriptions or EMIs yet. Send <b>add subscription Netflix 199 due 5</b> to the bot.</div>';
 
     // Upcoming reminders
@@ -1583,8 +1636,7 @@
       var cls = n == null ? "" : n < 0 ? "late" : n <= 3 ? "soon" : "";
       var rel = n == null ? "" : n < 0 ? Math.abs(n) + (Math.abs(n) === 1 ? " day overdue" : " days overdue") : n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days";
       return '<div class="item"><div class="ico">🔔</div><div class="grow"><div class="t1">' + esc(r.title || r.text) + '</div><div class="t2">' + esc(rel) +
-        '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div>" +
-        (r.remind_date ? calBtn("rem", r.id) : "") + "</div>";
+        '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div></div>";
     }).join("") : "";
 
     // Transactions — BB-66: grouped by date (Today / Yesterday / 25 Dec), coloured category icon, scope pill
@@ -1962,80 +2014,6 @@
       closeHeaderPanel("loan");
       return load(true);
     }).catch(function (err) { toast(err.message); }).then(function () { save.disabled = false; });
-  });
-
-  // BB-68: 1-tap calendar sync — builds a .ics file on the device (works offline, opens in Apple / Google Calendar).
-  var CAL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v5M9.5 15.5h5"/></svg>';
-  function calBtn(kind, id) {
-    return '<button type="button" class="cal-btn" data-cal-kind="' + kind + '" data-cal-id="' + esc(id) + '" aria-label="Add to calendar" title="Add to calendar">' + CAL_ICON + "</button>";
-  }
-  function icsEsc(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
-  function icsDay(d) { return String(d).slice(0, 10).replace(/-/g, ""); }
-  function icsNextDay(d) {
-    var t = new Date(String(d).slice(0, 10) + "T00:00:00Z");
-    t.setUTCDate(t.getUTCDate() + 1);
-    return t.toISOString().slice(0, 10).replace(/-/g, "");
-  }
-  function icsStamp() { return new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
-  function foldIcs(line) {
-    // RFC 5545: lines longer than 75 octets are folded with CRLF + space.
-    var out = "", cur = "", bytes = 0;
-    var chars = Array.from(line); // BB-68: iterate code points so emoji (surrogate pairs) never break encoding
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i], b = new TextEncoder().encode(ch).length;
-      if (bytes + b > 74) { out += cur + "\r\n "; cur = ""; bytes = 1; }
-      cur += ch; bytes += b;
-    }
-    return out + cur;
-  }
-  function buildIcs(ev) {
-    var lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Personal Finance Buddy//PFB Dashboard//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-      "BEGIN:VEVENT",
-      "UID:" + ev.uid + "@pfb-dashboard",
-      "DTSTAMP:" + icsStamp(),
-      "DTSTART;VALUE=DATE:" + icsDay(ev.date),
-      "DTEND;VALUE=DATE:" + icsNextDay(ev.date),
-      "SUMMARY:" + icsEsc(ev.title),
-      "DESCRIPTION:" + icsEsc(ev.description || "From Personal Finance Buddy")
-    ];
-    if (ev.rrule) lines.push("RRULE:" + ev.rrule);
-    lines.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(ev.title), "TRIGGER:-PT15H", "END:VALARM"); // 9:00 AM the day before
-    lines.push("END:VEVENT", "END:VCALENDAR");
-    return lines.map(foldIcs).join("\r\n") + "\r\n";
-  }
-  function downloadIcs(filename, text) {
-    var blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = filename; a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
-  }
-  function freqRule(f) {
-    f = String(f || "monthly").toLowerCase();
-    return f === "weekly" ? "FREQ=WEEKLY" : f === "quarterly" ? "FREQ=MONTHLY;INTERVAL=3" : f === "yearly" ? "FREQ=YEARLY" : "FREQ=MONTHLY";
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".cal-btn");
-    if (!b || !state.data) return;
-    var kind = b.getAttribute("data-cal-kind"), id = b.getAttribute("data-cal-id"), ev = null, fname = "pfb";
-    if (kind === "rem") {
-      var r = (state.data.reminders || []).filter(function (x) { return String(x.id) === id; })[0];
-      if (r) { ev = { uid: "rem-" + r.id, date: r.remind_date, title: "🔔 " + (r.title || r.text || "Reminder"), description: "PFB reminder" }; fname = "pfb-reminder"; }
-    } else {
-      var s = (state.data.recurring_payments || state.data.recurring || []).filter(function (x) { return String(x.id) === id; })[0];
-      if (s) {
-        var label = s.kind === "emi" ? "EMI" : "Subscription";
-        ev = { uid: "rec-" + s.id, date: s.next_due_date, title: (s.kind === "emi" ? "📅 " : "🔄 ") + s.name + " · " + inr(s.amount), description: "PFB " + label.toLowerCase() + " due (" + (s.frequency || "monthly") + ")", rrule: freqRule(s.frequency) };
-        fname = "pfb-" + label.toLowerCase();
-      }
-    }
-    if (!ev || !ev.date) { toast("No date to add"); return; }
-    downloadIcs(fname + "-" + String(ev.date).slice(0, 10) + ".ics", buildIcs(ev));
-    haptic("ok");
-    toast("📅 Calendar file downloaded — open it to add");
   });
 
   // BB-68: PWA phone push notifications
@@ -3494,6 +3472,7 @@
       sb.auth.signOut().catch(function () {}).then(function () {
         wsStarted = false;
         state.data = null;
+        snapClear(); // BB-69
         $("webSignOutBtn").classList.add("hidden");
         $("wsEmail").value = "";
         webShowSignIn("Signed out.", "ok");
@@ -3502,6 +3481,7 @@
 
     sb.auth.onAuthStateChange(function (event, session) {
       if (event === "SIGNED_OUT") {
+        snapClear(); // BB-69
         if (wsStarted) { wsStarted = false; state.data = null; $("webSignOutBtn").classList.add("hidden"); }
         webShowSignIn("");
       } else if (session && session.access_token && !wsStarted && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION")) {
@@ -3533,7 +3513,7 @@
   applyTheme();
   initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
-  // BB-68: register the PWA service worker (push + notification click). Network is never intercepted, so updates stay fresh.
+  // BB-68/69: register the PWA service worker (push + notification click, stale-while-revalidate app shell).
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(refreshPushUi).catch(function () {}); });
   }
