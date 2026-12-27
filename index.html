@@ -935,6 +935,19 @@
   #welcomeSetup .welcome-skip { display: block; width: 100%; margin-top: 8px; padding: 12px; color: var(--muted); font-size: 14px; }
   #welcomeSetup button:disabled { opacity: .5; cursor: default; }
   body.welcome-open { overflow: hidden; }
+  /* BB-82: Custom Charts are available on Pro and Premium */
+  .tf-seg button.custom-locked { flex: 1.45; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; letter-spacing: .03em; }
+  .custom-tab-lock { display: inline-flex; align-items: center; gap: 3px; }
+  .custom-tab-lock svg, .custom-lock-head svg { width: 12px; height: 12px; flex: none; }
+  .custom-tab-pro { font-size: 8px; line-height: 1; padding: 2px 3px; border: 1px solid var(--line2); border-radius: 999px; letter-spacing: .02em; color: var(--text); }
+  .custom-chart-lock { background: var(--card2); border: 1px solid var(--line2); border-radius: 14px; padding: 14px; margin: -2px 0 12px; }
+  .custom-lock-head { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; font-weight: 600; }
+  .custom-lock-head svg { width: 15px; height: 15px; }
+  .custom-pro-badge { margin-left: auto; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; border: 1px solid var(--line2); border-radius: 999px; padding: 3px 8px; }
+  .custom-chart-lock p { margin: 8px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .custom-chart-lock .custom-upgrade { display: block; text-align: center; text-decoration: none; background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 11px 16px; font-size: 14px; font-weight: 600; }
+  .custom-chart-lock .custom-upgrade:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+  @media (max-width: 360px) { .custom-tab-lock svg { display: none; } }
 </style>
 </head>
 <body>
@@ -1031,7 +1044,7 @@
       <button type="button" role="tab" data-tf="week" aria-selected="false">Week</button>
       <button type="button" role="tab" data-tf="month" class="on" aria-selected="true">Month</button>
       <button type="button" role="tab" data-tf="year" aria-selected="false">Year</button>
-      <button type="button" role="tab" data-tf="custom" aria-selected="false">Custom</button>
+      <button type="button" role="tab" id="customChartTab" class="custom-locked" data-tf="custom" aria-selected="false" aria-controls="customChartLock" aria-label="Custom Charts, locked, Pro">Custom<span class="custom-tab-lock" id="customTabLock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span class="custom-tab-pro">PRO</span></span></button>
     </div>
     <div class="period-nav" id="periodNav" aria-label="Choose period">
       <button type="button" class="pn-btn" id="periodPrev" aria-label="Previous period">&#8249;</button>
@@ -1042,6 +1055,11 @@
       <label>From<input type="date" id="customFrom" aria-label="From date"></label>
       <span class="cr-sep" aria-hidden="true">&#8594;</span>
       <label>To<input type="date" id="customTo" aria-label="To date"></label>
+    </div>
+    <div class="custom-chart-lock hidden" id="customChartLock" role="region" aria-label="Custom Charts locked">
+      <div class="custom-lock-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><span>Custom Charts are locked</span><span class="custom-pro-badge">PRO</span></div>
+      <p>Choose any From and To dates to chart your spending. Available on Pro and Premium.</p>
+      <a class="custom-upgrade" id="customChartUpgrade" href="landing.html#pricing">Upgrade to Pro</a>
     </div>
     <div class="view-tabs" id="viewTabs" role="tablist" aria-label="Chart view">
       <button type="button" role="tab" data-view="category" class="on" aria-selected="true">Category</button>
@@ -2591,7 +2609,19 @@ window.__pfbLibsReady.then(function () {
   var TF_LABEL = { week: "this week", month: "this month", year: "this year", custom: "in this range" };
   var CUSTOM_KEY = "pfb_chart_custom"; // BB-35: remembered { from, to }
   var chartOffset = 0; // 0 = current period, -1 = one week/month/year back, etc. (never > 0)
-  function chartTf() { try { var v = localStorage.getItem(TF_KEY); return TF_LABEL[v] ? v : "month"; } catch (e) { return "month"; } }
+  // BB-82: use the same effective plan returned by the dashboard API as the plan badge.
+  var customChartLockOpen = false;
+  function customChartsAllowed() {
+    var d = state.data;
+    if (!d) return false;
+    var tier = String(d.plan_tier || (d.user && d.user.plan_tier) || "free").toLowerCase();
+    return tier === "pro" || tier === "premium";
+  }
+  function storedChartTf() { try { var v = localStorage.getItem(TF_KEY); return TF_LABEL[v] ? v : "month"; } catch (e) { return "month"; } }
+  function chartTf() {
+    var v = storedChartTf();
+    return v === "custom" && !customChartsAllowed() ? "month" : v;
+  }
   function chartView() { try { return localStorage.getItem(VIEW_KEY) === "subcategory" ? "subcategory" : "category"; } catch (e) { return "category"; } }
   function isoToday() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
   function isoAdd(iso, days) { var d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
@@ -2622,6 +2652,7 @@ window.__pfbLibsReady.then(function () {
   // Returns { start, end, label } for the selected timeframe + period offset (inclusive dates, IST).
   // Week = rolling 7 days ending today (‹ steps back 7 days); Month = salary cycle; Year = calendar year.
   function chartWindow(tf, d, offset) {
+    if (tf === "custom" && !customChartsAllowed()) tf = "month";
     offset = Math.min(0, offset || 0);
     var today = isoToday();
     var u = d.user || {};
@@ -2670,6 +2701,7 @@ window.__pfbLibsReady.then(function () {
   // Previous matching period: previous 7 days (Week), previous salary cycle (Month),
   // previous calendar year (Year), previous N days right before From (Custom).
   function prevWindow(tf, win, d) {
+    if (tf === "custom" && !customChartsAllowed()) tf = "month";
     if (tf === "week") return { start: isoAdd(win.start, -7), end: isoAdd(win.start, -1) };
     if (tf === "year") { var y = Number(win.start.slice(0, 4)) - 1; return { start: y + "-01-01", end: y + "-12-31" }; }
     if (tf === "custom") {
@@ -2755,6 +2787,24 @@ window.__pfbLibsReady.then(function () {
   }
   function syncChartControls() {
     var tf = chartTf(), vw = chartView();
+    var allowed = customChartsAllowed();
+    var lockedOpen = !allowed && (customChartLockOpen || storedChartTf() === "custom");
+    if (allowed) customChartLockOpen = false;
+    var customTab = $("customChartTab");
+    customTab.classList.toggle("custom-locked", !allowed);
+    $("customTabLock").classList.toggle("hidden", allowed);
+    $("customChartLock").classList.toggle("hidden", !lockedOpen);
+    if (allowed) {
+      customTab.removeAttribute("aria-label");
+      customTab.setAttribute("aria-controls", "customRange");
+      customTab.removeAttribute("aria-expanded");
+    } else {
+      customTab.setAttribute("aria-label", "Custom Charts, locked, Pro");
+      customTab.setAttribute("aria-controls", "customChartLock");
+      customTab.setAttribute("aria-expanded", lockedOpen ? "true" : "false");
+    }
+    $("customFrom").disabled = !allowed;
+    $("customTo").disabled = !allowed;
     Array.prototype.forEach.call($("tfSeg").querySelectorAll("button"), function (b) {
       var on = b.getAttribute("data-tf") === tf; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
     });
@@ -2764,6 +2814,13 @@ window.__pfbLibsReady.then(function () {
   }
   $("tfSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-tf]"); if (!b) return;
+    if (b.getAttribute("data-tf") === "custom" && !customChartsAllowed()) {
+      customChartLockOpen = true;
+      try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (err) {}
+      renderCharts();
+      return;
+    }
+    customChartLockOpen = false;
     if (b.getAttribute("data-tf") !== chartTf()) chartOffset = 0;
     try { localStorage.setItem(TF_KEY, b.getAttribute("data-tf")); } catch (err) {}
     try { if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged(); } catch (err) {}
@@ -2788,6 +2845,11 @@ window.__pfbLibsReady.then(function () {
 
   // BB-35: Custom From/To pickers recalc immediately.
   function onCustomDate() {
+    if (!customChartsAllowed()) {
+      customChartLockOpen = true;
+      renderCharts();
+      return;
+    }
     var f = $("customFrom").value, t = $("customTo").value;
     var cur = customRange();
     if (!isIso(f)) f = cur.from;
