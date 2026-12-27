@@ -719,7 +719,11 @@
   .ws-card label { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; font-weight: 500; }
   .ws-card input { background: var(--card2); border-radius: 10px; }
   .ws-card input:focus { border-color: var(--line2); box-shadow: none; }
-  .ws-card input.ws-otp { font-family: var(--mono); }
+  .ws-card input.ws-otp { font-family: var(--mono); font-size: clamp(24px, 7vw, 30px); letter-spacing: .4em; padding: 14px 10px 14px calc(10px + .4em); }
+  .ws-resend { text-align: center; margin-top: 16px; font-size: 13.5px; }
+  .ws-resend a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ws-resend a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+  .ws-card strong { overflow-wrap: anywhere; }
   .ws-primary { background: var(--accent) !important; color: var(--accent-text) !important; border-radius: 999px !important; }
   .ws-ghost { border-radius: 999px !important; }
   .center h1 { font-weight: 600; }
@@ -953,21 +957,21 @@
       <div id="wsChecking" class="ws-checking">Checking your sign-in…</div>
       <div id="wsEmailStep" class="hidden">
         <h1>Sign in to PFB</h1>
-        <p class="ws-sub">Enter your email and we'll send you a sign-in link and a code. No password needed.</p>
+        <p class="ws-sub">Enter your email and we'll send you a 6-digit code. No password needed.</p>
         <label for="wsEmail">Email address</label>
         <input id="wsEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-        <button id="wsSendBtn" class="ws-primary" type="button">Send Sign-In Link / Code</button>
-        <div id="wsEmailMsg" class="ws-msg"></div>
+        <button id="wsSendBtn" class="ws-primary" type="button">Send 6-Digit Code</button>
+        <div id="wsEmailMsg" class="ws-msg" role="status" aria-live="polite"></div>
       </div>
       <div id="wsCodeStep" class="hidden">
         <h1>Check your email</h1>
-        <p class="ws-sub">We sent a sign-in email to <strong id="wsSentTo"></strong>. Tap the link in it, or enter the 6-digit code below.</p>
+        <p class="ws-sub">We sent a 6-digit code to <strong id="wsSentTo"></strong>. Enter it below to sign in.</p>
         <label for="wsCode">6-digit code</label>
-        <input id="wsCode" class="ws-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-        <button id="wsVerifyBtn" class="ws-primary" type="button">Verify &amp; open dashboard</button>
-        <button id="wsResendBtn" class="ws-ghost" type="button">Resend sign-in email</button>
+        <input id="wsCode" class="ws-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
+        <button id="wsVerifyBtn" class="ws-primary" type="button">Verify &amp; Sign In</button>
+        <div class="ws-resend"><a id="wsResendBtn" href="#" role="button">Resend code</a></div>
         <button id="wsBackBtn" class="ws-ghost" type="button">Use a different email</button>
-        <div id="wsCodeMsg" class="ws-msg"></div>
+        <div id="wsCodeMsg" class="ws-msg" role="status" aria-live="polite"></div>
       </div>
     </div>
     <div class="ws-foot">Secured by Supabase Auth · <a href="./privacy.html">Privacy Policy</a></div>
@@ -3509,6 +3513,8 @@ window.__pfbLibsReady.then(function () {
   // ---------- BB-59: standalone web sign-in ----------
   var wsPendingEmail = "";
   var wsStarted = false;
+  var wsSending = false;
+  var wsVerifying = false;
 
   function wsStep(id) {
     ["wsChecking", "wsEmailStep", "wsCodeStep"].forEach(function (x) { $(x).classList.toggle("hidden", x !== id); });
@@ -3534,39 +3540,61 @@ window.__pfbLibsReady.then(function () {
     initBio(function () {});
     load(false);
   }
+  function wsSetBusy() {
+    var busy = wsSending || wsVerifying;
+    $("wsSendBtn").disabled = busy;
+    $("wsVerifyBtn").disabled = busy;
+    $("wsBackBtn").disabled = busy;
+    $("wsResendBtn").setAttribute("aria-disabled", busy ? "true" : "false");
+  }
   function wsSend() {
+    if (wsSending || wsVerifying) return;
     var email = ($("wsEmail").value || "").trim().toLowerCase();
     var resend = !$("wsCodeStep").classList.contains("hidden");
     var msgId = resend ? "wsCodeMsg" : "wsEmailMsg";
     if (!resend && (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { wsMsg("wsEmailMsg", "Please enter a valid email address.", "err"); return; }
     if (resend) email = wsPendingEmail;
-    wsMsg(msgId, "Sending sign-in email…");
-    $("wsSendBtn").disabled = true; $("wsResendBtn").disabled = true;
-    sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: WEB_REDIRECT } }).then(function (res) {
-      if (res.error) { wsMsg(msgId, res.error.message || "Could not send the sign-in email.", "err"); return; }
+    wsSending = true;
+    wsSetBusy();
+    wsMsg(msgId, "Sending 6-digit code…");
+    Promise.resolve().then(function () {
+      return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: WEB_REDIRECT } });
+    }).then(function (res) {
+      if (res.error) { wsMsg(msgId, res.error.message || "Could not send the code.", "err"); return; }
       wsPendingEmail = email;
       if (wsStarted) return;
       $("wsSentTo").textContent = email;
       $("wsCode").value = "";
       wsStep("wsCodeStep");
-      wsMsg("wsCodeMsg", "Check your email: tap the sign-in link, or type the 6-digit code here.", "ok");
+      wsMsg("wsCodeMsg", (resend ? "New code sent. " : "") + "Enter the 6-digit code from your email. Check your spam folder if you don't see it.", "ok");
+      $("wsCode").focus();
     }).catch(function (e) {
-      wsMsg(msgId, (e && e.message) || "Could not send the sign-in email.", "err");
+      wsMsg(msgId, (e && e.message) || "Could not send the code.", "err");
     }).then(function () {
-      $("wsSendBtn").disabled = false; $("wsResendBtn").disabled = false;
+      wsSending = false;
+      wsSetBusy();
     });
   }
   function wsVerify() {
+    if (wsSending || wsVerifying) return;
     var code = ($("wsCode").value || "").replace(/\D/g, "");
     if (code.length !== 6) { wsMsg("wsCodeMsg", "Enter the 6-digit code from your email.", "err"); return; }
+    wsVerifying = true;
+    wsSetBusy();
     wsMsg("wsCodeMsg", "Verifying…");
-    $("wsVerifyBtn").disabled = true;
-    sb.auth.verifyOtp({ email: wsPendingEmail, token: code, type: "email" }).then(function (res) {
+    // Supabase's "email" type verifies both new-user signup codes and existing-user sign-in codes.
+    Promise.resolve().then(function () {
+      return sb.auth.verifyOtp({ email: wsPendingEmail, token: code, type: "email" });
+    }).then(function (res) {
       if (res.error || !res.data || !res.data.session) { wsMsg("wsCodeMsg", (res.error && res.error.message) || "Invalid or expired code.", "err"); return; }
+      wsMsg("wsCodeMsg", "");
       if (!wsStarted) webStartDashboard();
     }).catch(function (e) {
       wsMsg("wsCodeMsg", (e && e.message) || "Verification failed.", "err");
-    }).then(function () { $("wsVerifyBtn").disabled = false; });
+    }).then(function () {
+      wsVerifying = false;
+      wsSetBusy();
+    });
   }
   function startWeb() {
     webMode = true;
@@ -3604,8 +3632,15 @@ window.__pfbLibsReady.then(function () {
     $("wsEmail").addEventListener("keydown", function (e) { if (e.key === "Enter") wsSend(); });
     $("wsVerifyBtn").addEventListener("click", wsVerify);
     $("wsCode").addEventListener("keydown", function (e) { if (e.key === "Enter") wsVerify(); });
-    $("wsResendBtn").addEventListener("click", wsSend);
-    $("wsBackBtn").addEventListener("click", function () { wsStep("wsEmailStep"); wsMsg("wsEmailMsg", ""); });
+    $("wsResendBtn").addEventListener("click", function (e) { e.preventDefault(); wsSend(); });
+    $("wsResendBtn").addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); wsSend(); } });
+    $("wsCode").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
+    $("wsBackBtn").addEventListener("click", function () {
+      if (wsSending || wsVerifying) return;
+      $("wsCode").value = "";
+      wsStep("wsEmailStep"); wsMsg("wsEmailMsg", "");
+      $("wsEmail").focus();
+    });
     $("webSignOutBtn").addEventListener("click", function () {
       sb.auth.signOut().catch(function () {}).then(function () {
         wsStarted = false;
