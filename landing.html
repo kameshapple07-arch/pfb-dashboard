@@ -208,7 +208,7 @@
       </div>
       <div class="pills">
         <span class="pill">💬 WhatsApp — Coming Soon</span>
-        <span class="pill">🤖 ChatGPT Sync — Coming Soon</span>
+        <span class="pill">🤖 ChatGPT Sync — Available with Premium</span>
       </div>
       <div class="trust-mini">
         <span>Free to start</span><span>No bank passwords</span><span>Works in English &amp; Tamil</span>
@@ -264,7 +264,7 @@
       <button type="button" role="tab" data-cycle="12" aria-selected="false">12 Months<small>Save 16%</small></button>
     </div>
     <div class="plans-grid" id="planCards"></div>
-    <p class="plans-note">⚡ <b>Subscribe to Pro</b> opens secure Razorpay checkout (UPI Autopay / cards). Use the email linked to your PFB account so your plan upgrades automatically. Payments are processed by Razorpay.</p>
+    <p class="plans-note">⚡ <b>Subscribe to Pro</b> or <b>Subscribe to Premium</b> opens secure Razorpay checkout (UPI Autopay / cards). Use the email linked to your PFB account so your plan upgrades automatically. Payments are processed by Razorpay.</p>
   </div>
 </section>
 
@@ -316,11 +316,12 @@
   var PLANS = [
     { tier: "free", price: { 1: 0, 3: 0, 12: 0 }, feats: ["Telegram text logging in 5 seconds", "/summary and balances anytime", "Mini App Dashboard", "30-day undo &amp; restore recovery"] },
     { tier: "pro", price: { 1: 99, 3: 269, 12: 999 }, feats: ["Everything in Free", "🎙️ Voice-note logging", "📸 UPI screenshot &amp; receipt photo scan", "⏰ Reminders", "🗓️ Custom salary cycle", "📈 Sunday AI Insights"] },
-    { tier: "premium", price: { 1: 249, 3: 679, 12: 2499 }, feats: ["Everything in Pro", "👨‍👩‍👧 Family shared workspace", "💬 WhatsApp &amp; ChatGPT sync (as they roll out)", "⭐ Priority support"] }
+    { tier: "premium", price: { 1: 249, 3: 679, 12: 2499 }, feats: ["Everything in Pro", "👨‍👩‍👧 Family shared workspace", "💬 ChatGPT Financial Expert sync · WhatsApp coming soon", "⭐ Priority support"] }
   ];
   var CYCLE_LABEL = { 1: "/ 1 month", 3: "/ 3 months", 12: "/ 12 months" };
   var CYCLE_NAME = { 1: "1 Month", 3: "3 Months", 12: "12 Months" };
   var PRO_PLANS = { 1: "pro_1m", 3: "pro_3m", 12: "pro_12m" };
+  var PREMIUM_PLANS = { 1: "premium_1m", 3: "premium_3m", 12: "premium_12m" };
   var cycle = 1;
   function $(id) { return document.getElementById(id); }
   function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
@@ -331,11 +332,11 @@
       var price = p.price[c];
       var sub = p.tier === "free" ? "/ forever" : CYCLE_LABEL[c];
       var per = (p.tier !== "free" && c > 1) ? "≈ " + fmtINR(Math.round(price / c)) + " / month" : "";
-      var tag = p.tier === "pro" ? '<span class="pop-tag">Popular</span>' : (p.tier === "premium" ? '<span class="soon-pill">Coming Soon (WhatsApp + ChatGPT)</span>' : "");
+      var tag = p.tier === "pro" ? '<span class="pop-tag">Popular</span>' : "";
       var action = "";
       if (p.tier === "free") action = '<a class="plan-free tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>';
       if (p.tier === "pro") action = "<button type='button' class='plan-buy' data-checkout='" + c + "'>⚡ Subscribe to Pro · " + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></button>";
-      if (p.tier === "premium") action = '<div class="plan-soon">Coming Soon (WhatsApp + ChatGPT)</div>';
+      if (p.tier === "premium") action = "<button type='button' class='plan-buy' data-checkout='" + c + "' data-tier='premium'>👑 Subscribe to Premium · " + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></button>";
       return '<div class="pcard ' + p.tier + '"><div class="top-row">' + badge(p.tier) + tag + "</div>" +
         '<div class="price"><b>' + fmtINR(price) + "</b><span>" + sub + "</span></div>" +
         '<div class="per">' + per + "</div><ul>" + p.feats.map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>" + action + "</div>";
@@ -360,6 +361,7 @@
   var CHECKOUT_URL = SB_URL + "/functions/v1/razorpay-checkout";
   var checkoutDialog = $("checkoutDialog");
   var checkoutMonths = 1;
+  var checkoutTier = "pro";
   var checkoutBusy = false;
   var checkoutOpening = false;
   var checkoutBuyer = null;
@@ -424,6 +426,7 @@
     if (checkoutBusy || !checkoutBuyer) return;
     var buyer = checkoutBuyer;
     var months = checkoutMonths;
+    var tier = checkoutTier;
     checkoutBusy = true;
     checkoutState("Opening secure Razorpay checkout…", "loading");
     var controller = typeof AbortController === "function" ? new AbortController() : null;
@@ -436,8 +439,9 @@
         headers: headers,
         // The deployed function reads plan_months; plan is the corresponding plan name.
         body: JSON.stringify({
-          plan: PRO_PLANS[months],
+          plan: tier === "premium" ? PREMIUM_PLANS[months] : PRO_PLANS[months],
           plan_months: months,
+          tier: tier,
           email: buyer.email,
           user_id: buyer.userId || null
         }),
@@ -469,8 +473,11 @@
     var months = Number(b.getAttribute("data-checkout"));
     if (!PRO_PLANS[months]) return;
     checkoutMonths = months;
-    var price = PLANS[1].price[months];
-    $("checkoutTitle").textContent = "Upgrade to Pro · " + CYCLE_NAME[months] + " · " + fmtINR(price);
+    checkoutTier = b.getAttribute("data-tier") === "premium" ? "premium" : "pro";
+    var selectedPlan = PLANS.filter(function (p) { return p.tier === checkoutTier; })[0];
+    var price = selectedPlan.price[months];
+    var tierName = checkoutTier === "premium" ? "Premium" : "Pro";
+    $("checkoutTitle").textContent = "Upgrade to " + tierName + " · " + CYCLE_NAME[months] + " · " + fmtINR(price);
     checkoutOpening = true;
     try {
       var session = await checkoutSession();
@@ -479,7 +486,7 @@
         await startCheckout();
       } else {
         $("checkoutEmail").setCustomValidity("");
-        checkoutState("Enter the email linked to your PFB account. Your Pro plan will be added to that account after payment.", "email");
+        checkoutState("Enter the email linked to your PFB account. Your " + tierName + " plan will be added to that account after payment.", "email");
       }
     } finally {
       checkoutOpening = false;
