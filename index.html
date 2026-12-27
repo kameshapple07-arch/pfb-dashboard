@@ -754,6 +754,7 @@
   .trend svg { display: block; width: 100%; height: auto; overflow: visible; }
   .trend .grid { stroke: var(--line); stroke-width: 1; }
   .trend .axis { fill: var(--muted); font-size: 9.5px; font-family: var(--mono); }
+  @media (min-width: 560px) { .trend .axis { font-size: 11.5px; } .trend .ln { stroke-width: 2.6; } }
   .trend .ln { fill: none; stroke: #3B82F6; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
   .trend .pt { fill: var(--card); stroke: #3B82F6; stroke-width: 2; }
   .trend .guide { stroke: var(--line2); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -821,6 +822,35 @@
   .bottom-card .restore { color: var(--c-emerald); }
   .bottom-card .subh { margin-top: 14px; }
   @media (max-width: 350px) { .bottom-seg button { font-size: 9.5px !important; letter-spacing: .03em !important; } .tx-row .del { width: 26px; } }
+
+  /* BB-66b: compact icon buttons for Recent Transactions / Recently Deleted, collapsed by default */
+  .bottom-card { padding: 10px; }
+  .bottom-actions { display: flex; gap: 8px; }
+  .bottom-btn { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2); color: var(--muted); font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; transition: background .15s, color .15s, border-color .15s, transform .1s; -webkit-tap-highlight-color: transparent; }
+  .bottom-btn:active { transform: scale(.98); }
+  .bottom-btn .bb-ico { flex: 0 0 auto; width: 16px; height: 16px; }
+  .bottom-btn .bb-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .bottom-btn .count-pill { min-width: 18px; padding: 1px 6px; font-size: 10.5px; background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+  .bottom-btn .bb-chev { flex: 0 0 auto; font-size: 11px; line-height: 1; transition: transform .25s ease; opacity: .8; }
+  .bottom-btn.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .bottom-btn.on .count-pill { background: rgba(127,127,127,.25); color: inherit; border-color: transparent; }
+  .bottom-btn.on .bb-chev { transform: rotate(180deg); }
+  .bottom-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bottom-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .28s ease; }
+  .bottom-panel.open { grid-template-rows: 1fr; }
+  .bottom-panel-inner { overflow: hidden; min-height: 0; padding: 0 6px; }
+  .bottom-panel.open .bottom-panel-inner { padding-top: 12px; padding-bottom: 6px; }
+  @media (prefers-reduced-motion: reduce) { .bottom-panel, .bottom-btn .bb-chev { transition: none; } }
+  /* Mobile: icon + count + chevron on top, full label underneath so nothing is cut off */
+  @media (max-width: 520px) {
+    .bottom-btn { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "ico count chev" "lbl lbl lbl"; justify-content: center; align-items: center; column-gap: 6px; row-gap: 3px; padding: 8px 6px 9px; white-space: normal; }
+    .bottom-btn .bb-ico { grid-area: ico; }
+    .bottom-btn .count-pill { grid-area: count; }
+    .bottom-btn .bb-chev { grid-area: chev; }
+    .bottom-btn .bb-lbl { grid-area: lbl; overflow: visible; text-overflow: clip; text-align: center; font-size: 10px; letter-spacing: .05em; line-height: 1.2; }
+  }
+  @media (max-width: 350px) { .bottom-btn .bb-lbl { font-size: 9px; letter-spacing: .02em; } }
+  @media (min-width: 700px) { .bottom-actions { justify-content: flex-start; } .bottom-btn { flex: 0 1 auto; min-width: 240px; } }
 </style>
 </head>
 <body>
@@ -992,18 +1022,28 @@
 
   <!-- BB-66: bottom section with segmented buttons: Recent Transactions | Recently Deleted -->
   <section class="card bottom-card" id="recentCard">
-    <div class="seg bottom-seg" id="bottomSeg" role="tablist" aria-label="Recent transactions or recently deleted">
-      <button type="button" role="tab" data-bottom="recent" class="on" aria-selected="true" aria-controls="recentPane"><span>Recent Transactions</span><span class="count-pill" id="txnCount">0</span></button>
-      <button type="button" role="tab" data-bottom="deleted" aria-selected="false" aria-controls="deletedPane"><span>Recently Deleted</span><span class="count-pill hidden" id="deletedCount">0</span></button>
+    <div class="bottom-actions" id="bottomSeg" role="group" aria-label="Recent transactions or recently deleted">
+      <button type="button" class="bottom-btn" data-bottom="recent" aria-expanded="false" aria-controls="recentPane">
+        <svg class="bb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+        <span class="bb-lbl">Recent Transactions</span><span class="count-pill" id="txnCount">0</span><span class="bb-chev" aria-hidden="true">&#9662;</span>
+      </button>
+      <button type="button" class="bottom-btn" data-bottom="deleted" aria-expanded="false" aria-controls="deletedPane">
+        <svg class="bb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
+        <span class="bb-lbl">Recently Deleted</span><span class="count-pill hidden" id="deletedCount">0</span><span class="bb-chev" aria-hidden="true">&#9662;</span>
+      </button>
     </div>
-    <div id="recentPane" role="tabpanel">
+    <div class="bottom-panel" id="bottomPanel">
+    <div class="bottom-panel-inner">
+    <div id="recentPane" role="region" aria-label="Recent Transactions">
       <div id="txnList"></div>
     </div>
-    <div id="deletedPane" role="tabpanel" class="hidden">
+    <div id="deletedPane" role="region" aria-label="Recently Deleted" class="hidden">
       <div class="bottom-sub">Deleted items can be restored within 30 days</div>
       <div id="deletedList"></div>
       <div class="subh">Activity log</div>
       <div id="auditList"></div>
+    </div>
+    </div>
     </div>
   </section>
 
@@ -1702,27 +1742,29 @@
     if (b) deleteTxn(b.dataset.del);
   });
 
-  // BB-66: segmented buttons — Recent Transactions | Recently Deleted (replaces the collapsed card + drawer)
-  var BOTTOM_KEY = "pfb_bottom_tab";
-  function bottomTab() { try { return localStorage.getItem(BOTTOM_KEY) === "deleted" ? "deleted" : "recent"; } catch (e) { return "recent"; } }
-  function setBottomTab(tab, remember) {
-    tab = tab === "deleted" ? "deleted" : "recent";
-    if (remember) { try { localStorage.setItem(BOTTOM_KEY, tab); } catch (e) {} }
+  // BB-66b: icon buttons — Recent Transactions | Recently Deleted. Collapsed by default on every load;
+  // tap a button to expand its panel, tap it again to collapse, tap the other to switch.
+  var activeBottomTab = null;
+  function setBottomTab(tab) {
+    activeBottomTab = tab === "recent" || tab === "deleted" ? tab : null;
     Array.prototype.forEach.call($("bottomSeg").querySelectorAll("button[data-bottom]"), function (b) {
-      var on = b.getAttribute("data-bottom") === tab;
+      var on = b.getAttribute("data-bottom") === activeBottomTab;
       b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("aria-expanded", on ? "true" : "false");
     });
-    $("recentPane").classList.toggle("hidden", tab !== "recent");
-    $("deletedPane").classList.toggle("hidden", tab !== "deleted");
+    $("bottomPanel").classList.toggle("open", !!activeBottomTab);
+    $("recentPane").classList.toggle("hidden", activeBottomTab !== "recent");
+    $("deletedPane").classList.toggle("hidden", activeBottomTab !== "deleted");
   }
   $("bottomSeg").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-bottom]");
     if (!b) return;
-    setBottomTab(b.getAttribute("data-bottom"), true);
+    var want = b.getAttribute("data-bottom");
+    setBottomTab(activeBottomTab === want ? null : want);
     haptic();
   });
-  setBottomTab(bottomTab(), false);
+  setBottomTab(null);
+  try { localStorage.removeItem("pfb_bottom_tab"); } catch (e) {}
 
   // BB-66: Edit name (pencil next to the header name) — saved via dashboard-api update_name
   function openNameForm() {
@@ -2512,7 +2554,15 @@
       if (idx[k] != null) buckets[idx[k]].amount += Number(r.amount) || 0;
     });
     if (buckets.length < 2) return { html: "", take: "" };
-    var W = 340, H = 132, L = 6, Rt = 6, T = 12, B = 22;
+    // BB-66b: use the container's real pixel width (viewBox == pixels) so strokes, dots and labels
+    // stay crisp and the same size on desktop as on mobile; height is clamped instead of scaling up.
+    var box = $("chartTrend");
+    var measured = box ? Math.round(box.clientWidth) : 0;
+    if (!measured) { var cc = $("chartsCard"); measured = cc && cc.clientWidth ? Math.round(cc.clientWidth - 34) : 0; }
+    if (!measured) measured = Math.max(280, Math.min(1200, (window.innerWidth || 390) - 62));
+    var W = Math.max(260, measured);
+    var H = W < 560 ? Math.round(Math.max(124, Math.min(140, W * 132 / 340))) : (W < 1000 ? 184 : 208);
+    var L = 6, Rt = 6, T = W < 560 ? 12 : 18, B = W < 560 ? 22 : 26;
     var max = buckets.reduce(function (a, b) { return Math.max(a, b.amount); }, 0);
     if (max <= 0) return { html: "", take: "" };
     var iw = W - L - Rt, ih = H - T - B;
@@ -2523,12 +2573,16 @@
     var base = (T + ih).toFixed(1);
     var area = line + " L" + pts[pts.length - 1].x.toFixed(1) + " " + base + " L" + pts[0].x.toFixed(1) + " " + base + " Z";
     var peak = buckets.reduce(function (a, b) { return b.amount > a.amount ? b : a; }, buckets[0]);
+    var dotLimit = W < 560 ? 14 : W < 1000 ? 32 : 46;
     var dots = pts.map(function (p, i) {
-      var show = buckets.length <= 14 || p.b === peak;
+      var show = buckets.length <= dotLimit || p.b === peak;
       return (show ? '<circle class="pt" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (p.b === peak ? 4 : 2.6) + '"></circle>' : "") +
         '<rect class="hit" data-tx="' + p.x.toFixed(1) + '" data-ty="' + p.y.toFixed(1) + '" data-lbl="' + esc((mode === "week" ? "Week of " : "") + p.b.label) + '" data-amt="' + esc(inr(p.b.amount)) + '" x="' + (p.x - iw / buckets.length / 2 - 2).toFixed(1) + '" y="0" width="' + (iw / buckets.length + 4).toFixed(1) + '" height="' + H + '"></rect>';
     }).join("");
-    var ticks = [0, Math.floor((buckets.length - 1) / 2), buckets.length - 1].filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (i) {
+    var wantTicks = W < 560 ? 3 : W < 1000 ? 5 : 7;
+    var tickList = [];
+    for (var ti = 0; ti < wantTicks; ti++) tickList.push(Math.round((buckets.length - 1) * ti / (wantTicks - 1)));
+    var ticks = tickList.filter(function (v, i, a) { return a.indexOf(v) === i; }).map(function (i) {
       var anchor = i === 0 ? "start" : i === buckets.length - 1 ? "end" : "middle";
       return '<text class="axis" x="' + pts[i].x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(buckets[i].label) + "</text>";
     }).join("");
@@ -2543,8 +2597,21 @@
     var nz = buckets.filter(function (b) { return b.amount > 0; }).length;
     var avg = rows.reduce(function (a, r) { return a + (Number(r.amount) || 0); }, 0) / buckets.length;
     var take = "Peak " + unit + ": <b>" + esc((mode === "week" ? "week of " : "") + peak.label) + "</b> · " + inr(peak.amount) + " · avg " + inr(Math.round(avg)) + "/" + unit + " · spending on " + nz + " of " + buckets.length + " " + unit + "s";
+    trendLast = { rows: rows, win: win, tf: tf, width: W };
     return { html: html, take: take, mode: mode };
   }
+  var trendLast = null;
+  var trendResizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (!trendLast || !chartsOn() || !$("chartTrend").querySelector("svg")) return;
+    clearTimeout(trendResizeTimer);
+    trendResizeTimer = setTimeout(function () {
+      var w = Math.round($("chartTrend").clientWidth || 0);
+      if (!w || Math.abs(w - trendLast.width) < 2) return;
+      var tr = trendHtml(trendLast.rows, trendLast.win, trendLast.tf);
+      $("chartTrend").innerHTML = tr.html;
+    }, 120);
+  });
 
   // Tap / hover tooltips for donut segments, category bars and the trend line.
   (function () {
@@ -2565,7 +2632,7 @@
       var old = svg.querySelector(".guide"); if (old) old.remove();
       var g = document.createElementNS("http://www.w3.org/2000/svg", "line");
       g.setAttribute("class", "guide"); g.setAttribute("x1", hit.getAttribute("data-tx")); g.setAttribute("x2", hit.getAttribute("data-tx"));
-      g.setAttribute("y1", "8"); g.setAttribute("y2", String(vb.height - 22));
+      g.setAttribute("y1", "8"); g.setAttribute("y2", String(vb.height - (vb.width < 560 ? 22 : 26)));
       svg.appendChild(g);
     }
     function handle(e) {
