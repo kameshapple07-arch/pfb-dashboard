@@ -851,6 +851,28 @@
   }
   @media (max-width: 350px) { .bottom-btn .bb-lbl { font-size: 9px; letter-spacing: .02em; } }
   @media (min-width: 700px) { .bottom-actions { justify-content: flex-start; } .bottom-btn { flex: 0 1 auto; min-width: 240px; } }
+
+  /* BB-67: savings goal "+ Contribute" */
+  .goal-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .contrib-btn { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line2); background: var(--card); color: var(--text); transition: background .15s, transform .1s; }
+  .contrib-btn:active { transform: scale(.97); }
+  .contrib-btn[aria-expanded="true"] { background: var(--card2); }
+  .contrib-btn:focus-visible, .contrib-save:focus-visible, .contrib-cancel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .contrib-form { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .contrib-form.hidden { display: none; }
+  .contrib-amt { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line2); background: var(--card); }
+  .contrib-amt:focus-within { border-color: var(--accent); }
+  .contrib-amt span { font-family: var(--mono); color: var(--muted); }
+  .contrib-amt input { flex: 1 1 auto; min-width: 0; border: 0; background: none; color: var(--text); font-family: var(--mono); font-size: 15px; outline: none; }
+  .contrib-save, .contrib-cancel { flex: 0 0 auto; height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); }
+  .contrib-save { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .contrib-save:disabled { opacity: .6; }
+  .contrib-cancel { background: var(--card); color: var(--muted); }
+  /* BB-67: slim 1-line Upcoming Reminders card when nothing is scheduled */
+  #remCard.slim { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; }
+  #remCard.slim h2 { margin: 0; flex: 1 1 auto; min-width: 0; }
+  #remCard.slim h2 span { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; }
+  #remCard.slim #remList { display: none; }
 </style>
 </head>
 <body>
@@ -1010,7 +1032,7 @@
     <div id="subList"></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="remCard">
     <h2>Upcoming Reminders <span id="remCount"></span></h2>
     <div id="remList"></div>
   </section>
@@ -1456,7 +1478,13 @@
       return '<div class="goal"><div class="bar-top"><span class="name">🏆 ' + esc(g.name) + '</span><span class="amt">' + inr(g.saved_amount) + " / " + inr(g.target_amount) + '</span></div>' +
         '<div class="track"><div class="fill green" style="width:' + pct + '%"></div></div>' +
         '<div class="left"><span>' + Math.round(pct) + "% saved</span><span>" + (remaining > 0 ? inr(remaining) + " to go" : "Completed") + "</span></div>" +
-        meta + pace + "</div>";
+        meta + pace +
+        // BB-67: contribute to this goal straight from the dashboard
+        '<div class="goal-actions"><button type="button" class="contrib-btn" data-contrib="' + esc(g.id) + '" aria-expanded="false">+ Contribute</button></div>' +
+        '<form class="contrib-form hidden" data-contrib-form="' + esc(g.id) + '" autocomplete="off">' +
+          '<div class="contrib-amt"><span>₹</span><input type="text" inputmode="decimal" placeholder="Amount" aria-label="Contribution amount" enterkeyhint="done"></div>' +
+          '<button type="submit" class="contrib-save">Save</button><button type="button" class="contrib-cancel" data-contrib-cancel>Cancel</button>' +
+        "</form></div>";
     }).join("") : '<div class="empty">No savings goals yet. Send <b>add savings Arthur Function 30k</b> to the bot to start one.</div>';
 
     // Subscriptions & EMIs
@@ -1481,14 +1509,15 @@
 
     // Upcoming reminders
     var rems = d.reminders || [];
-    $("remCount").textContent = rems.length ? rems.length + " open" : "";
+    $("remCount").textContent = rems.length ? rems.length + " open" : "None scheduled"; // BB-67
+    $("remCard").classList.toggle("slim", rems.length === 0); // BB-67: slim 1-line empty state
     $("remList").innerHTML = rems.length ? rems.map(function (r) {
       var n = r.days_until != null ? r.days_until : daysUntil(r.remind_date);
       var cls = n == null ? "" : n < 0 ? "late" : n <= 3 ? "soon" : "";
       var rel = n == null ? "" : n < 0 ? Math.abs(n) + (Math.abs(n) === 1 ? " day overdue" : " days overdue") : n === 0 ? "Today" : n === 1 ? "Tomorrow" : "in " + n + " days";
       return '<div class="item"><div class="ico">🔔</div><div class="grow"><div class="t1">' + esc(r.title || r.text) + '</div><div class="t2">' + esc(rel) +
         '</div></div><div class="rem-date ' + cls + '"><div class="d1">' + esc(fmtDateY(r.remind_date)) + "</div></div></div>";
-    }).join("") : '<div class="empty">No upcoming reminders. Send <b>remind me on Jan 5 to cancel Netflix</b> to the bot.</div>';
+    }).join("") : "";
 
     // Transactions — BB-66: grouped by date (Today / Yesterday / 25 Dec), coloured category icon, scope pill
     var tx = (d.transactions || []).slice().sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
@@ -1765,6 +1794,48 @@
   });
   setBottomTab(null);
   try { localStorage.removeItem("pfb_bottom_tab"); } catch (e) {}
+
+
+  // BB-67: "+ Contribute" on savings goals — inline ₹ input, saved via dashboard-api add_goal_contribution
+  function closeContribForms(except) {
+    Array.prototype.forEach.call($("goalList").querySelectorAll(".contrib-form"), function (f) {
+      if (f !== except) f.classList.add("hidden");
+    });
+    Array.prototype.forEach.call($("goalList").querySelectorAll("[data-contrib]"), function (b) {
+      var f = b.parentNode.parentNode.querySelector(".contrib-form");
+      b.setAttribute("aria-expanded", f && !f.classList.contains("hidden") ? "true" : "false");
+    });
+  }
+  $("goalList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-contrib]");
+    if (b) {
+      var form = b.parentNode.parentNode.querySelector(".contrib-form");
+      var open = form.classList.contains("hidden");
+      closeContribForms(form);
+      form.classList.toggle("hidden", !open);
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var inp = form.querySelector("input"); inp.value = ""; setTimeout(function () { try { inp.focus(); } catch (err) {} }, 30); }
+      haptic();
+      return;
+    }
+    var c = e.target.closest("[data-contrib-cancel]");
+    if (c) { closeContribForms(null); haptic(); }
+  });
+  $("goalList").addEventListener("submit", function (e) {
+    var form = e.target.closest("[data-contrib-form]");
+    if (!form) return;
+    e.preventDefault();
+    var inp = form.querySelector("input");
+    var amount = Number(String(inp.value || "").replace(/[₹,\s]/g, ""));
+    if (!isFinite(amount) || amount <= 0) { toast("Enter an amount greater than 0"); inp.focus(); return; }
+    var save = form.querySelector(".contrib-save");
+    save.disabled = true;
+    api("POST", { action: "add_goal_contribution", goal_id: form.getAttribute("data-contrib-form"), amount: Math.round(amount * 100) / 100 }).then(function () {
+      haptic("ok");
+      toast("✓ " + inr(amount) + " added to goal");
+      return load(true);
+    }).catch(function (err) { toast(err.message); }).then(function () { save.disabled = false; });
+  });
 
   // BB-66: Edit name (pencil next to the header name) — saved via dashboard-api update_name
   function openNameForm() {
