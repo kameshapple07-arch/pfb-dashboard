@@ -948,6 +948,15 @@
   .custom-chart-lock .custom-upgrade { display: block; text-align: center; text-decoration: none; background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 11px 16px; font-size: 14px; font-weight: 600; }
   .custom-chart-lock .custom-upgrade:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   @media (max-width: 360px) { .custom-tab-lock svg { display: none; } }
+  /* BB-83: 1-click feedback */
+  .fb-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+  .fb-chip { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 16px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2, var(--card)); color: var(--text, inherit); cursor: pointer; }
+  .fb-chip.on { border-color: var(--accent, currentColor); background: var(--accent); color: var(--accent-text, #fff); }
+  .fb-note { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2, var(--card)); color: inherit; font: inherit; margin-bottom: 10px; }
+  .fb-send { width: 100%; padding: 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--accent); color: var(--accent-text, #fff); font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .fb-send:disabled { opacity: .45; cursor: default; }
+  .fb-err { color: var(--red, #e55); font-size: 12px; min-height: 16px; margin: 0 0 8px; }
+  .fb-sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
 </style>
 </head>
 <body>
@@ -1173,6 +1182,7 @@
   <footer class="dash-foot">
     <button type="button" id="quickSetupBtn" aria-haspopup="dialog" aria-controls="welcomeSetup">Quick Setup</button>
     <button type="button" id="pinSettingsBtn">🔒 PIN Lock</button>
+    <button type="button" id="feedbackBtn" aria-haspopup="dialog" aria-controls="feedbackSheet">💬 Feedback</button>
     <a href="./privacy.html" id="privacyLink">Privacy Policy</a>
     <button type="button" id="webSignOutBtn" class="hidden">Sign out</button>
   </footer>
@@ -1214,6 +1224,26 @@
   </div>
   <button class="save" id="saveBtn">Save</button>
   <div class="err" id="sheetErr"></div>
+</div>
+
+
+<!-- BB-83: 1-click feedback -->
+<div class="backdrop plans-backdrop" id="feedbackBackdrop"></div>
+<div class="sheet" id="feedbackSheet" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+  <div class="handle"></div>
+  <div class="plans-head">
+    <div><h2 id="feedbackTitle">Feedback</h2></div>
+    <button type="button" class="plans-close" id="feedbackClose" aria-label="Close">✕</button>
+  </div>
+  <p class="fb-sub">One tap is enough. A note is optional.</p>
+  <div class="fb-chips" id="fbChips" role="radiogroup" aria-label="Feedback type">
+    <button type="button" class="fb-chip" data-kind="idea" role="radio" aria-checked="false">💡 Idea</button>
+    <button type="button" class="fb-chip" data-kind="friction" role="radio" aria-checked="false">⚡ Friction</button>
+    <button type="button" class="fb-chip" data-kind="bug" role="radio" aria-checked="false">🐞 Bug</button>
+  </div>
+  <input class="fb-note" id="fbNote" type="text" maxlength="500" placeholder="Quick note (optional)" aria-label="Quick note (optional)" enterkeyhint="send">
+  <p class="fb-err" id="fbErr" role="alert"></p>
+  <button type="button" class="fb-send" id="fbSend" disabled>Send</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -3993,6 +4023,83 @@ window.__pfbLibsReady.then(function () {
   initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
   // BB-68/69: register the PWA service worker (push + notification click, stale-while-revalidate app shell).
+  // ---------- BB-83: 1-click feedback ----------
+  (function () {
+    var fbKind = null, fbBusy = false;
+    function fbSetKind(k) {
+      fbKind = k;
+      var chips = $("fbChips").querySelectorAll(".fb-chip");
+      for (var i = 0; i < chips.length; i++) {
+        var on = chips[i].getAttribute("data-kind") === k;
+        chips[i].classList.toggle("on", on);
+        chips[i].setAttribute("aria-checked", on ? "true" : "false");
+      }
+      $("fbSend").disabled = !k || fbBusy;
+    }
+    function openFeedback() {
+      fbSetKind(null);
+      $("fbNote").value = "";
+      $("fbErr").textContent = "";
+      $("feedbackBackdrop").classList.add("show");
+      $("feedbackSheet").classList.add("show");
+      haptic();
+    }
+    function closeFeedback() {
+      $("feedbackBackdrop").classList.remove("show");
+      $("feedbackSheet").classList.remove("show");
+    }
+    function fbSendRest(kind, note) {
+      return sb.auth.getSession().then(function (res) {
+        var s = res && res.data && res.data.session;
+        if (!s || !s.access_token || !s.user) throw new Error("Please sign in again.");
+        return fetch(SUPABASE_URL + "/rest/v1/user_feedback", {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + s.access_token,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ user_id: s.user.id, source: "dashboard", kind: kind, message: note || null, context: { via: "web" } })
+        }).then(function (r) {
+          if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || "Could not send feedback."); });
+        });
+      });
+    }
+    function sendFeedback() {
+      if (!fbKind || fbBusy) return;
+      var kind = fbKind;
+      var note = ($("fbNote").value || "").trim().slice(0, 500);
+      fbBusy = true;
+      $("fbSend").disabled = true;
+      $("fbErr").textContent = "";
+      // Web dashboard: direct Supabase REST insert with the user's JWT. Telegram Mini App has no Supabase JWT,
+      // so it goes through dashboard-api, which verifies Telegram initData.
+      var p = (webMode && sb) ? fbSendRest(kind, note) : api("POST", { action: "submit_feedback", kind: kind, message: note, context: { via: "telegram_mini_app" } });
+      p.then(function () {
+        fbBusy = false;
+        closeFeedback();
+        haptic("ok");
+        toast("Thanks — feedback logged!");
+      }).catch(function (e) {
+        fbBusy = false;
+        $("fbSend").disabled = !fbKind;
+        $("fbErr").textContent = (e && e.message) || "Could not send feedback. Please try again.";
+      });
+    }
+    $("feedbackBtn").addEventListener("click", openFeedback);
+    $("feedbackClose").addEventListener("click", closeFeedback);
+    $("feedbackBackdrop").addEventListener("click", closeFeedback);
+    $("fbChips").addEventListener("click", function (e) {
+      var b = e.target.closest(".fb-chip");
+      if (!b) return;
+      fbSetKind(b.getAttribute("data-kind"));
+      haptic();
+    });
+    $("fbSend").addEventListener("click", sendFeedback);
+    $("fbNote").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); sendFeedback(); } });
+  })();
+
 })();
 });
 </script>
@@ -4001,7 +4108,8 @@ window.__pfbLibsReady.then(function () {
    Before, this sat after the Telegram-only branch, which web mode returns before reaching, so sw.js was never registered outside Telegram. */
 (function () {
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function () {
+    
+  window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function () {
       if (typeof window.__pfbRefreshPushUi === "function") window.__pfbRefreshPushUi();
     }).catch(function () {}); });
   }
