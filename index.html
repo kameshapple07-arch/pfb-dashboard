@@ -10,7 +10,9 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- BB-69: non-blocking web fonts; system fallback fonts paint first -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <title>Finance Dashboard</title>
 <!-- BB-68: installable PWA -->
 <link rel="manifest" href="./manifest.json">
@@ -20,9 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="PFB">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<!-- BB-59: Supabase Auth for the standalone web dashboard (no Telegram needed) -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
+<!-- BB-69: telegram-web-app.js and Supabase JS now load at the end of <body>, so they no longer block first paint -->
 <style>
   :root {
     --bg: #0f1115;
@@ -1225,6 +1225,31 @@
 
 
 <script>
+/* BB-69: load the external libraries without blocking first paint.
+   - Telegram Mini App launch: telegram-web-app.js is loaded first, then the app starts (it reads Telegram initData at startup).
+   - Standalone web / installed PWA: the app starts immediately (web sign-in waits for Supabase JS itself), and Supabase JS loads in parallel. */
+(function () {
+  var SUPA = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js";
+  var TG = "https://telegram.org/js/telegram-web-app.js";
+  function loadScript(src) {
+    return new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = src; s.async = false;
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      document.body.appendChild(s);
+    });
+  }
+  var inTelegram = false;
+  try {
+    inTelegram = /tgWebApp(Data|Version|Platform)/.test((location.hash || "") + (location.search || "")) || !!window.TelegramWebviewProxy;
+  } catch (e) {}
+  window.__pfbSupabaseReady = inTelegram ? null : loadScript(SUPA);
+  window.__pfbLibsReady = inTelegram ? loadScript(TG) : Promise.resolve(true);
+})();
+</script>
+<script>
+window.__pfbLibsReady.then(function () {
 (function () {
   "use strict";
   var API = "https://kdqkgmbjenbtjqysqvdu.supabase.co/functions/v1/dashboard-api";
@@ -2052,6 +2077,8 @@
   function refreshPushUi() {
     currentSub().then(function (sub) { setPushState(!!sub && Notification.permission === "granted"); });
   }
+  window.__pfbRefreshPushUi = refreshPushUi;
+  refreshPushUi();
   $("pushBtn").addEventListener("click", function () {
     haptic();
     if (isIos() && !isStandalone()) { showPushTip("On iPhone, tap Share → Add to Home Screen first to enable Push Alerts"); return; }
@@ -3450,6 +3477,21 @@
     show("webSignIn");
     wsStep("wsChecking");
     if (!window.supabase || !window.supabase.createClient) {
+      // BB-69: Supabase JS loads without blocking paint; wait for it (or load it now) before giving up.
+      if (!startWeb.tried) {
+        startWeb.tried = true;
+        var ready = window.__pfbSupabaseReady;
+        if (!ready) {
+          ready = new Promise(function (resolve) {
+            var s = document.createElement("script");
+            s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js";
+            s.onload = function () { resolve(true); }; s.onerror = function () { resolve(false); };
+            document.body.appendChild(s);
+          });
+        }
+        ready.then(function () { startWeb(); });
+        return;
+      }
       webShowSignIn("Couldn't load sign-in. Check your internet connection and reload.");
       return;
     }
@@ -3514,8 +3556,17 @@
   initBio(function () {}); // BB-26: detect Face ID / fingerprint support early
   load(false);
   // BB-68/69: register the PWA service worker (push + notification click, stale-while-revalidate app shell).
+})();
+});
+</script>
+<script>
+/* BB-69: register the PWA service worker for every launch, including the standalone web / installed-app (web sign-in) mode.
+   Before, this sat after the Telegram-only branch, which web mode returns before reaching, so sw.js was never registered outside Telegram. */
+(function () {
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(refreshPushUi).catch(function () {}); });
+    window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js", { scope: "./" }).then(function () {
+      if (typeof window.__pfbRefreshPushUi === "function") window.__pfbRefreshPushUi();
+    }).catch(function () {}); });
   }
 })();
 </script>

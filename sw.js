@@ -1,13 +1,14 @@
 /* PFB service worker (BB-68/69): installable PWA + phone push notifications.
-   BB-69: stale-while-revalidate cache (pfb-shell-v1) for the static app shell only, so the installed app opens fast.
+   BB-69: stale-while-revalidate cache (pfb-shell-v2) for the static app shell only, so the installed app opens fast.
    Supabase / API requests (supabase.co) and every other file always go straight to the network. */
-var CACHE = "pfb-shell-v1";
-var SHELL = ["./", "./index.html", "./manifest.json", "./pfb-logo.png"];
+var CACHE = "pfb-shell-v2";
+var SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js";
+var SHELL = ["./", "./index.html", "./manifest.json", "./pfb-logo.png", SUPABASE_JS];
 
 self.addEventListener("install", function (event) {
   self.skipWaiting();
   event.waitUntil(caches.open(CACHE).then(function (cache) {
-    return Promise.all(SHELL.map(function (u) { return cache.add(new Request(u, { cache: "reload" })).catch(function () {}); }));
+    return Promise.all(SHELL.map(function (u) { return cache.add(new Request(u, { cache: "reload", mode: u === SUPABASE_JS ? "cors" : "same-origin" })).catch(function () {}); }));
   }));
 });
 
@@ -33,6 +34,18 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET") return;
   var url = new URL(request.url);
   if (/(^|\.)supabase\.co$/.test(url.hostname)) return; // never cache Supabase / API
+  if (url.href === SUPABASE_JS) {
+    // BB-69: version-pinned library, cache-first so web sign-in starts fast on repeat launches.
+    event.respondWith(caches.open(CACHE).then(function (cache) {
+      return cache.match(SUPABASE_JS).then(function (cached) {
+        return cached || fetch(request).then(function (res) {
+          if (res && (res.ok || res.type === "opaque")) cache.put(SUPABASE_JS, res.clone()).catch(function () {});
+          return res;
+        });
+      });
+    }));
+    return;
+  }
   var key = shellKey(request, url);
   if (!key) return;
   event.respondWith(caches.open(CACHE).then(function (cache) {
