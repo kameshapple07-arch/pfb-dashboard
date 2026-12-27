@@ -180,6 +180,20 @@
   .checkout-dialog [hidden] { display: none !important; }
   .checkout-close { width: 100%; margin-top: 10px; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
   .checkout-dialog a { color: #93c5fd; }
+  /* Free Beta launch */
+  #legacySubscriptions[hidden] { display: none !important; }
+  .beta-card { padding: 24px; min-width: 0; }
+  .beta-card h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
+  .beta-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .beta-main { border-color: rgba(52,211,153,.45); }
+  .beta-main .beta-tag { color: var(--green); }
+  .beta-desc { margin: 10px 0 4px; color: var(--muted); font-size: 14px; }
+  .beta-grid .pcard ul { margin-top: 12px; }
+  .beta-cta { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px; border-radius: 12px; text-align: center; text-decoration: none; font-size: 15px; font-weight: 700; color: var(--text); background: var(--card2); border: 1px solid rgba(255,255,255,.14); }
+  .beta-cta-main { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .beta-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) { .beta-cta:hover { filter: brightness(.92); } }
+  @media (max-width: 380px) { .beta-card { padding: 20px; } }
 </style>
 </head>
 <body>
@@ -188,7 +202,7 @@
     <a class="brand" href="./landing.html"><img src="./icon-192.png" alt="PFB logo"><span>PFB<small>Personal Finance Buddy</small></span></a>
     <div class="nav-links">
       <a class="hide-sm" href="#demo">Demo</a>
-      <a class="hide-sm" href="#plans">Plans</a>
+      <a class="hide-sm" href="#plans">Free Beta</a>
       <a class="hide-sm" href="#security">Security</a>
       <a class="nav-cta tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free</a>
     </div>
@@ -196,9 +210,9 @@
 
   <header class="hero">
     <div>
-      <span class="eyebrow">💬 Chat-first finance · Telegram</span>
+      <span class="eyebrow">💬 Free Beta · Open now on Telegram</span>
       <h1>Track your money in 5 seconds—just <span class="grad">text, speak, or snap</span> a UPI screenshot.</h1>
-      <p class="lead">Your conversational AI finance tracker inside Telegram. Zero spreadsheets, zero friction.</p>
+      <p class="lead">Your conversational AI finance tracker inside Telegram. Zero spreadsheets, zero friction. Try PFB free during the beta — no subscription, no pressure.</p>
       <div class="cta-row">
         <a class="btn-primary tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>
       </div>
@@ -208,10 +222,10 @@
       </div>
       <div class="pills">
         <span class="pill">💬 WhatsApp — Coming Soon</span>
-        <span class="pill">🤖 ChatGPT Sync — Available with Premium</span>
+        <span class="pill">🤖 ChatGPT Sync</span>
       </div>
       <div class="trust-mini">
-        <span>Free to start</span><span>No bank passwords</span><span>Works in English &amp; Tamil</span>
+        <span>Free during beta</span><span>No monthly autopay</span><span>No bank passwords</span><span>Works in English &amp; Tamil</span>
       </div>
     </div>
   </header>
@@ -222,8 +236,8 @@
     <div class="sec-head"><h2>Just chat. PFB does the bookkeeping.</h2><p>No forms, no categories to fill. Say it the way you'd tell a friend.</p></div>
     <div class="steps">
       <div class="step"><div class="ico">⌨️</div><h3>Text it</h3><p>Send <code>₹70 tea UPI</code> or <code>1200 groceries</code>. Saved instantly with category and balance.</p></div>
-      <div class="step"><div class="ico">🎙️</div><h3>Speak it</h3><p>Send a quick voice note on the go. PFB understands it and logs it for you. <span class="pill">Pro</span></p></div>
-      <div class="step"><div class="ico">📸</div><h3>Snap it</h3><p>Share a UPI payment screenshot or receipt photo and PFB reads the amount. <span class="pill">Pro</span></p></div>
+      <div class="step"><div class="ico">🎙️</div><h3>Speak it</h3><p>Send a quick voice note on the go. PFB understands it and logs it for you. <span class="pill">Free in beta</span></p></div>
+      <div class="step"><div class="ico">📸</div><h3>Snap it</h3><p>Share a UPI payment screenshot or receipt photo and PFB reads the amount. <span class="pill">Free in beta</span></p></div>
     </div>
   </div>
 </section>
@@ -257,14 +271,47 @@
 <section id="plans">
   <span id="pricing" aria-hidden="true"></span>
   <div class="wrap">
-    <div class="sec-head"><h2>Plans &amp; Pricing</h2><p>Start free on Telegram. Upgrade to Pro for voice notes, screenshot scan, reminders and AI insights.</p></div>
-    <div class="bill-seg" id="billSeg" role="tablist" aria-label="Billing period">
-      <button type="button" role="tab" data-cycle="1" class="on" aria-selected="true">1 Month<small>&nbsp;</small></button>
-      <button type="button" role="tab" data-cycle="3" aria-selected="false">3 Months<small>Save 10%</small></button>
-      <button type="button" role="tab" data-cycle="12" aria-selected="false">12 Months<small>Save 16%</small></button>
+    <div class="sec-head"><h2>Join the free beta</h2><p>Use PFB for free and help shape what comes next. Supporting PFB is completely optional.</p></div>
+    <div class="plans-grid beta-grid">
+      <article class="pcard beta-card beta-main">
+        <div class="top-row"><h3>Free Beta</h3><span class="beta-tag">Open Now</span></div>
+        <div class="price"><b>₹0</b><span>— Open Now</span></div>
+        <p class="beta-desc">Start tracking your money in seconds. No payment needed.</p>
+        <ul>
+          <li>Full 5-second Telegram logging</li>
+          <li>Web Dashboard</li>
+          <li>Voice notes</li>
+          <li>Receipt scan</li>
+          <li>Reminders</li>
+          <li>1-click feedback</li>
+        </ul>
+        <a class="beta-cta beta-cta-main tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free on Telegram</a>
+      </article>
+      <article class="pcard beta-card">
+        <div class="top-row"><h3>Early Supporter Pass</h3><span class="beta-tag">First 50 spots</span></div>
+        <div class="price"><b>₹199</b><span>one-time · First 50 spots</span></div>
+        <p class="beta-desc">Pay once to support an independent project.</p>
+        <ul>
+          <li>One-time pass — no monthly autopay</li>
+          <li>Early access to every new feature</li>
+          <li>Priority feedback</li>
+          <li>Lifetime Early Supporter badge</li>
+        </ul>
+        <a class="beta-cta" href="https://razorpay.me/@kameshmpfb" target="_blank" rel="noopener noreferrer">Get Early Supporter Pass · ₹199</a>
+      </article>
+      <article class="pcard beta-card">
+        <div class="top-row"><h3>Support PFB</h3><span class="beta-tag">Voluntary Tip</span></div>
+        <div class="price"><b>Any Amount</b></div>
+        <p class="beta-desc">Love using PFB? Buy Kamesh a chai/coffee anytime with zero commitment.</p>
+        <ul>
+          <li>Choose whatever amount feels right</li>
+          <li>One-time voluntary tip</li>
+          <li>No commitment</li>
+        </ul>
+        <a class="beta-cta" href="https://razorpay.me/@kameshmpfb" target="_blank" rel="noopener noreferrer">Support PFB via UPI / Razorpay</a>
+      </article>
     </div>
-    <div class="plans-grid" id="planCards"></div>
-    <p class="plans-note">⚡ <b>Subscribe to Pro</b> or <b>Subscribe to Premium</b> opens secure Razorpay checkout (UPI Autopay / cards). Use the email linked to your PFB account so your plan upgrades automatically. Payments are processed by Razorpay.</p>
+    <p class="plans-note">Supporting PFB is completely optional. Payments are processed by Razorpay.</p>
   </div>
 </section>
 
@@ -292,6 +339,19 @@
     </div>
   </div>
 </footer>
+
+<!-- Previous subscription plans and checkout, preserved but disabled for the Free Beta launch.
+     To restore: move the legacy markup back into #plans, remove the hidden wrapper, and set SUBSCRIPTIONS_ENABLED to true. -->
+<div id="legacySubscriptions" hidden>
+    <div class="sec-head"><h2>Plans &amp; Pricing</h2><p>Start free on Telegram. Upgrade to Pro for voice notes, screenshot scan, reminders and AI insights.</p></div>
+    <div class="bill-seg" id="billSeg" role="tablist" aria-label="Billing period">
+      <button type="button" role="tab" data-cycle="1" class="on" aria-selected="true">1 Month<small>&nbsp;</small></button>
+      <button type="button" role="tab" data-cycle="3" aria-selected="false">3 Months<small>Save 10%</small></button>
+      <button type="button" role="tab" data-cycle="12" aria-selected="false">12 Months<small>Save 16%</small></button>
+    </div>
+    <div class="plans-grid" id="planCards"></div>
+    <p class="plans-note">⚡ <b>Subscribe to Pro</b> or <b>Subscribe to Premium</b> opens secure Razorpay checkout (UPI Autopay / cards). Use the email linked to your PFB account so your plan upgrades automatically. Payments are processed by Razorpay.</p>
+</div>
 
 <dialog class="checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
   <h3 id="checkoutTitle">Upgrade to Pro</h3>
@@ -323,6 +383,7 @@
   var PRO_PLANS = { 1: "pro_1m", 3: "pro_3m", 12: "pro_12m" };
   var PREMIUM_PLANS = { 1: "premium_1m", 3: "premium_3m", 12: "premium_12m" };
   var cycle = 1;
+  var SUBSCRIPTIONS_ENABLED = false;
   function $(id) { return document.getElementById(id); }
   function fmtINR(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
   function badge(t) { return '<span class="plan ' + t + '">' + TIER_SVG[t] + "<span>" + t.toUpperCase() + "</span></span>"; }
@@ -352,7 +413,7 @@
     var b = e.target.closest("button");
     if (!b) return;
     cycle = Number(b.getAttribute("data-cycle")) || 1;
-    render();
+    if (SUBSCRIPTIONS_ENABLED) render();
   });
   // BB-73: create a separate Razorpay subscription for each buyer.
   var SB_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
@@ -520,7 +581,7 @@
     if (e.persisted) { checkoutBusy = false; checkoutOpening = false; closeCheckout(); }
   });
 
-  render();
+  if (SUBSCRIPTIONS_ENABLED) render();
 
   // PWA: offer install when the browser allows it
   var deferred = null;
