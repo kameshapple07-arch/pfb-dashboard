@@ -476,6 +476,77 @@
     .shop-donut-wrap { flex-direction: column; align-items: stretch; gap: 12px; }
     .shop-donut-wrap > svg { width: 124px; height: 124px; align-self: center; }
   }
+
+  /* BB-101: 5-page phone-app layout */
+  body { padding-bottom: calc(84px + var(--safe-b)); }
+  header.slim-head { margin-bottom: 12px; }
+  .period-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .page { animation: pageIn .16s ease-out; }
+  @keyframes pageIn { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+  .home-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .home-cta .btn-primary, .home-cta .btn-secondary { justify-content: center; padding: 12px 14px; font-size: 13.5px; min-height: 44px; }
+  button.kpi-link { text-align: left; width: 100%; font: inherit; color: inherit; cursor: pointer; }
+  .kpi-go { float: right; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: var(--card); border-top: 1px solid var(--line);
+    padding: 6px 4px calc(6px + var(--safe-b));
+    backdrop-filter: saturate(1.2);
+  }
+  .nav-item {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 48px; border-radius: 12px; color: var(--muted);
+    font-size: 10.5px; font-weight: 600; letter-spacing: .1px;
+  }
+  .nav-ico { font-size: 19px; line-height: 1; filter: grayscale(1); opacity: .7; }
+  .nav-item.active { color: var(--text); }
+  .nav-item.active .nav-ico { filter: none; opacity: 1; }
+  .nav-item.active::before { content: ""; position: absolute; top: -6px; width: 26px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .nav-dot { position: absolute; top: 6px; right: calc(50% - 16px); width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .ledger-summary { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
+  .month-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    padding: 12px 2px 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .month-head .mono { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 12.5px; }
+  .ledger-more-wrap { display: flex; justify-content: center; margin-top: 14px; }
+  .ledger-more { padding: 10px 22px; min-height: 42px; }
+  .vendor-cards { display: flex; flex-direction: column; gap: 10px; }
+  .vcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .vcard.due { border-color: rgba(215,25,33,.45); }
+  .vcard-head { display: block; width: 100%; text-align: left; padding: 12px 14px; }
+  .vcard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .vcard-name { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+  .vcard-pending { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+  .vcard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .vcard-grid div { min-width: 0; }
+  .vcard-grid small { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .vcard-grid b { display: block; font-family: var(--mono); font-size: 12.5px; font-weight: 600; overflow-wrap: anywhere; }
+  .vcard-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
+  .vcard-body { border-top: 1px solid var(--line); padding: 10px 14px 12px; }
+  .vcard-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .vcard-sec { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 10px 0 4px; }
+  .pay-mini { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+  .pay-mini:last-child { border-bottom: 0; }
+  .settings-list { display: flex; flex-direction: column; gap: 8px; }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+    padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 56px;
+  }
+  .settings-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .more-tabs { margin-top: 0; }
+  .page-loading { padding: 24px 8px; text-align: center; color: var(--muted); font-size: 13px; }
+  .more-tabs { flex-wrap: wrap; overflow-x: visible; }
+  .more-tabs .tab { flex: 1 1 auto; padding-left: 6px; padding-right: 6px; font-size: 12.5px; text-align: center; }
+  @media (max-width: 480px) {
+    #pageLedger .ledger-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    #pageLedger .ledger-bar > .seg, #pageLedger .ledger-bar > .search-input { grid-column: 1 / -1; }
+    #pageLedger .ledger-bar > .seg { justify-self: start; }
+    #pageLedger .filter-select { width: 100%; min-width: 0; }
+  }
+  @media (max-width: 480px) { #pageLedger .filter-select { font-size: 11.5px; padding: 9px 4px 9px 8px; } }
 </style>
 </head>
 <body>
@@ -532,144 +603,169 @@
 
 <!-- Main Shop App -->
 <div id="appView" class="wrap hidden">
-  <header>
+  <header class="slim-head">
     <div class="top-row">
       <div class="brand">
         <span class="brand-dot"></span>
         <div>
           <div class="brand-title">PFB · Biryani Shop</div>
-          <div class="brand-sub" id="periodSub">This Month · Isolated Ledger</div>
+          <div class="brand-sub" id="periodSub">Home</div>
         </div>
       </div>
       <div class="top-actions">
         <button type="button" class="pill-btn" id="themeBtn" title="Toggle theme">☀️</button>
         <a href="./index.html" class="pill-btn">← Personal</a>
-        <button type="button" class="pill-btn muted hidden" id="signOutBtn">Sign out</button>
       </div>
     </div>
+  </header>
 
-    <div class="controls-row">
-      <div class="seg period-seg" role="tablist" aria-label="Period">
-        <button type="button" data-period="today">Today</button>
-        <button type="button" data-period="week">This Week</button>
-        <button type="button" data-period="month" class="active">This Month</button>
-        <button type="button" data-period="year">This Year</button>
-        <button type="button" data-period="custom" aria-controls="customRange">Custom</button>
-        <button type="button" data-period="all">All</button>
-      </div>
-      <div class="cta-group">
-        <button type="button" class="btn-primary" id="addPurchaseBtn">+ Purchase</button>
-        <button type="button" class="btn-secondary" id="addSaleBtn">+ Sales</button>
-      </div>
+  <!-- Shared period bar (Home + Insights) -->
+  <div id="periodBar" class="period-bar">
+    <div class="seg period-seg" role="tablist" aria-label="Period">
+      <button type="button" data-period="today">Today</button>
+      <button type="button" data-period="week">This Week</button>
+      <button type="button" data-period="month" class="active">This Month</button>
+      <button type="button" data-period="year">This Year</button>
+      <button type="button" data-period="custom" aria-controls="customRange">Custom</button>
+      <button type="button" data-period="all">All</button>
     </div>
     <form class="custom-range hidden" id="customRange" aria-label="Custom date range" novalidate>
       <label for="customFrom">From<input type="date" id="customFrom"></label>
       <label for="customTo">To<input type="date" id="customTo"></label>
       <button type="submit" class="btn-primary" id="customApply">Apply</button>
     </form>
-  </header>
-
-  <!-- KPI Strip -->
-  <section class="kpis" id="kpiStrip">
-    <div class="kpi">
-      <div class="kpi-lbl">Sales</div>
-      <div class="kpi-val" id="kSales">₹0</div>
-      <div class="kpi-sub" id="kPlates">No sales logged</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Raw Materials</div>
-      <div class="kpi-val" id="kRaw">₹0</div>
-      <div class="kpi-sub" id="kOther">Other: ₹0</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Net / Profit</div>
-      <div class="kpi-val" id="kProfit">₹0</div>
-      <div class="kpi-sub" id="kTotalSpend">Total spend: ₹0</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-lbl">Food Cost %</div>
-      <div class="kpi-val" id="kFoodPct">—</div>
-      <div class="kpi-sub">Raw / Sales</div>
-    </div>
-    <div class="kpi span2" id="kPayablesCard">
-      <div class="kpi-lbl">Who to Pay</div>
-      <div class="kpi-val" id="kPayables">₹0</div>
-      <div class="kpi-sub" id="kPayablesSub">All suppliers settled</div>
-    </div>
-  </section>
-
-  <!-- Cart-to-Shop Profit Goal Bar -->
-  <section class="goal-card" id="goalCard">
-    <div class="goal-top">
-      <div class="goal-title">🎯 <span id="goalName">Small Shop Upgrade Fund</span></div>
-      <button type="button" class="goal-edit-btn" id="editGoalBtn">✏️ Edit Goal</button>
-    </div>
-    <div class="bar-track"><div class="bar-fill green" id="goalBarFill" style="width:0%"></div></div>
-    <div class="goal-meta">
-      <span id="goalSavedTxt">₹0 of ₹1,50,000 (0%)</span>
-      <span id="goalRemTxt">₹1,50,000 to go</span>
-    </div>
-  </section>
-
-  <!-- Compact Alert Banner (only shown when Low Stock or Overdue Compliance exists) -->
-  <div id="alertBanner" class="alert-banner hidden">
-    <div id="alertBannerText"></div>
-    <div class="alert-banner-links" id="alertBannerLinks"></div>
   </div>
 
-  <!-- 5-Tab Workspace -->
-  <section style="margin-top:16px">
-    <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="overview">Overview</button>
-      <button type="button" class="tab" data-tab="handi">Handi &amp; Cash</button>
-      <button type="button" class="tab" data-tab="stock">Stock <span id="stockTabBadge"></span></button>
-      <button type="button" class="tab" data-tab="apps">Apps &amp; Legal <span id="appsTabBadge"></span></button>
-      <button type="button" class="tab" data-tab="ledger">Ledger</button>
+  <!-- PAGE 1: HOME -->
+  <div id="pageHome" class="page" data-page="home">
+    <div class="cta-group home-cta">
+      <button type="button" class="btn-primary" id="addPurchaseBtn">+ Purchase</button>
+      <button type="button" class="btn-secondary" id="addSaleBtn">+ Sales</button>
     </div>
 
-    <!-- TAB 1: OVERVIEW (Who to Pay + Raw Materials + Vendors) -->
-    <div id="tabOverview">
-      <div class="shop-charts-row">
-        <button type="button" class="shop-charts-toggle" id="shopChartsToggle" aria-expanded="false" aria-controls="shopChartsCard"><span>📊 Charts</span><span class="sw" aria-hidden="true"></span></button>
+    <section class="kpis" id="kpiStrip">
+      <div class="kpi">
+        <div class="kpi-lbl">Sales</div>
+        <div class="kpi-val" id="kSales">₹0</div>
+        <div class="kpi-sub" id="kPlates">No sales logged</div>
       </div>
-      <section class="card hidden" id="shopChartsCard" aria-label="Shop charts"></section>
-      <section class="card deep-card" id="deepAnalysisCard" aria-label="Deep Analysis">
-        <button type="button" class="deep-head" id="deepAnalysisToggle" aria-expanded="true" aria-controls="deepAnalysisBody">
-          <span class="deep-title">🔎 Deep Analysis</span>
-          <span class="deep-sub" id="deepAnalysisSub"></span>
-          <span class="deep-chev" aria-hidden="true">▾</span>
-        </button>
-        <div id="deepAnalysisBody" class="deep-body"></div>
-      </section>
-      <div class="sub-sec">
-        <div class="sec-head">
-          <div class="sec-title">Who to Pay · Supplier Payables (All Time)</div>
-          <span class="badge" id="payablesCountBadge">0 open</span>
-        </div>
-        <div id="whoToPayBox" class="payable-list"></div>
+      <div class="kpi">
+        <div class="kpi-lbl">Raw Materials</div>
+        <div class="kpi-val" id="kRaw">₹0</div>
+        <div class="kpi-sub" id="kOther">Other: ₹0</div>
       </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Net / Profit</div>
+        <div class="kpi-val" id="kProfit">₹0</div>
+        <div class="kpi-sub" id="kTotalSpend">Total spend: ₹0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Food Cost %</div>
+        <div class="kpi-val" id="kFoodPct">—</div>
+        <div class="kpi-sub">Raw / Sales</div>
+      </div>
+      <button type="button" class="kpi span2 kpi-link" id="kPayablesCard" data-goto="vendors" aria-label="Who to Pay — open Vendors">
+        <div class="kpi-lbl">Who to Pay <span class="kpi-go">Vendors →</span></div>
+        <div class="kpi-val" id="kPayables">₹0</div>
+        <div class="kpi-sub" id="kPayablesSub">All suppliers settled</div>
+      </button>
+    </section>
 
-      <div class="sub-sec">
-        <div class="sec-head">
-          <div class="sec-title">Raw Materials &amp; Rate Alerts</div>
-          <div class="seg mat-view" id="matViewToggle" role="tablist" aria-label="Breakdown view">
-            <button type="button" role="tab" class="active" data-matview="category" aria-selected="true">Category</button>
-            <button type="button" role="tab" data-matview="subcategory" aria-selected="false">Sub-category</button>
-          </div>
-        </div>
-        <div id="tabMaterials"></div>
+    <section class="goal-card" id="goalCard">
+      <div class="goal-top">
+        <div class="goal-title">🎯 <span id="goalName">Small Shop Upgrade Fund</span></div>
+        <button type="button" class="goal-edit-btn" id="editGoalBtn">✏️ Edit Goal</button>
       </div>
+      <div class="bar-track"><div class="bar-fill green" id="goalBarFill" style="width:0%"></div></div>
+      <div class="goal-meta">
+        <span id="goalSavedTxt">₹0 of ₹1,50,000 (0%)</span>
+        <span id="goalRemTxt">₹1,50,000 to go</span>
+      </div>
+    </section>
 
-      <div class="sub-sec">
-        <div class="sec-head">
-          <div class="sec-title">Vendors Breakdown</div>
+    <div id="alertBanner" class="alert-banner hidden">
+      <div id="alertBannerText"></div>
+      <div class="alert-banner-links" id="alertBannerLinks"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: INSIGHTS -->
+  <div id="pageInsights" class="page hidden" data-page="insights">
+    <section class="card deep-card" id="deepAnalysisCard" aria-label="Deep Analysis">
+      <button type="button" class="deep-head" id="deepAnalysisToggle" aria-expanded="true" aria-controls="deepAnalysisBody">
+        <span class="deep-title">🔎 Deep Analysis</span>
+        <span class="deep-sub" id="deepAnalysisSub"></span>
+        <span class="deep-chev" aria-hidden="true">▾</span>
+      </button>
+      <div id="deepAnalysisBody" class="deep-body"></div>
+    </section>
+
+    <div class="shop-charts-row hidden">
+      <button type="button" class="shop-charts-toggle" id="shopChartsToggle" aria-expanded="true" aria-controls="shopChartsCard"><span>📊 Charts</span><span class="sw" aria-hidden="true"></span></button>
+    </div>
+    <section class="card" id="shopChartsCard" aria-label="Shop charts"></section>
+
+    <div class="sub-sec">
+      <div class="sec-head">
+        <div class="sec-title">Raw Materials &amp; Rate Alerts</div>
+        <div class="seg mat-view" id="matViewToggle" role="tablist" aria-label="Breakdown view">
+          <button type="button" role="tab" class="active" data-matview="category" aria-selected="true">Category</button>
+          <button type="button" role="tab" data-matview="subcategory" aria-selected="false">Sub-category</button>
         </div>
-        <div id="tabVendors"></div>
       </div>
+      <div id="tabMaterials"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: LEDGER -->
+  <div id="pageLedger" class="page hidden" data-page="ledger">
+    <div class="ledger-bar">
+      <div class="seg">
+        <button type="button" class="active" data-ledger="purchases">Purchases</button>
+        <button type="button" data-ledger="sales">Daily Sales</button>
+      </div>
+      <input type="search" class="search-input" id="ledgerSearch" placeholder="Search vendor, item, notes…" autocomplete="off">
+      <select class="filter-select" id="ledgerCategory" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+      <select class="filter-select" id="ledgerVendor" aria-label="Filter by vendor">
+        <option value="">All vendors</option>
+      </select>
+      <select class="filter-select" id="ledgerStatus" aria-label="Filter by status">
+        <option value="all">Any status</option>
+        <option value="unpaid">Pending / Partial</option>
+        <option value="paid">Paid</option>
+      </select>
+      <span id="activeFilterChip" class="chip hidden"></span>
+    </div>
+    <div id="ledgerSummary" class="ledger-summary"></div>
+    <div id="ledgerList" class="tx-list"></div>
+    <div class="ledger-more-wrap">
+      <button type="button" class="pill-btn ledger-more" id="ledgerMoreBtn">Load more</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4: VENDORS -->
+  <div id="pageVendors" class="page hidden" data-page="vendors">
+    <div class="sec-head">
+      <div class="sec-title">Who to Pay · Supplier Payables (All Time)</div>
+      <span class="badge" id="payablesCountBadge">0 open</span>
+    </div>
+    <div id="vendorsSummary" class="ledger-summary"></div>
+    <div id="whoToPayBox" class="payable-list hidden"></div>
+    <div id="vendorCards" class="vendor-cards"></div>
+  </div>
+
+  <!-- PAGE 5: MORE -->
+  <div id="pageMore" class="page hidden" data-page="more">
+    <div class="tabs more-tabs" role="tablist">
+      <button type="button" class="tab active" data-more="handi">Handi &amp; Cash</button>
+      <button type="button" class="tab" data-more="stock">Stock <span id="stockTabBadge"></span></button>
+      <button type="button" class="tab" data-more="apps">Apps &amp; Legal <span id="appsTabBadge"></span></button>
+      <button type="button" class="tab" data-more="settings">Settings</button>
     </div>
 
-    <!-- TAB 2: HANDI & CASH -->
-    <div id="tabHandi" class="hidden">
+    <div id="tabHandi">
       <div class="sub-sec">
         <div class="sec-head">
           <div class="sec-title">🍲 Handi Yield &amp; Wastage Log</div>
@@ -692,7 +788,6 @@
       </div>
     </div>
 
-    <!-- TAB 3: STOCK -->
     <div id="tabStock" class="hidden">
       <div class="sec-head">
         <div class="sec-title">📦 Packaging &amp; Commercial LPG Stock</div>
@@ -703,7 +798,6 @@
       <div id="stockList"></div>
     </div>
 
-    <!-- TAB 4: APPS & LEGAL -->
     <div id="tabApps" class="hidden">
       <div class="sub-sec">
         <div class="sec-head">
@@ -731,25 +825,36 @@
       </div>
     </div>
 
-    <!-- TAB 5: LEDGER -->
-    <div id="tabLedger" class="hidden">
-      <div class="ledger-bar">
-        <div class="seg">
-          <button type="button" class="active" data-ledger="purchases">Purchases</button>
-          <button type="button" data-ledger="sales">Daily Sales</button>
+    <div id="tabSettings" class="hidden">
+      <div class="sub-sec">
+        <div class="sec-head"><div class="sec-title">⚙️ Settings</div></div>
+        <div class="settings-list">
+          <button type="button" class="settings-row" id="settingsGoalBtn">
+            <span><strong>🎯 Shop goal</strong><small id="settingsGoalSub">Small Shop Upgrade Fund</small></span>
+            <span class="pill-btn">Edit Goal</span>
+          </button>
+          <button type="button" class="settings-row" id="settingsThemeBtn">
+            <span><strong>☀️ Theme</strong><small id="settingsThemeSub">Dark</small></span>
+            <span class="pill-btn" id="settingsThemeAction">Switch</span>
+          </button>
+          <button type="button" class="settings-row hidden" id="signOutBtn">
+            <span><strong>Sign out</strong><small>Personal Finance Buddy account</small></span>
+            <span class="pill-btn muted">Sign out</span>
+          </button>
         </div>
-        <input type="search" class="search-input" id="ledgerSearch" placeholder="Search vendor, item, category…">
-        <select class="filter-select" id="ledgerStatus">
-          <option value="all">All Status</option>
-          <option value="unpaid">Pending / Partial</option>
-          <option value="paid">Paid</option>
-        </select>
-        <span id="activeFilterChip" class="chip hidden"></span>
       </div>
-      <div id="ledgerList" class="tx-list"></div>
     </div>
-  </section>
+  </div>
 </div>
+
+<!-- Bottom navigation (phone-app style) -->
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="Shop pages">
+  <a href="#home" class="nav-item active" data-page-link="home" aria-current="page"><span class="nav-ico" aria-hidden="true">🏠</span><span>Home</span></a>
+  <a href="#insights" class="nav-item" data-page-link="insights"><span class="nav-ico" aria-hidden="true">📈</span><span>Insights</span></a>
+  <a href="#ledger" class="nav-item" data-page-link="ledger"><span class="nav-ico" aria-hidden="true">📒</span><span>Ledger</span></a>
+  <a href="#vendors" class="nav-item" data-page-link="vendors"><span class="nav-ico" aria-hidden="true">🧾</span><span>Vendors</span><span class="nav-dot hidden" id="vendorsNavDot"></span></a>
+  <a href="#more" class="nav-item" data-page-link="more"><span class="nav-ico" aria-hidden="true">☰</span><span>More</span><span class="nav-dot hidden" id="moreNavDot"></span></a>
+</nav>
 
 <!-- Purchase Modal -->
 <div id="purchaseModal" class="backdrop hidden" role="dialog" aria-modal="true">
@@ -1304,6 +1409,7 @@
     customFrom: "",
     customTo: "",
     tab: "overview",
+    page: "home",
     ledgerView: "purchases",
     filterText: "",
     filterStatus: "all",
@@ -1473,6 +1579,7 @@
 
   function showGate(which) {
     $("appView").classList.add("hidden");
+    $("bottomNav").classList.add("hidden");
     $("gateView").classList.remove("hidden");
     $("gateChecking").classList.toggle("hidden", which !== "checking");
     $("gateSignIn").classList.toggle("hidden", which !== "signin");
@@ -1511,6 +1618,7 @@
           state.data = parsed;
           $("gateView").classList.add("hidden");
           $("appView").classList.remove("hidden");
+          $("bottomNav").classList.remove("hidden");
           $("signOutBtn").classList.toggle("hidden", !state.webMode);
           renderAll();
         }
@@ -1522,8 +1630,11 @@
       state.data = data;
       $("gateView").classList.add("hidden");
       $("appView").classList.remove("hidden");
+      $("bottomNav").classList.remove("hidden");
       $("signOutBtn").classList.toggle("hidden", !state.webMode);
       renderAll();
+      overviewLoadedPeriod = overviewPeriodKey();
+      if (state.page === "ledger" || state.page === "vendors") loadPageData(state.page, false);
     }).catch(function (err) {
       if (requestId !== overviewRequest) return;
       if (err && err.status === 403) {
@@ -1537,7 +1648,7 @@
   }
 
   // Optional charts: rendered only while the toggle is on.
-  var shopChartsOn = false;
+  var shopChartsOn = true;
   var chartMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function chartDate(iso, year) {
     var p = String(iso || "").slice(0, 10).split("-");
@@ -1844,7 +1955,7 @@
   function renderAll() {
     var d = state.data;
     if (!d) return;
-    $("periodSub").textContent = (d.range && d.range.label ? d.range.label : "This Month") + " · Isolated Ledger";
+    syncPeriodSub();
 
     // Datalist
     var dl = $("vendorDatalist");
@@ -1853,7 +1964,7 @@
     // KPIs
     var k = d.kpis || {};
     $("kSales").textContent = inr(k.total_sales);
-    $("kPlates").textContent = k.total_plates_sold > 0 ? (k.total_plates_sold + " plates sold") : (d.recent_sales.length ? d.recent_sales.length + " sale entries" : "No sales logged");
+    $("kPlates").textContent = k.total_plates_sold > 0 ? (k.total_plates_sold + " plates sold") : ((d.recent_sales || []).length ? (d.recent_sales || []).length + " sale entries" : "No sales logged");
     $("kRaw").textContent = inr(k.raw_material_spend);
     $("kOther").textContent = "Other: " + inr(k.other_spend);
     var pEl = $("kProfit");
@@ -1886,13 +1997,11 @@
     renderShopCharts();
     renderDeepAnalysis();
     renderGoalAndAlerts();
-    renderWhoToPay();
     renderMaterials();
-    renderVendors();
     renderHandiAndCash();
     renderStock();
     renderAppsAndLegal();
-    renderLedger();
+    syncSettings();
   }
 
   function renderGoalAndAlerts() {
@@ -2590,7 +2699,7 @@
       savedPurchaseCategories.push(category);
       $("purchaseModal").classList.add("hidden");
       toast(id ? "Purchase updated" : "Purchase saved");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) {
       toast((err && err.message) || "Failed to save purchase");
     }).finally(function () { btn.disabled = false; });
@@ -2614,7 +2723,7 @@
     }).then(function () {
       $("saleModal").classList.add("hidden");
       toast(id ? "Sales updated" : "Sales logged");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) {
       toast((err && err.message) || "Failed to save sales");
     }).finally(function () { btn.disabled = false; });
@@ -2635,7 +2744,7 @@
     }).then(function (res) {
       $("payModal").classList.add("hidden");
       toast("Paid " + inr(res.settled_amount));
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) {
       toast((err && err.message) || "Payment failed");
     }).finally(function () { btn.disabled = false; });
@@ -2677,15 +2786,7 @@
     loadOverview();
   });
 
-  function switchTab(tab) {
-    state.tab = tab;
-    document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-tab") === tab); });
-    $("tabOverview").classList.toggle("hidden", tab !== "overview");
-    $("tabHandi").classList.toggle("hidden", tab !== "handi");
-    $("tabStock").classList.toggle("hidden", tab !== "stock");
-    $("tabApps").classList.toggle("hidden", tab !== "apps");
-    $("tabLedger").classList.toggle("hidden", tab !== "ledger");
-  }
+  function switchTab(tab) { switchMore(tab); }
 
   // ---- Phase 2 Modals & Event Wiring ----
   function updateHandiPreview() {
@@ -2754,7 +2855,7 @@
     }).then(function () {
       $("goalModal").classList.add("hidden");
       toast("Settings updated");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("gSaveBtn").disabled = false; });
   });
@@ -2788,7 +2889,7 @@
     }).then(function () {
       $("handiModal").classList.add("hidden");
       toast("Handi batch logged");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("hSaveBtn").disabled = false; });
   });
@@ -2821,7 +2922,7 @@
     }).then(function () {
       $("cashCloseModal").classList.add("hidden");
       toast("Cash box closed");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("cSaveBtn").disabled = false; });
   });
@@ -2852,7 +2953,7 @@
     }).then(function () {
       $("stockModal").classList.add("hidden");
       toast("Stock item saved");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("stSaveBtn").disabled = false; });
   });
@@ -2891,7 +2992,7 @@
     }).then(function () {
       $("payoutModal").classList.add("hidden");
       toast("Payout logged");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("agSaveBtn").disabled = false; });
   });
@@ -2924,7 +3025,7 @@
     }).then(function () {
       $("complianceModal").classList.add("hidden");
       toast("Reminder saved");
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("cpSaveBtn").disabled = false; });
   });
@@ -2935,18 +3036,18 @@
     if (!t || !t.closest) return;
 
     var jumpBtn = t.closest("[data-jump-tab]");
-    if (jumpBtn) { switchTab(jumpBtn.getAttribute("data-jump-tab")); return; }
+    if (jumpBtn) { goMore(jumpBtn.getAttribute("data-jump-tab")); return; }
 
     if (t.id === "seedStockBtn") {
       t.disabled = true;
-      apiPost({ action: "seed_default_stock" }).then(function () { toast("Default cart essentials added"); return loadOverview(); })
+      apiPost({ action: "seed_default_stock" }).then(function () { toast("Default cart essentials added"); return refreshShop(); })
         .catch(function (err) { toast((err && err.message) || "Failed"); t.disabled = false; });
       return;
     }
 
     if (t.id === "seedComplianceBtn") {
       t.disabled = true;
-      apiPost({ action: "seed_default_compliance" }).then(function () { toast("Chennai Cart Checklist added"); return loadOverview(); })
+      apiPost({ action: "seed_default_compliance" }).then(function () { toast("Chennai Cart Checklist added"); return refreshShop(); })
         .catch(function (err) { toast((err && err.message) || "Failed"); t.disabled = false; });
       return;
     }
@@ -2955,7 +3056,7 @@
     if (deltaBtn) {
       deltaBtn.disabled = true;
       apiPost({ action: "adjust_stock", id: deltaBtn.getAttribute("data-stock-id"), delta: Number(deltaBtn.getAttribute("data-stock-delta")) })
-        .then(function () { return loadOverview(); })
+        .then(function () { return refreshShop(); })
         .catch(function (err) { toast((err && err.message) || "Failed"); });
       return;
     }
@@ -2971,35 +3072,35 @@
     var delSt = t.closest("[data-del-stock]");
     if (delSt) {
       if (!confirm("Delete this stock item?")) return;
-      apiPost({ action: "delete_stock_item", id: delSt.getAttribute("data-del-stock") }).then(function () { toast("Deleted"); return loadOverview(); });
+      apiPost({ action: "delete_stock_item", id: delSt.getAttribute("data-del-stock") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
 
     var delHandi = t.closest("[data-del-handi]");
     if (delHandi) {
       if (!confirm("Delete this handi log?")) return;
-      apiPost({ action: "delete_handi_log", id: delHandi.getAttribute("data-del-handi") }).then(function () { toast("Deleted"); return loadOverview(); });
+      apiPost({ action: "delete_handi_log", id: delHandi.getAttribute("data-del-handi") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
 
     var delCash = t.closest("[data-del-cash]");
     if (delCash) {
       if (!confirm("Delete this cash close?")) return;
-      apiPost({ action: "delete_cash_close", id: delCash.getAttribute("data-del-cash") }).then(function () { toast("Deleted"); return loadOverview(); });
+      apiPost({ action: "delete_cash_close", id: delCash.getAttribute("data-del-cash") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
 
     var togPay = t.closest("[data-toggle-payout]");
     if (togPay) {
       togPay.disabled = true;
-      apiPost({ action: "toggle_payout_received", id: togPay.getAttribute("data-toggle-payout") }).then(function () { toast("Updated"); return loadOverview(); });
+      apiPost({ action: "toggle_payout_received", id: togPay.getAttribute("data-toggle-payout") }).then(function () { toast("Updated"); return refreshShop(); });
       return;
     }
 
     var delPay = t.closest("[data-del-payout]");
     if (delPay) {
       if (!confirm("Delete this payout record?")) return;
-      apiPost({ action: "delete_aggregator_payout", id: delPay.getAttribute("data-del-payout") }).then(function () { toast("Deleted"); return loadOverview(); });
+      apiPost({ action: "delete_aggregator_payout", id: delPay.getAttribute("data-del-payout") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
 
@@ -3014,25 +3115,63 @@
     var delCp = t.closest("[data-del-comp]");
     if (delCp) {
       if (!confirm("Delete this compliance reminder?")) return;
-      apiPost({ action: "delete_compliance_item", id: delCp.getAttribute("data-del-comp") }).then(function () { toast("Deleted"); return loadOverview(); });
+      apiPost({ action: "delete_compliance_item", id: delCp.getAttribute("data-del-comp") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
   });
-  document.querySelectorAll("[data-tab]").forEach(function (b) {
-    b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+  document.querySelectorAll("[data-more]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      moreSection = b.getAttribute("data-more");
+      try { localStorage.setItem("pfb-shop-more", moreSection); } catch (err) {}
+      switchMore(moreSection);
+    });
   });
   document.querySelectorAll("[data-ledger]").forEach(function (b) {
     b.addEventListener("click", function () {
-      state.ledgerView = b.getAttribute("data-ledger");
-      document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x === b); });
-      renderLedger();
+      var t = b.getAttribute("data-ledger");
+      if (t === ledger.type) return;
+      ledger.type = t;
+      ledgerFilterChanged();
     });
   });
-  $("ledgerSearch").addEventListener("input", function (e) { state.filterText = e.target.value; renderLedger(); });
-  $("ledgerStatus").addEventListener("change", function (e) { state.filterStatus = e.target.value; renderLedger(); });
+  var ledgerSearchTimer;
+  $("ledgerSearch").addEventListener("input", function (e) {
+    var v = e.target.value;
+    clearTimeout(ledgerSearchTimer);
+    ledgerSearchTimer = setTimeout(function () { ledger.q = v.trim(); ledgerFilterChanged(); }, 300);
+  });
+  $("ledgerStatus").addEventListener("change", function (e) { ledger.status = e.target.value; ledgerFilterChanged(); });
+  $("ledgerCategory").addEventListener("change", function (e) { ledger.category = e.target.value; ledgerFilterChanged(); });
+  $("ledgerVendor").addEventListener("change", function (e) { ledger.vendor = e.target.value; ledgerFilterChanged(); });
+  $("ledgerMoreBtn").addEventListener("click", function () { if (ledger.hasMore && !ledger.loading) loadLedger(false); });
 
   // Delegated clicks on dynamic lists
-  $("whoToPayBox").addEventListener("click", function (e) {
+  function vendorAreaClick(e) {
+    var card = e.target.closest("[data-vcard]");
+    if (card) {
+      var ck = card.getAttribute("data-vcard");
+      vendorsState.expanded[ck] = !vendorsState.expanded[ck];
+      renderVendorCards();
+      return;
+    }
+    var vl = e.target.closest("[data-vendor-ledger]");
+    if (vl) {
+      ledger.type = "purchases";
+      ledger.vendor = vl.getAttribute("data-vendor-ledger");
+      ledger.category = "";
+      ledger.q = "";
+      $("ledgerSearch").value = "";
+      ledger.status = "all";
+      $("ledgerStatus").value = "all";
+      ledgerFilterChanged();
+      goPage("ledger");
+      return;
+    }
+    vendorPayClick(e);
+  }
+  $("vendorCards").addEventListener("click", vendorAreaClick);
+  $("whoToPayBox").addEventListener("click", vendorAreaClick);
+  function vendorPayClick(e) {
     var tog = e.target.closest("[data-toggle-vendor]");
     if (tog) {
       var k = tog.getAttribute("data-toggle-vendor");
@@ -3047,7 +3186,7 @@
       if (!confirm("Mark all pending bills for " + merch + " (" + inr(amt) + ") as Paid?")) return;
       apiPost({ action: "pay_bill", merchant: merch, payment_mode: "UPI" }).then(function (res) {
         toast("Settled " + inr(res.settled_amount) + " for " + merch);
-        return loadOverview();
+        return refreshShop();
       }).catch(function (err) { toast((err && err.message) || "Failed"); });
       return;
     }
@@ -3068,10 +3207,10 @@
       if (!confirm("Mark this bill (" + inr(bamt) + ") as Paid?")) return;
       apiPost({ action: "pay_bill", purchase_id: bid, payment_mode: "UPI" }).then(function () {
         toast("Bill marked paid · " + blbl);
-        return loadOverview();
+        return refreshShop();
       }).catch(function (err) { toast((err && err.message) || "Failed"); });
     }
-  });
+  }
 
 
   if ($("matViewToggle")) {
@@ -3087,21 +3226,11 @@
   $("tabMaterials").addEventListener("click", function (e) {
     var row = e.target.closest("[data-filter-cat]");
     if (!row) return;
-    state.filterChip = { type: "category", value: row.getAttribute("data-filter-cat") };
-    state.ledgerView = "purchases";
-    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === "purchases"); });
-    switchTab("ledger");
-    renderLedger();
-  });
-
-  $("tabVendors").addEventListener("click", function (e) {
-    var row = e.target.closest("[data-filter-merchant]");
-    if (!row) return;
-    state.filterChip = { type: "merchant", value: row.getAttribute("data-filter-merchant") };
-    state.ledgerView = "purchases";
-    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === "purchases"); });
-    switchTab("ledger");
-    renderLedger();
+    ledger.type = "purchases";
+    ledger.category = row.getAttribute("data-filter-cat");
+    ledger.vendor = "";
+    ledgerFilterChanged();
+    goPage("ledger");
   });
 
   $("ledgerList").addEventListener("click", function (e) {
@@ -3116,7 +3245,8 @@
     }
     var ep = e.target.closest("[data-edit-purchase]");
     if (ep) {
-      var p = (state.data.recent_purchases || []).find(function (x) { return x.id === ep.getAttribute("data-edit-purchase"); });
+      var p = ledger.rows.find(function (x) { return x.id === ep.getAttribute("data-edit-purchase"); })
+        || ((state.data && state.data.recent_purchases) || []).find(function (x) { return x.id === ep.getAttribute("data-edit-purchase"); });
       if (p) openPurchaseModal(p);
       return;
     }
@@ -3125,13 +3255,14 @@
       if (!confirm("Delete this purchase?")) return;
       apiPost({ action: "delete_purchase", id: dp.getAttribute("data-del-purchase") }).then(function () {
         toast("Purchase deleted");
-        return loadOverview();
+        return refreshShop();
       }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
       return;
     }
     var es = e.target.closest("[data-edit-sale]");
     if (es) {
-      var s = (state.data.recent_sales || []).find(function (x) { return x.id === es.getAttribute("data-edit-sale"); });
+      var s = ledger.rows.find(function (x) { return x.id === es.getAttribute("data-edit-sale"); })
+        || ((state.data && state.data.recent_sales) || []).find(function (x) { return x.id === es.getAttribute("data-edit-sale"); });
       if (s) openSaleModal(s);
       return;
     }
@@ -3140,7 +3271,7 @@
       if (!confirm("Delete this sales entry?")) return;
       apiPost({ action: "delete_sale", id: ds.getAttribute("data-del-sale") }).then(function () {
         toast("Sales entry deleted");
-        return loadOverview();
+        return refreshShop();
       }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
     }
   });
@@ -3170,7 +3301,7 @@
     $("verifyCodeBtn").disabled = true;
     sbAuth.verifyOtp({ email: state.loginEmail, token: token, type: "email" }).then(function (r) {
       if (r.error) throw r.error;
-      return loadOverview();
+      return refreshShop();
     }).catch(function (err) {
       $("authErr").textContent = (err && err.message) || "Invalid code.";
     }).finally(function () { $("verifyCodeBtn").disabled = false; });
@@ -3188,6 +3319,478 @@
   $("signOutBtn").addEventListener("click", doSignOut);
   $("gateSignOutBtn").addEventListener("click", doSignOut);
 
+
+  // ======================================================================
+  // BB-101: 5-page phone-app layout (Home · Insights · Ledger · Vendors · More)
+  // Hash routing in one shop.html; each page loads only its own data on first open.
+  // ======================================================================
+  var PAGES = ["home", "insights", "ledger", "vendors", "more"];
+  var PAGE_LABELS = { home: "Home", insights: "Insights", ledger: "Ledger", vendors: "Vendors", more: "More" };
+  var PAGE_IDS = { home: "pageHome", insights: "pageInsights", ledger: "pageLedger", vendors: "pageVendors", more: "pageMore" };
+  var overviewLoadedPeriod = null;
+  var overviewDirty = false;
+  var booted = false;
+  var ledger = {
+    type: "purchases", q: "", category: "", vendor: "", status: "all",
+    rows: [], offset: 0, hasMore: false, totalCount: 0, filteredTotal: 0,
+    monthTotals: {}, categories: null, vendors: null, loaded: false, loading: false, dirty: true, req: 0
+  };
+  var vendorsState = { data: null, loaded: false, dirty: true, req: 0, expanded: {} };
+  var moreSection = "handi";
+  try { var ms = localStorage.getItem("pfb-shop-more"); if (["handi", "stock", "apps", "settings"].indexOf(ms) >= 0) moreSection = ms; } catch (e) {}
+
+  function overviewPeriodKey() {
+    var k = state.period === "week" ? "week-mon-sun" : state.period;
+    if (state.period === "custom") k += "-" + state.customFrom + "-" + state.customTo;
+    return k;
+  }
+
+  function pageFromHash() {
+    var h = String(location.hash || "").replace(/^#/, "").toLowerCase();
+    return PAGES.indexOf(h) >= 0 ? h : null;
+  }
+
+  function rememberedPage() {
+    try { var p = localStorage.getItem("pfb-shop-page"); if (PAGES.indexOf(p) >= 0) return p; } catch (e) {}
+    return "home";
+  }
+
+  function syncPeriodSub() {
+    var label = PAGE_LABELS[state.page] || "Home";
+    var d = state.data;
+    if ((state.page === "home" || state.page === "insights") && d && d.range && d.range.label) label += " · " + d.range.label;
+    $("periodSub").textContent = label;
+  }
+
+  function showPage(page) {
+    state.page = page;
+    PAGES.forEach(function (p) { $(PAGE_IDS[p]).classList.toggle("hidden", p !== page); });
+    document.querySelectorAll("[data-page-link]").forEach(function (a) {
+      var on = a.getAttribute("data-page-link") === page;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    var usesPeriod = page === "home" || page === "insights";
+    $("periodBar").classList.toggle("hidden", !usesPeriod);
+    if (!usesPeriod || state.period !== "custom") $("customRange").classList.add("hidden");
+    else $("customRange").classList.remove("hidden");
+    try { localStorage.setItem("pfb-shop-page", page); } catch (e) {}
+    syncPeriodSub();
+  }
+
+  function goPage(page, replace) {
+    if (PAGES.indexOf(page) < 0) page = "home";
+    if (pageFromHash() !== page) {
+      if (replace) history.replaceState(null, "", "#" + page);
+      else { location.hash = page; return; } // hashchange runs showPage + load
+    }
+    showPage(page);
+    if (booted) loadPageData(page, false);
+    window.scrollTo(0, 0);
+  }
+
+  function goMore(section) {
+    if (section === "overview" || section === "ledger") section = "handi";
+    moreSection = section;
+    try { localStorage.setItem("pfb-shop-more", section); } catch (e) {}
+    switchMore(section);
+    goPage("more");
+  }
+
+  function switchMore(section) {
+    moreSection = section;
+    document.querySelectorAll("[data-more]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-more") === section); });
+    $("tabHandi").classList.toggle("hidden", section !== "handi");
+    $("tabStock").classList.toggle("hidden", section !== "stock");
+    $("tabApps").classList.toggle("hidden", section !== "apps");
+    $("tabSettings").classList.toggle("hidden", section !== "settings");
+  }
+
+  // Load only what the visible page needs; cached pages repaint instantly.
+  function loadPageData(page, force) {
+    if (page === "ledger") {
+      if (force || ledger.dirty || !ledger.loaded) return loadLedger(true);
+      renderLedger();
+      return Promise.resolve();
+    }
+    if (page === "vendors") {
+      if (force || vendorsState.dirty || !vendorsState.loaded) return loadVendors();
+      renderVendorCards();
+      return Promise.resolve();
+    }
+    var key = overviewPeriodKey();
+    if (force || overviewDirty || !state.data || overviewLoadedPeriod !== key) {
+      overviewDirty = false;
+      return loadOverview();
+    }
+    renderAll();
+    return Promise.resolve();
+  }
+
+  // After any save/delete/payment: refresh the visible page and mark the others stale.
+  function refreshShop() {
+    ledger.dirty = true;
+    vendorsState.dirty = true;
+    if (state.page === "ledger" || state.page === "vendors") {
+      overviewDirty = true;
+      return loadPageData(state.page, true);
+    }
+    return loadOverview();
+  }
+
+  function syncSettings() {
+    var g = (state.data && state.data.goal_progress) || {};
+    $("settingsGoalSub").textContent = (g.goal_name || "Small Shop Upgrade Fund") + (g.target_amount ? " · target " + inr(g.target_amount) : "");
+    var light = document.documentElement.getAttribute("data-theme") === "light";
+    $("settingsThemeSub").textContent = light ? "Light" : "Dark";
+    $("settingsThemeAction").textContent = light ? "Use Dark" : "Use Light";
+    var d = state.data || {};
+    var st = d.stock_items || {};
+    var cp = d.compliance || {};
+    var ag = d.aggregator_payouts || {};
+    var alerts = (st.low_stock_count || 0) + (cp.overdue_count || 0) + (ag.high_deduction_count || 0);
+    $("moreNavDot").classList.toggle("hidden", !(alerts > 0));
+    var pend = d.kpis && Number(d.kpis.total_pending_payables) > 0;
+    if (!vendorsState.data) $("vendorsNavDot").classList.toggle("hidden", !pend);
+  }
+
+  // ---------------- Ledger (server-side paging, 30 rows per fetch) ----------------
+  var LEDGER_PAGE = 30;
+  function ledgerPayload(offset) {
+    var p = { action: "ledger", type: ledger.type, limit: LEDGER_PAGE, offset: offset };
+    if (ledger.q) p.q = ledger.q;
+    if (ledger.type === "purchases") {
+      if (ledger.category) p.category = ledger.category;
+      if (ledger.vendor) p.vendor = ledger.vendor;
+      if (ledger.status !== "all") p.status = ledger.status;
+    }
+    return p;
+  }
+
+  function ledgerCacheKey() {
+    return "pfb-shop-ledger-" + JSON.stringify([ledger.type, ledger.q, ledger.category, ledger.vendor, ledger.status]);
+  }
+
+  function fillSelect(sel, values, allLabel, current) {
+    var html = '<option value="">' + esc(allLabel) + '</option>';
+    var seen = false;
+    (values || []).forEach(function (v) {
+      if (v === current) seen = true;
+      html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    });
+    if (current && !seen) html += '<option value="' + esc(current) + '">' + esc(current) + '</option>';
+    sel.innerHTML = html;
+    sel.value = current || "";
+  }
+
+  function loadLedger(reset) {
+    var reqId = ++ledger.req;
+    var offset = reset ? 0 : ledger.offset;
+    ledger.loading = true;
+    revealApp();
+    if (reset) {
+      ledger.rows = [];
+      ledger.loaded = false;
+      // Instant paint of the cached first page for this exact filter set.
+      try {
+        var cached = localStorage.getItem(ledgerCacheKey());
+        if (cached) {
+          var c = JSON.parse(cached);
+          if (c && c.rows) { applyLedgerResponse(c, true); renderLedger(); }
+        }
+      } catch (e) {}
+      if (!ledger.rows.length) $("ledgerList").innerHTML = '<div class="page-loading">Loading ledger…</div>';
+    } else {
+      $("ledgerMoreBtn").disabled = true;
+      $("ledgerMoreBtn").textContent = "Loading…";
+    }
+    return apiPost(ledgerPayload(offset)).then(function (res) {
+      if (reqId !== ledger.req) return;
+      ledger.loading = false;
+      ledger.dirty = false;
+      applyLedgerResponse(res, reset);
+      if (reset) { try { localStorage.setItem(ledgerCacheKey(), JSON.stringify(res)); } catch (e) {} }
+      renderLedger();
+    }).catch(function (err) {
+      if (reqId !== ledger.req) return;
+      ledger.loading = false;
+      if (err && err.status === 403) { showGate("private"); return; }
+      if (err && err.status === 401) { showGate("signin"); return; }
+      if (!ledger.rows.length) $("ledgerList").innerHTML = '<div class="empty"><strong>Could not load ledger</strong>' + esc((err && err.message) || "") + '</div>';
+      else toast((err && err.message) || "Could not load more");
+      $("ledgerMoreBtn").disabled = false;
+      $("ledgerMoreBtn").textContent = "Load more";
+    });
+  }
+
+  function applyLedgerResponse(res, reset) {
+    var rows = res.rows || [];
+    ledger.rows = reset ? rows.slice() : ledger.rows.concat(rows);
+    ledger.offset = Number(res.next_offset != null ? res.next_offset : ledger.rows.length);
+    ledger.hasMore = !!res.has_more;
+    ledger.totalCount = Number(res.total_count || 0);
+    ledger.filteredTotal = Number(res.filtered_total || 0);
+    ledger.monthTotals = res.month_totals || {};
+    ledger.loaded = true;
+    if (res.categories) ledger.categories = res.categories;
+    if (res.vendors) ledger.vendors = res.vendors;
+  }
+
+  var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function monthLabel(ym) {
+    var p = String(ym || "").split("-");
+    var m = Number(p[1]);
+    return (MONTH_NAMES[m - 1] || ym) + " " + (p[0] || "");
+  }
+
+  function purchaseRowHtml(p) {
+    var stBadge = p.payment_status === "paid"
+      ? '<span class="badge green">Paid</span>'
+      : (p.payment_status === "partial"
+        ? '<span class="badge amber">Partial · Due ' + inr(Number(p.total_amount) - Number(p.paid_amount)) + '</span>'
+        : '<span class="badge red">Pending</span>');
+    var qtyTxt = p.quantity ? (p.quantity + (p.unit ? " " + p.unit : "") + (p.unit_price ? " @ " + inr(p.unit_price) + "/" + (p.unit || "u") : "")) : "";
+    return '<div class="tx-row">'
+      + '<div class="tx-left">'
+      + '<div class="tx-title">' + esc(p.merchant) + ' <span class="badge">' + esc(p.category) + (p.sub_category ? ' · ' + esc(p.sub_category) : '') + '</span> ' + stBadge + '</div>'
+      + '<div class="tx-sub">' + esc(p.purchase_date)
+      + (p.item_name ? ' · ' + esc(p.item_name) : '')
+      + (qtyTxt ? ' · ' + esc(qtyTxt) : '')
+      + (p.payment_mode ? ' · ' + esc(p.payment_mode) : '')
+      + (p.due_date && p.payment_status !== "paid" ? ' · Due ' + esc(p.due_date) : '')
+      + (p.notes ? ' · ' + esc(p.notes) : '')
+      + '</div>'
+      + '</div>'
+      + '<div class="tx-right">'
+      + '<div class="tx-amt">' + inr(p.total_amount) + '</div>'
+      + '<div class="tx-btns">'
+      + (p.payment_status !== "paid" ? '<button type="button" class="icon-btn c-green" data-pay-bill="' + esc(p.id) + '" data-pay-amt="' + (Number(p.total_amount) - Number(p.paid_amount)) + '" data-pay-label="' + esc(p.merchant) + '">Pay</button>' : '')
+      + '<button type="button" class="icon-btn" data-edit-purchase="' + esc(p.id) + '">Edit</button>'
+      + '<button type="button" class="icon-btn c-red" data-del-purchase="' + esc(p.id) + '">Del</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function saleRowHtml(s) {
+    var parts = [];
+    if (Number(s.cash_amount) > 0) parts.push("Cash " + inr(s.cash_amount));
+    if (Number(s.upi_amount) > 0) parts.push("UPI " + inr(s.upi_amount));
+    if (Number(s.online_amount) > 0) parts.push("Online " + inr(s.online_amount));
+    if (s.plates_sold) parts.push(s.plates_sold + " plates");
+    return '<div class="tx-row">'
+      + '<div class="tx-left">'
+      + '<div class="tx-title">Daily Sales · ' + esc(s.sale_date) + '</div>'
+      + '<div class="tx-sub">' + esc(parts.join(" · ") || "Total sales") + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>'
+      + '</div>'
+      + '<div class="tx-right">'
+      + '<div class="tx-amt c-green">' + inr(s.total_amount) + '</div>'
+      + '<div class="tx-btns">'
+      + '<button type="button" class="icon-btn" data-edit-sale="' + esc(s.id) + '">Edit</button>'
+      + '<button type="button" class="icon-btn c-red" data-del-sale="' + esc(s.id) + '">Del</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function renderLedger() {
+    var isP = ledger.type === "purchases";
+    $("ledgerStatus").classList.toggle("hidden", !isP);
+    $("ledgerCategory").classList.toggle("hidden", !isP);
+    $("ledgerVendor").classList.toggle("hidden", !isP);
+    if (ledger.categories) fillSelect($("ledgerCategory"), ledger.categories, "All categories", ledger.category);
+    if (ledger.vendors) fillSelect($("ledgerVendor"), ledger.vendors, "All vendors", ledger.vendor);
+    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === ledger.type); });
+
+    var chip = $("activeFilterChip");
+    chip.classList.add("hidden");
+
+    var sum = $("ledgerSummary");
+    if (ledger.loaded) {
+      sum.textContent = ledger.totalCount + (isP ? " purchase" : " sales entr") + (ledger.totalCount === 1 ? (isP ? "" : "y") : (isP ? "s" : "ies"))
+        + " · Total " + inr(ledger.filteredTotal)
+        + (ledger.rows.length < ledger.totalCount ? " · showing " + ledger.rows.length : "");
+    } else sum.textContent = "";
+
+    var box = $("ledgerList");
+    if (!ledger.loaded && ledger.loading) return;
+    if (!ledger.rows.length) {
+      box.innerHTML = isP
+        ? '<div class="empty"><strong>No matching purchases</strong>Adjust the search or filters, or log a purchase.</div>'
+        : '<div class="empty"><strong>No matching sales</strong>Adjust the search, or log end-of-day sales.</div>';
+    } else {
+      var html = "";
+      var lastMonth = "";
+      ledger.rows.forEach(function (r) {
+        var date = isP ? r.purchase_date : r.sale_date;
+        var ym = String(date || "").slice(0, 7);
+        if (ym !== lastMonth) {
+          lastMonth = ym;
+          var mt = ledger.monthTotals[ym] || {};
+          var right = inr(mt.total || 0) + (mt.count ? " · " + mt.count + (isP ? " bill" : " day") + (mt.count === 1 ? "" : "s") : "");
+          if (isP && Number(mt.pending) > 0) right += ' · <span class="c-red">Due ' + inr(mt.pending) + '</span>';
+          if (!isP && Number(mt.plates) > 0) right += " · " + mt.plates + " plates";
+          html += '<div class="month-head"><span>' + esc(monthLabel(ym)) + '</span><span class="mono">' + right + '</span></div>';
+        }
+        html += isP ? purchaseRowHtml(r) : saleRowHtml(r);
+      });
+      box.innerHTML = html;
+    }
+    var more = $("ledgerMoreBtn");
+    more.classList.toggle("hidden", !ledger.hasMore);
+    more.disabled = false;
+    more.textContent = "Load more (" + Math.max(0, ledger.totalCount - ledger.rows.length) + " left)";
+  }
+
+  function ledgerFilterChanged() {
+    ledger.dirty = true;
+    loadLedger(true);
+  }
+
+  // ---------------- Vendors ----------------
+  function loadVendors() {
+    var reqId = ++vendorsState.req;
+    revealApp();
+    if (!vendorsState.data) {
+      try {
+        var cached = localStorage.getItem("pfb-shop-vendors");
+        if (cached) {
+          var c = JSON.parse(cached);
+          if (c && c.vendors) { vendorsState.data = c; renderVendorCards(); }
+        }
+      } catch (e) {}
+      if (!vendorsState.data) $("vendorCards").innerHTML = '<div class="page-loading">Loading vendors…</div>';
+    }
+    return apiPost({ action: "vendors" }).then(function (res) {
+      if (reqId !== vendorsState.req) return;
+      vendorsState.data = res;
+      vendorsState.loaded = true;
+      vendorsState.dirty = false;
+      try { localStorage.setItem("pfb-shop-vendors", JSON.stringify(res)); } catch (e) {}
+      renderVendorCards();
+    }).catch(function (err) {
+      if (reqId !== vendorsState.req) return;
+      if (err && err.status === 403) { showGate("private"); return; }
+      if (err && err.status === 401) { showGate("signin"); return; }
+      if (!vendorsState.data) $("vendorCards").innerHTML = '<div class="empty"><strong>Could not load vendors</strong>' + esc((err && err.message) || "") + '</div>';
+      else toast((err && err.message) || "Could not refresh vendors");
+    });
+  }
+
+  function shortDay(iso) {
+    var p = String(iso || "").slice(0, 10).split("-");
+    if (p.length < 3) return "—";
+    return Number(p[2]) + " " + (MONTH_NAMES[Number(p[1]) - 1] || "") + (p[0] !== todayIST().slice(0, 4) ? " " + p[0].slice(2) : "");
+  }
+
+  function renderVendorCards() {
+    var d = vendorsState.data;
+    if (!d) return;
+    var list = d.vendors || [];
+    var pendingCount = Number(d.pending_vendor_count || 0);
+    $("payablesCountBadge").textContent = pendingCount + " open";
+    $("payablesCountBadge").className = "badge " + (pendingCount > 0 ? "red" : "green");
+    $("vendorsSummary").textContent = list.length
+      ? list.length + " vendor" + (list.length === 1 ? "" : "s") + " · " + (pendingCount ? inr(d.total_pending) + " pending across " + pendingCount : "all settled")
+      : "";
+    $("vendorsNavDot").classList.toggle("hidden", !(pendingCount > 0));
+    var box = $("vendorCards");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><strong>No vendors yet</strong>Suppliers appear here automatically once purchases are logged.</div>';
+      return;
+    }
+    box.innerHTML = list.map(function (v) {
+      var key = String(v.merchant).toLowerCase();
+      var open = !!vendorsState.expanded[key];
+      var due = Number(v.pending_amount) > 0.005;
+      var dueBadge = v.is_overdue ? ' <span class="badge red">OVERDUE</span>'
+        : (due && v.earliest_due_date ? ' <span class="badge amber">Due ' + esc(shortDay(v.earliest_due_date)) + '</span>' : '');
+      var rate = v.avg_rate != null ? inr(v.avg_rate) + "/" + esc(v.avg_unit || "unit") : "—";
+      var html = '<div class="vcard' + (due ? ' due' : '') + '">'
+        + '<button type="button" class="vcard-head" data-vcard="' + esc(key) + '" aria-expanded="' + open + '">'
+        + '<div class="vcard-top"><div class="vcard-name">' + esc(v.merchant) + dueBadge + '</div>'
+        + '<div class="vcard-pending ' + (due ? 'c-red' : 'c-green') + '">' + (due ? inr(v.pending_amount) + ' due' : '✓ Settled') + '</div></div>'
+        + '<div class="vcard-grid">'
+        + '<div><small>Total spent</small><b>' + inr(v.total_spent) + '</b></div>'
+        + '<div><small>Last buy</small><b>' + esc(shortDay(v.last_purchase_date)) + '</b></div>'
+        + '<div><small>Avg rate</small><b>' + rate + '</b></div>'
+        + '</div>'
+        + '<div class="vcard-foot"><span>' + v.bill_count + ' bill' + (v.bill_count === 1 ? '' : 's') + (v.main_item ? ' · ' + esc(v.main_item) : '') + '</span><span>' + (open ? 'Hide ▲' : 'History ▼') + '</span></div>'
+        + '</button>';
+      if (open) {
+        html += '<div class="vcard-body">';
+        if (due) {
+          html += '<div class="vcard-actions">'
+            + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">✓ Mark All Paid</button>'
+            + '<button type="button" class="pill-btn" data-partial-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">Partial Pay</button>'
+            + '</div>';
+        }
+        html += '<div class="vcard-sec">Bills' + (v.bills_total > (v.bills || []).length ? ' (latest ' + v.bills.length + ' of ' + v.bills_total + ')' : '') + '</div>';
+        html += (v.bills || []).map(function (b) {
+          var bDue = Number(b.pending_amount) > 0.005;
+          var qtyTxt = b.quantity ? (" · " + b.quantity + (b.unit ? " " + b.unit : "")) : "";
+          return '<div class="bill-mini">'
+            + '<div class="bill-mini-left">'
+            + '<div class="bill-mini-title">' + esc(b.category) + (b.sub_category ? ' · ' + esc(b.sub_category) : (b.item_name ? ' · ' + esc(b.item_name) : '')) + esc(qtyTxt) + '</div>'
+            + '<div class="bill-mini-sub">' + esc(b.purchase_date) + ' · ' + inr(b.total_amount) + (bDue ? ' · <span class="c-red">Due ' + inr(b.pending_amount) + '</span>' : ' · Paid') + (b.payment_mode ? ' · ' + esc(b.payment_mode) : '') + '</div>'
+            + '</div>'
+            + '<div class="bill-mini-right">'
+            + (bDue ? '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant) + '">Mark Paid</button>' : '<span class="badge green">Paid</span>')
+            + '</div></div>';
+        }).join("") || '<div class="bill-mini-sub">No bills.</div>';
+        var pays = v.payments || [];
+        html += '<div class="vcard-sec">Payments' + (pays.length ? ' · ' + inr(v.payments_sum) : '') + '</div>';
+        html += pays.length ? pays.map(function (p) {
+          return '<div class="pay-mini"><span>' + esc(p.paid_date) + (p.payment_mode ? ' · ' + esc(p.payment_mode) : '') + (p.notes ? ' · ' + esc(p.notes) : '') + '</span><span class="mono c-green">' + inr(p.amount) + '</span></div>';
+        }).join("") : '<div class="bill-mini-sub" style="color:var(--muted);font-size:12px">No separate payments recorded (bills paid at purchase).</div>';
+        html += '<div class="vcard-actions" style="margin-top:10px"><button type="button" class="pill-btn muted" data-vendor-ledger="' + esc(v.merchant) + '">See in Ledger →</button></div>';
+        html += '</div>';
+      }
+      return html + '</div>';
+    }).join("");
+  }
+
+
+  function revealApp() {
+    $("gateView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("bottomNav").classList.remove("hidden");
+    $("signOutBtn").classList.toggle("hidden", !state.webMode);
+  }
+
+  function startShop() {
+    booted = true;
+    var page = pageFromHash();
+    if (!page) {
+      page = rememberedPage();
+      history.replaceState(null, "", "#" + page);
+    }
+    showPage(page);
+    switchMore(moreSection);
+    if (page !== "ledger" && page !== "vendors") {
+      try {
+        var ck = "pfb-shop-cache-" + (state.period === "week" ? "week-mon-sun" : state.period);
+        var cached = localStorage.getItem(ck);
+        var parsed = cached ? JSON.parse(cached) : null;
+        if (parsed && parsed.kpis) { state.data = parsed; revealApp(); renderAll(); }
+      } catch (e) {}
+    }
+    loadPageData(page, false);
+  }
+
+  window.addEventListener("hashchange", function () {
+    var page = pageFromHash() || "home";
+    showPage(page);
+    if (booted) loadPageData(page, false);
+    window.scrollTo(0, 0);
+  });
+
+  $("kPayablesCard").addEventListener("click", function () { goPage("vendors"); });
+
+  $("settingsGoalBtn").addEventListener("click", openGoalModal);
+  $("settingsThemeBtn").addEventListener("click", function () { $("themeBtn").click(); syncSettings(); });
+  $("themeBtn").addEventListener("click", function () { if (state.data) syncSettings(); });
+
   // Boot: 0 external CDN scripts needed on mobile browsers!
   function boot() {
     showGate("checking");
@@ -3195,13 +3798,13 @@
       state.tgInitData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
       if (state.tgInitData) {
         try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
-        loadOverview();
+        startShop();
         return;
       }
       state.webMode = true;
       sbAuth.getSession().then(function (r) {
         if (r && r.data && r.data.session) {
-          loadOverview();
+          startShop();
         } else {
           showGate("signin");
         }
