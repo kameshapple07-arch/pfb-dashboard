@@ -1136,8 +1136,40 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
+<script>
+  window.__pfbSbReady = new Promise(function (resolve) {
+    if (window.supabase && window.supabase.createClient) { resolve(true); return; }
+    function loadScript(src, onErr) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = function () { resolve(!!(window.supabase && window.supabase.createClient)); };
+      s.onerror = onErr || function () { resolve(false); };
+      document.head.appendChild(s);
+    }
+    loadScript(
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js",
+      function () {
+        loadScript("https://unpkg.com/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js", function () { resolve(false); });
+      }
+    );
+  });
+  window.__pfbTgReady = (function () {
+    var inTg = /tgWebAppData/i.test(location.hash + location.search) || /Telegram/i.test(navigator.userAgent || "");
+    if (!inTg) return Promise.resolve(false);
+    return new Promise(function (resolve) {
+      var done = false;
+      var finish = function (ok) { if (!done) { done = true; resolve(ok); } };
+      setTimeout(function () { finish(false); }, 3000);
+      var s = document.createElement("script");
+      s.src = "https://telegram.org/js/telegram-web-app.js";
+      s.async = true;
+      s.onload = function () { finish(true); };
+      s.onerror = function () { finish(false); };
+      document.head.appendChild(s);
+    });
+  })();
+</script>
 <script>
 (function () {
   var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
@@ -2376,30 +2408,35 @@
   $("signOutBtn").addEventListener("click", doSignOut);
   $("gateSignOutBtn").addEventListener("click", doSignOut);
 
-  // Boot
+  // Boot (non-blocking on mobile 4G: never stalls on telegram.org in regular browsers)
   function boot() {
     showGate("checking");
-    if (state.tgInitData) {
-      try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
-      loadOverview();
-      return;
-    }
-    state.webMode = true;
-    if (!window.supabase || !window.supabase.createClient) {
-      $("authErr").textContent = "Could not load auth library. Refresh the page.";
-      showGate("signin");
-      return;
-    }
-    state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-    state.sb.auth.getSession().then(function (r) {
-      if (r && r.data && r.data.session) {
+    Promise.resolve(window.__pfbTgReady).then(function () {
+      state.tgInitData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "";
+      if (state.tgInitData) {
+        try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
         loadOverview();
-      } else {
-        showGate("signin");
+        return;
       }
-    }).catch(function () { showGate("signin"); });
+      state.webMode = true;
+      return Promise.resolve(window.__pfbSbReady).then(function () {
+        if (!window.supabase || !window.supabase.createClient) {
+          $("authErr").textContent = "Could not load auth library. Refresh the page.";
+          showGate("signin");
+          return;
+        }
+        state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+        return state.sb.auth.getSession().then(function (r) {
+          if (r && r.data && r.data.session) {
+            loadOverview();
+          } else {
+            showGate("signin");
+          }
+        }).catch(function () { showGate("signin"); });
+      });
+    });
   }
 
   boot();
