@@ -1,9 +1,9 @@
 /* PFB service worker (BB-68/69): installable PWA + phone push notifications.
    BB-69: stale-while-revalidate cache (pfb-shell-v2) for the static app shell only, so the installed app opens fast.
    Supabase / API requests (supabase.co) and every other file always go straight to the network. */
-var CACHE = "pfb-shell-v14";
+var CACHE = "pfb-shell-v15";
 var SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js";
-var SHELL = ["./", "./index.html", "./manifest.json", "./pfb-logo.png", SUPABASE_JS];
+var SHELL = ["./", "./index.html", "./shop.html", "./manifest.json", "./pfb-logo.png", SUPABASE_JS];
 
 self.addEventListener("install", function (event) {
   self.skipWaiting();
@@ -25,7 +25,7 @@ function shellKey(request, url) {
     return (url.pathname === scopePath || url.pathname === scopePath + "index.html") ? "./index.html" : null;
   }
   var rel = url.pathname.indexOf(scopePath) === 0 ? "./" + url.pathname.slice(scopePath.length) : null;
-  if (rel === "./index.html" || rel === "./manifest.json" || rel === "./pfb-logo.png") return rel;
+  if (rel === "./index.html" || rel === "./shop.html" || rel === "./manifest.json" || rel === "./pfb-logo.png") return rel;
   return null;
 }
 

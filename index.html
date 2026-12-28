@@ -1083,6 +1083,7 @@
       <div>
         <div class="top-actions">
           <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to light mode" title="Light / Dark"></button>
+          <a href="./shop.html" class="admin-pill hidden" id="shopBtn" title="Biryani Shop">🍛 Shop</a>
           <button type="button" class="admin-pill hidden" id="adminBtn" aria-haspopup="dialog" aria-controls="adminSheet">🛡️ Admin</button>
           <button type="button" class="plan free" id="planBadge" title="Plans &amp; Pricing" aria-haspopup="dialog" aria-controls="plansSheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8z"/></svg><span id="planBadgeText">FREE</span><span class="chev" aria-hidden="true">▾</span></button>
         </div>
@@ -3641,6 +3642,7 @@ window.__pfbLibsReady.then(function () {
   function applyAdminFlag() {
     var isAdmin = !!(state.data && state.data.is_admin === true);
     $("adminBtn").classList.toggle("hidden", !isAdmin);
+    if ($("shopBtn")) $("shopBtn").classList.toggle("hidden", !isAdmin);
     if (!isAdmin) closeAdmin();
   }
   function fmtDT(v) {

@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="robots" content="noindex, nofollow">
+<script>
+  (function () {
+    var t = "dark";
+    try { if (localStorage.getItem("pfb-theme") === "light") t = "light"; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<title>PFB · Biryani Shop</title>
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./pfb-logo.png">
+<meta name="theme-color" content="#0A0A0A">
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --card: #131315;
+    --card2: #1B1B1E;
+    --text: #FFFFFF;
+    --muted: #8A8A8E;
+    --line: rgba(255,255,255,0.10);
+    --line2: rgba(255,255,255,0.18);
+    --accent: #FFFFFF;
+    --accent-text: #000000;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --red: #D71921;
+    --bar: #FFFFFF;
+    --dot: rgba(255,255,255,0.14);
+    --radius: 16px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  html[data-theme="light"] {
+    --bg: #F5F5F3;
+    --card: #FFFFFF;
+    --card2: #EFEFED;
+    --text: #0A0A0A;
+    --muted: #6E6E73;
+    --line: rgba(0,0,0,0.09);
+    --line2: rgba(0,0,0,0.18);
+    --accent: #0A0A0A;
+    --accent-text: #FFFFFF;
+    --bar: #0A0A0A;
+    --dot: rgba(0,0,0,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: hidden; }
+  body {
+    font-family: var(--sans);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 0.7px, transparent 0.9px);
+    background-size: 14px 14px;
+    background-attachment: fixed;
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding: 16px 14px calc(48px + var(--safe-b));
+    transition: background-color .2s, color .2s;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  a { color: inherit; text-decoration: none; }
+  .hidden { display: none !important; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* Header */
+  header { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+  .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+  .brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  .top-actions { display: flex; align-items: center; gap: 7px; }
+  .pill-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 600; color: var(--text);
+    transition: border-color .15s, background .15s;
+  }
+  .pill-btn:hover { border-color: var(--line2); }
+  .pill-btn.muted { color: var(--muted); }
+  .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex; background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .seg button {
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted);
+    transition: background .15s, color .15s;
+  }
+  .seg button.active { background: var(--accent); color: var(--accent-text); }
+  .cta-group { display: flex; align-items: center; gap: 8px; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-text);
+    font-size: 12.5px; font-weight: 700;
+  }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line2); color: var(--text);
+    font-size: 12.5px; font-weight: 700;
+  }
+  .btn-danger {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(215,25,33,0.14); border: 1px solid rgba(215,25,33,0.35); color: var(--red);
+    font-size: 12px; font-weight: 700;
+  }
+  .btn-green {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.35); color: var(--green);
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* Cards & KPIs */
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 15px 16px;
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi.span2 { grid-column: span 2; }
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 13px 14px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi.alert { border-color: rgba(215,25,33,0.55); background: linear-gradient(180deg, rgba(215,25,33,0.10), var(--card)); }
+  .kpi-lbl { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
+  .kpi-val { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+
+  /* Section Headers */
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 10px; }
+  .sec-title { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    background: var(--card2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .badge.red { background: rgba(215,25,33,0.14); color: var(--red); border-color: rgba(215,25,33,0.35); }
+  .badge.amber { background: rgba(245,158,11,0.14); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+  .badge.green { background: rgba(16,185,129,0.14); color: var(--green); border-color: rgba(16,185,129,0.35); }
+
+  /* Who to Pay */
+  .payable-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .payable-card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px 15px;
+  }
+  .payable-card.overdue { border-color: rgba(215,25,33,0.5); }
+  .payable-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .payable-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .payable-amt { font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--red); }
+  .payable-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .payable-actions { display: flex; align-items: center; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
+  .bills-drawer {
+    margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .bill-mini {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 10px; border-radius: 10px; background: var(--card2); font-size: 12.5px;
+  }
+  .bill-mini-left { min-width: 0; }
+  .bill-mini-title { font-weight: 600; }
+  .bill-mini-sub { font-size: 11.5px; color: var(--muted); }
+  .bill-mini-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* Analysis Tabs */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .tab {
+    padding: 9px 14px; font-size: 13px; font-weight: 600; color: var(--muted);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  /* Category Bars */
+  .cat-list { display: flex; flex-direction: column; gap: 10px; }
+  .cat-row {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .cat-row:hover { border-color: var(--line2); }
+  .cat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+  .cat-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cat-amt { font-family: var(--mono); font-weight: 700; font-size: 14px; }
+  .bar-track { height: 6px; border-radius: 999px; background: var(--card2); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; background: var(--bar); }
+  .cat-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; }
+
+  /* Vendor Rows */
+  .vendor-list { display: flex; flex-direction: column; gap: 9px; }
+  .vendor-row {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 13px 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    transition: border-color .15s;
+  }
+  .vendor-row:hover { border-color: var(--line2); }
+  .vendor-main { min-width: 0; }
+  .vendor-name { font-weight: 700; font-size: 14.5px; }
+  .vendor-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .vendor-nums { text-align: right; font-family: var(--mono); }
+  .vendor-total { font-size: 15px; font-weight: 700; }
+  .vendor-split { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Ledger */
+  .ledger-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .search-input {
+    flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--line); font-size: 13.5px; outline: none;
+  }
+  .search-input:focus { border-color: var(--line2); }
+  .filter-select {
+    padding: 9px 11px; border-radius: 12px;
+    background: var(--card); border: 1px solid var(--line); font-size: 13px; outline: none;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    background: var(--accent); color: var(--accent-text);
+    font-size: 12px; font-weight: 600;
+  }
+  .tx-list { display: flex; flex-direction: column; gap: 8px; }
+  .tx-row {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  }
+  .tx-left { min-width: 0; flex: 1; }
+  .tx-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tx-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .tx-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .tx-amt { font-family: var(--mono); font-size: 15px; font-weight: 700; }
+  .tx-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    padding: 4px 8px; border-radius: 8px; background: var(--card2); border: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--line2); }
+
+  /* Empty state */
+  .empty {
+    text-align: center; padding: 32px 16px; color: var(--muted);
+    background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+  }
+  .empty strong { display: block; color: var(--text); margin-bottom: 4px; font-size: 14.5px; }
+
+  /* Auth & Blocked screens */
+  .auth-wrap { max-width: 420px; margin: 48px auto; }
+  .auth-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px 20px; }
+  .auth-card h1 { margin: 0 0 6px; font-size: 20px; }
+  .auth-card p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+
+  /* Modal / Sheet */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px);
+    display: flex; align-items: flex-end; justify-content: center;
+    z-index: 100; padding: 12px;
+  }
+  @media (min-width: 640px) { .backdrop { align-items: center; } }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--line2);
+    border-radius: 20px; padding: 18px 18px calc(18px + var(--safe-b));
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-title { font-size: 16.5px; font-weight: 700; }
+  .close-btn { width: 32px; height: 32px; border-radius: 999px; background: var(--card2); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    background: var(--card2); border: 1px solid var(--line);
+    font-size: 14.5px; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--line2); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-pill {
+    padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--card2); border: 1px solid var(--line); color: var(--muted);
+  }
+  .cat-pill.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  .rate-preview { font-family: var(--mono); font-size: 12px; color: var(--green); margin-top: 4px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(20px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--accent-text);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+</style>
+</head>
+<body>
+
+<!-- Auth / Checking / Private Gate -->
+<div id="gateView" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand" style="margin-bottom:14px">
+      <span class="brand-dot"></span>
+      <div>
+        <div class="brand-title">PFB · Biryani Shop</div>
+        <div class="brand-sub">Private Workspace</div>
+      </div>
+    </div>
+
+    <div id="gateChecking">
+      <p>Checking session…</p>
+    </div>
+
+    <div id="gateSignIn" class="hidden">
+      <h1>Sign in to Shop</h1>
+      <p>Uses your existing Personal Finance Buddy account.</p>
+      <div id="otpEmailStep">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <button type="button" class="btn-primary" id="sendCodeBtn" style="width:100%;justify-content:center;padding:12px">Send login code</button>
+      </div>
+      <div id="otpCodeStep" class="hidden">
+        <div class="field">
+          <label for="loginCode">Login code sent to <span id="sentEmailTxt"></span></label>
+          <input type="text" id="loginCode" inputmode="numeric" placeholder="12345678" style="text-align:center;letter-spacing:6px;font-family:var(--mono);font-size:20px;font-weight:700">
+        </div>
+        <button type="button" class="btn-primary" id="verifyCodeBtn" style="width:100%;justify-content:center;padding:12px">Verify &amp; Open Shop</button>
+        <button type="button" class="pill-btn muted" id="backEmailBtn" style="width:100%;justify-content:center;margin-top:8px">Use a different email</button>
+      </div>
+      <p id="authErr" class="c-red" style="margin-top:10px;font-size:12.5px"></p>
+      <div style="margin-top:14px;text-align:center">
+        <a href="./index.html" class="pill-btn muted">← Back to Personal Dashboard</a>
+      </div>
+    </div>
+
+    <div id="gatePrivate" class="hidden">
+      <h1>Private workspace</h1>
+      <p>This Biryani Shop dashboard is locked to the owner's admin account. Your personal &amp; family PFB dashboard is unaffected.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="./index.html" class="btn-primary">← Back to Personal</a>
+        <button type="button" class="pill-btn muted" id="gateSignOutBtn">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Shop App -->
+<div id="appView" class="wrap hidden">
+  <header>
+    <div class="top-row">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">PFB · Biryani Shop</div>
+          <div class="brand-sub" id="periodSub">This Month · Isolated Ledger</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="themeBtn" title="Toggle theme">☀️</button>
+        <a href="./index.html" class="pill-btn">← Personal</a>
+        <button type="button" class="pill-btn muted hidden" id="signOutBtn">Sign out</button>
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <div class="seg" role="tablist" aria-label="Period">
+        <button type="button" data-period="today">Today</button>
+        <button type="button" data-period="week">7 Days</button>
+        <button type="button" data-period="month" class="active">This Month</button>
+        <button type="button" data-period="all">All</button>
+      </div>
+      <div class="cta-group">
+        <button type="button" class="btn-primary" id="addPurchaseBtn">+ Purchase</button>
+        <button type="button" class="btn-secondary" id="addSaleBtn">+ Sales</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KPI Strip -->
+  <section class="kpis" id="kpiStrip">
+    <div class="kpi">
+      <div class="kpi-lbl">Sales</div>
+      <div class="kpi-val" id="kSales">₹0</div>
+      <div class="kpi-sub" id="kPlates">No sales logged</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Raw Materials</div>
+      <div class="kpi-val" id="kRaw">₹0</div>
+      <div class="kpi-sub" id="kOther">Other: ₹0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Net / Profit</div>
+      <div class="kpi-val" id="kProfit">₹0</div>
+      <div class="kpi-sub" id="kTotalSpend">Total spend: ₹0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Food Cost %</div>
+      <div class="kpi-val" id="kFoodPct">—</div>
+      <div class="kpi-sub">Raw / Sales</div>
+    </div>
+    <div class="kpi span2" id="kPayablesCard">
+      <div class="kpi-lbl">Who to Pay</div>
+      <div class="kpi-val" id="kPayables">₹0</div>
+      <div class="kpi-sub" id="kPayablesSub">All suppliers settled</div>
+    </div>
+  </section>
+
+  <!-- Who to Pay -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">Who to Pay · Supplier Payables (All Time)</div>
+      <span class="badge" id="payablesCountBadge">0 open</span>
+    </div>
+    <div id="whoToPayBox" class="payable-list"></div>
+  </section>
+
+  <!-- Analysis Tabs -->
+  <section style="margin-top:20px">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="materials">Raw Materials</button>
+      <button type="button" class="tab" data-tab="vendors">Vendors</button>
+      <button type="button" class="tab" data-tab="ledger">Ledger</button>
+    </div>
+
+    <div id="tabMaterials"></div>
+    <div id="tabVendors" class="hidden"></div>
+    <div id="tabLedger" class="hidden">
+      <div class="ledger-bar">
+        <div class="seg">
+          <button type="button" class="active" data-ledger="purchases">Purchases</button>
+          <button type="button" data-ledger="sales">Daily Sales</button>
+        </div>
+        <input type="search" class="search-input" id="ledgerSearch" placeholder="Search vendor, item, category…">
+        <select class="filter-select" id="ledgerStatus">
+          <option value="all">All Status</option>
+          <option value="unpaid">Pending / Partial</option>
+          <option value="paid">Paid</option>
+        </select>
+        <span id="activeFilterChip" class="chip hidden"></span>
+      </div>
+      <div id="ledgerList" class="tx-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Purchase Modal -->
+<div id="purchaseModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="pModalTitle">Add Shop Purchase</div>
+      <button type="button" class="close-btn" data-close="purchaseModal">×</button>
+    </div>
+    <form id="purchaseForm">
+      <input type="hidden" id="pId">
+      <div class="field">
+        <label>Category</label>
+        <div class="cat-pills" id="pCatPills"></div>
+        <input type="hidden" id="pCategory" value="Meat">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="pDate">Date</label>
+          <input type="date" id="pDate" required>
+        </div>
+        <div class="field">
+          <label for="pMerchant">Vendor / Merchant *</label>
+          <input type="text" id="pMerchant" list="vendorDatalist" placeholder="e.g. Rahim Mutton" required>
+          <datalist id="vendorDatalist"></datalist>
+        </div>
+      </div>
+      <div class="field">
+        <label for="pItem">Item Name (optional)</label>
+        <input type="text" id="pItem" placeholder="e.g. Broiler Chicken, Basmati Rice">
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="pQty">Qty (opt)</label>
+          <input type="number" step="any" min="0" id="pQty" placeholder="20">
+        </div>
+        <div class="field">
+          <label for="pUnit">Unit</label>
+          <select id="pUnit">
+            <option value="">—</option>
+            <option value="kg">kg</option>
+            <option value="g">g</option>
+            <option value="L">L</option>
+            <option value="pcs">pcs</option>
+            <option value="bag">bag</option>
+            <option value="cylinder">cylinder</option>
+            <option value="pkt">pkt</option>
+            <option value="tray">tray</option>
+            <option value="box">box</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pTotal">Total ₹ *</label>
+          <input type="number" step="any" min="0" id="pTotal" placeholder="4400" required>
+        </div>
+      </div>
+      <div id="pRatePreview" class="rate-preview hidden"></div>
+
+      <div class="field" style="margin-top:10px">
+        <label>Payment Status</label>
+        <div class="cat-pills" id="pStatusPills">
+          <button type="button" class="cat-pill active" data-status="paid">Paid</button>
+          <button type="button" class="cat-pill" data-status="pending">Credit / Pending</button>
+          <button type="button" class="cat-pill" data-status="partial">Partial</button>
+        </div>
+        <input type="hidden" id="pStatus" value="paid">
+      </div>
+
+      <div class="grid2">
+        <div class="field hidden" id="pPaidWrap">
+          <label for="pPaid">Paid Amount ₹</label>
+          <input type="number" step="any" min="0" id="pPaid" placeholder="2000">
+        </div>
+        <div class="field">
+          <label for="pMode">Payment Mode</label>
+          <select id="pMode">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+            <option value="Credit">Credit</option>
+          </select>
+        </div>
+        <div class="field hidden" id="pDueWrap">
+          <label for="pDue">Due Date (optional)</label>
+          <input type="date" id="pDue">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pNotes">Notes (optional)</label>
+        <input type="text" id="pNotes" placeholder="Bill # or extra details">
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="purchaseModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="pSaveBtn">Save Purchase</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Sales Modal -->
+<div id="saleModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="sModalTitle">Log Daily Sales</div>
+      <button type="button" class="close-btn" data-close="saleModal">×</button>
+    </div>
+    <form id="saleForm">
+      <input type="hidden" id="sId">
+      <div class="grid2">
+        <div class="field">
+          <label for="sDate">Date</label>
+          <input type="date" id="sDate" required>
+        </div>
+        <div class="field">
+          <label for="sPlates">Plates Sold (optional)</label>
+          <input type="number" min="0" step="1" id="sPlates" placeholder="120">
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="sCash">Cash ₹</label>
+          <input type="number" step="any" min="0" id="sCash" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="sUpi">UPI ₹</label>
+          <input type="number" step="any" min="0" id="sUpi" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="sOnline">Online ₹</label>
+          <input type="number" step="any" min="0" id="sOnline" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="sTotal">Total Sales ₹ *</label>
+        <input type="number" step="any" min="0" id="sTotal" placeholder="14500" required>
+      </div>
+      <div class="field">
+        <label for="sNotes">Notes (optional)</label>
+        <input type="text" id="sNotes" placeholder="e.g. Weekend rush, catering order">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="saleModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="sSaveBtn">Save Sales</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Partial / Custom Pay Modal -->
+<div id="payModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Record Vendor Payment</div>
+      <button type="button" class="close-btn" data-close="payModal">×</button>
+    </div>
+    <form id="payForm">
+      <input type="hidden" id="payPurchaseId">
+      <input type="hidden" id="payMerchant">
+      <p id="paySummaryTxt" style="margin:0 0 12px;color:var(--muted);font-size:13px"></p>
+      <div class="grid2">
+        <div class="field">
+          <label for="payAmount">Amount ₹ *</label>
+          <input type="number" step="any" min="1" id="payAmount" required>
+        </div>
+        <div class="field">
+          <label for="payMode">Mode</label>
+          <select id="payMode">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="payDate">Paid Date</label>
+          <input type="date" id="payDate" required>
+        </div>
+        <div class="field">
+          <label for="payNotes">Notes</label>
+          <input type="text" id="payNotes" placeholder="Optional reference">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="payModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="paySaveBtn">Confirm Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JVzVYpupq3UXZ0RyEowg";
+  var SHOP_API = SUPABASE_URL + "/functions/v1/shop-api";
+  var CATEGORIES = [
+    "Meat", "Rice", "Spices & Masala", "Oil & Ghee", "Veggies & Onions",
+    "Gas / Fuel", "Packaging", "Staff / Wages", "Rent & EB", "Equipment", "Misc"
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    period: "month",
+    tab: "materials",
+    ledgerView: "purchases",
+    filterText: "",
+    filterStatus: "all",
+    filterChip: null, // { type: 'category'|'merchant', value: string }
+    data: null,
+    expandedVendors: {},
+    tgInitData: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "",
+    sb: null,
+    webMode: false,
+    loginEmail: ""
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function inr(n) {
+    var v = Number(n || 0);
+    var sign = v < 0 ? "-" : "";
+    return sign + "₹" + Math.abs(v).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+  function todayIST() {
+    return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function toast(msg) {
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.add("hidden"); }, 2600);
+  }
+
+  // Theme
+  function syncThemeBtn() {
+    var t = document.documentElement.getAttribute("data-theme") || "dark";
+    $("themeBtn").textContent = t === "light" ? "🌙" : "☀️";
+  }
+  $("themeBtn").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("pfb-theme", next); } catch (e) {}
+    syncThemeBtn();
+  });
+  syncThemeBtn();
+
+  // Auth headers
+  function authHeaders() {
+    if (state.tgInitData) {
+      return Promise.resolve({ "x-telegram-init-data": state.tgInitData, "Content-Type": "application/json" });
+    }
+    return state.sb.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session;
+      if (!s || !s.access_token) {
+        var e = new Error("Not signed in");
+        e.status = 401;
+        throw e;
+      }
+      return {
+        "Authorization": "Bearer " + s.access_token,
+        "apikey": SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+    });
+  }
+
+  function apiPost(payload) {
+    return authHeaders().then(function (headers) {
+      return fetch(SHOP_API, {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(payload)
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error(data.error || ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function showGate(which) {
+    $("appView").classList.add("hidden");
+    $("gateView").classList.remove("hidden");
+    $("gateChecking").classList.toggle("hidden", which !== "checking");
+    $("gateSignIn").classList.toggle("hidden", which !== "signin");
+    $("gatePrivate").classList.toggle("hidden", which !== "private");
+  }
+
+  function loadOverview() {
+    return apiPost({ action: "get_overview", period: state.period }).then(function (data) {
+      state.data = data;
+      $("gateView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      $("signOutBtn").classList.toggle("hidden", !state.webMode);
+      renderAll();
+    }).catch(function (err) {
+      if (err && err.status === 403) {
+        showGate("private");
+      } else if (err && err.status === 401) {
+        showGate("signin");
+      } else {
+        toast((err && err.message) || "Could not load shop data");
+      }
+    });
+  }
+
+  // Renderers
+  function renderAll() {
+    var d = state.data;
+    if (!d) return;
+    $("periodSub").textContent = (d.range && d.range.label ? d.range.label : "This Month") + " · Isolated Ledger";
+
+    // Datalist
+    var dl = $("vendorDatalist");
+    dl.innerHTML = (d.vendors || []).map(function (v) { return '<option value="' + esc(v) + '">'; }).join("");
+
+    // KPIs
+    var k = d.kpis || {};
+    $("kSales").textContent = inr(k.total_sales);
+    $("kPlates").textContent = k.total_plates_sold > 0 ? (k.total_plates_sold + " plates sold") : (d.recent_sales.length ? d.recent_sales.length + " sale entries" : "No sales logged");
+    $("kRaw").textContent = inr(k.raw_material_spend);
+    $("kOther").textContent = "Other: " + inr(k.other_spend);
+    var pEl = $("kProfit");
+    pEl.textContent = inr(k.gross_profit);
+    pEl.className = "kpi-val " + (k.gross_profit >= 0 ? "c-green" : "c-red");
+    $("kTotalSpend").textContent = "Total spend: " + inr(k.total_spend);
+
+    var fcEl = $("kFoodPct");
+    if (k.food_cost_pct == null) {
+      fcEl.textContent = "—";
+      fcEl.className = "kpi-val";
+    } else {
+      fcEl.textContent = k.food_cost_pct + "%";
+      fcEl.className = "kpi-val " + (k.food_cost_pct <= 38 ? "c-green" : (k.food_cost_pct <= 45 ? "c-amber" : "c-red"));
+    }
+
+    var payCard = $("kPayablesCard");
+    var payEl = $("kPayables");
+    payEl.textContent = inr(k.total_pending_payables);
+    if (k.total_pending_payables > 0) {
+      payCard.classList.add("alert");
+      payEl.className = "kpi-val c-red";
+      $("kPayablesSub").textContent = d.who_to_pay.length + " vendor" + (d.who_to_pay.length === 1 ? "" : "s") + " pending";
+    } else {
+      payCard.classList.remove("alert");
+      payEl.className = "kpi-val c-green";
+      $("kPayablesSub").textContent = "All suppliers settled";
+    }
+
+    renderWhoToPay();
+    renderMaterials();
+    renderVendors();
+    renderLedger();
+  }
+
+  function renderWhoToPay() {
+    var list = (state.data && state.data.who_to_pay) || [];
+    $("payablesCountBadge").textContent = list.length + " open";
+    $("payablesCountBadge").className = "badge " + (list.length > 0 ? "red" : "green");
+    var box = $("whoToPayBox");
+    if (!list.length) {
+      box.innerHTML = '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><strong>All suppliers settled</strong><div style="font-size:12px;color:var(--muted)">No pending or partial credit bills right now.</div></div><span class="badge green">₹0 due</span></div>';
+      return;
+    }
+    box.innerHTML = list.map(function (v) {
+      var key = v.merchant.toLowerCase();
+      var expanded = !!state.expandedVendors[key];
+      var dueBadge = v.is_overdue
+        ? '<span class="badge red">OVERDUE · ' + esc(v.earliest_due_date) + '</span>'
+        : (v.earliest_due_date ? '<span class="badge amber">Due ' + esc(v.earliest_due_date) + '</span>' : '');
+      var billsHtml = "";
+      if (expanded) {
+        billsHtml = '<div class="bills-drawer">' + v.bills.map(function (b) {
+          var qtyTxt = b.quantity ? (" · " + b.quantity + (b.unit ? " " + b.unit : "")) : "";
+          return '<div class="bill-mini">'
+            + '<div class="bill-mini-left">'
+            + '<div class="bill-mini-title">' + esc(b.category) + (b.item_name ? ' · ' + esc(b.item_name) : '') + esc(qtyTxt) + '</div>'
+            + '<div class="bill-mini-sub">' + esc(b.purchase_date) + ' · Bill ' + inr(b.total_amount) + (b.paid_amount > 0 ? ' (Paid ' + inr(b.paid_amount) + ')' : '') + (b.due_date ? ' · Due ' + esc(b.due_date) : '') + '</div>'
+            + '</div>'
+            + '<div class="bill-mini-right">'
+            + '<span class="mono c-red" style="font-weight:700">' + inr(b.pending_amount) + '</span>'
+            + '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant + " (" + b.category + ")") + '">Mark Paid</button>'
+            + '</div></div>';
+        }).join("") + '</div>';
+      }
+      return '<div class="payable-card' + (v.is_overdue ? ' overdue' : '') + '">'
+        + '<div class="payable-top">'
+        + '<div><div class="payable-name">' + esc(v.merchant) + ' ' + dueBadge + '</div>'
+        + '<div class="payable-meta">' + v.bill_count + ' open bill' + (v.bill_count === 1 ? '' : 's') + '</div></div>'
+        + '<div class="payable-amt">' + inr(v.pending_amount) + '</div>'
+        + '</div>'
+        + '<div class="payable-actions">'
+        + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">✓ Mark All Paid</button>'
+        + '<button type="button" class="pill-btn" data-partial-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">Partial Pay</button>'
+        + '<button type="button" class="pill-btn muted" data-toggle-vendor="' + esc(key) + '">' + (expanded ? 'Hide bills ▲' : 'Show bills (' + v.bill_count + ') ▼') + '</button>'
+        + '</div>'
+        + billsHtml
+        + '</div>';
+    }).join("");
+  }
+
+  function renderMaterials() {
+    var list = (state.data && state.data.by_category) || [];
+    var box = $("tabMaterials");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="cat-list">' + list.map(function (c) {
+      var rateHtml = "";
+      if (c.latest_unit_price) {
+        var deltaHtml = "";
+        if (c.rate_change_pct !== null && c.rate_change_pct !== 0) {
+          var up = c.rate_change_pct > 0;
+          deltaHtml = ' <span class="badge ' + (up ? 'red' : 'green') + '">' + (up ? '▲ +' : '▼ ') + c.rate_change_pct + '%</span>';
+        }
+        rateHtml = '<span>Latest: <strong class="mono">' + inr(c.latest_unit_price) + '/' + esc(c.latest_unit || 'unit') + '</strong>' + deltaHtml + '</span>';
+      }
+      return '<div class="cat-row" data-filter-cat="' + esc(c.category) + '">'
+        + '<div class="cat-top">'
+        + '<div class="cat-name">' + esc(c.category) + (!c.is_raw_material ? ' <span class="badge">Overhead</span>' : '') + '</div>'
+        + '<div class="cat-amt">' + inr(c.total_amount) + '</div>'
+        + '</div>'
+        + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(2, c.share_pct)) + '%"></div></div>'
+        + '<div class="cat-foot"><span>' + c.share_pct + '% of spend · ' + c.bill_count + ' bill' + (c.bill_count === 1 ? '' : 's') + '</span>' + rateHtml + '</div>'
+        + '</div>';
+    }).join("") + '</div>';
+  }
+
+  function renderVendors() {
+    var list = (state.data && state.data.by_vendor) || [];
+    var box = $("tabVendors");
+    if (!list.length) {
+      box.innerHTML = '<div class="empty"><strong>No vendor bills yet</strong>Your supplier breakdown will appear here automatically.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="vendor-list">' + list.map(function (v) {
+      var pendBadge = v.all_time_pending > 0 ? ' <span class="badge red">Due ' + inr(v.all_time_pending) + '</span>' : ' <span class="badge green">Settled</span>';
+      return '<div class="vendor-row" data-filter-merchant="' + esc(v.merchant) + '">'
+        + '<div class="vendor-main">'
+        + '<div class="vendor-name">' + esc(v.merchant) + pendBadge + '</div>'
+        + '<div class="vendor-meta">' + v.bill_count + ' bill' + (v.bill_count === 1 ? '' : 's') + (v.top_categories.length ? ' · ' + esc(v.top_categories.join(', ')) : '') + '</div>'
+        + '</div>'
+        + '<div class="vendor-nums">'
+        + '<div class="vendor-total">' + inr(v.total_amount) + '</div>'
+        + '<div class="vendor-split">Paid ' + inr(v.paid_amount) + (v.pending_amount > 0 ? ' · <span class="c-red">Pend ' + inr(v.pending_amount) + '</span>' : '') + '</div>'
+        + '</div>'
+        + '</div>';
+    }).join("") + '</div>';
+  }
+
+  function renderLedger() {
+    var chip = $("activeFilterChip");
+    if (state.filterChip) {
+      chip.innerHTML = esc(state.filterChip.type === "category" ? "Category: " : "Vendor: ") + esc(state.filterChip.value) + ' <button type="button" id="clearChipBtn" style="font-weight:800">×</button>';
+      chip.classList.remove("hidden");
+      $("clearChipBtn").addEventListener("click", function () {
+        state.filterChip = null;
+        renderLedger();
+      });
+    } else {
+      chip.classList.add("hidden");
+    }
+
+    $("ledgerStatus").classList.toggle("hidden", state.ledgerView !== "purchases");
+    var box = $("ledgerList");
+    var q = state.filterText.trim().toLowerCase();
+
+    if (state.ledgerView === "purchases") {
+      var rows = ((state.data && state.data.recent_purchases) || []).filter(function (p) {
+        if (state.filterChip) {
+          if (state.filterChip.type === "category" && String(p.category || "").toLowerCase() !== state.filterChip.value.toLowerCase()) return false;
+          if (state.filterChip.type === "merchant" && String(p.merchant || "").toLowerCase() !== state.filterChip.value.toLowerCase()) return false;
+        }
+        if (state.filterStatus === "unpaid" && p.payment_status === "paid") return false;
+        if (state.filterStatus === "paid" && p.payment_status !== "paid") return false;
+        if (q) {
+          var hay = [p.merchant, p.category, p.item_name, p.notes, p.payment_mode].join(" ").toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty"><strong>No matching purchases</strong>Adjust your filters or add a new purchase.</div>';
+        return;
+      }
+      box.innerHTML = rows.map(function (p) {
+        var stBadge = p.payment_status === "paid"
+          ? '<span class="badge green">Paid</span>'
+          : (p.payment_status === "partial"
+            ? '<span class="badge amber">Partial · Due ' + inr(Number(p.total_amount) - Number(p.paid_amount)) + '</span>'
+            : '<span class="badge red">Pending</span>');
+        var qtyTxt = p.quantity ? (p.quantity + (p.unit ? " " + p.unit : "") + (p.unit_price ? " @ " + inr(p.unit_price) + "/" + (p.unit || "u") : "")) : "";
+        return '<div class="tx-row">'
+          + '<div class="tx-left">'
+          + '<div class="tx-title">' + esc(p.merchant) + ' <span class="badge">' + esc(p.category) + '</span> ' + stBadge + '</div>'
+          + '<div class="tx-sub">' + esc(p.purchase_date)
+          + (p.item_name ? ' · ' + esc(p.item_name) : '')
+          + (qtyTxt ? ' · ' + esc(qtyTxt) : '')
+          + (p.payment_mode ? ' · ' + esc(p.payment_mode) : '')
+          + (p.due_date && p.payment_status !== "paid" ? ' · Due ' + esc(p.due_date) : '')
+          + (p.notes ? ' · ' + esc(p.notes) : '')
+          + '</div>'
+          + '</div>'
+          + '<div class="tx-right">'
+          + '<div class="tx-amt">' + inr(p.total_amount) + '</div>'
+          + '<div class="tx-btns">'
+          + (p.payment_status !== "paid" ? '<button type="button" class="icon-btn c-green" data-pay-bill="' + esc(p.id) + '" data-pay-amt="' + (Number(p.total_amount) - Number(p.paid_amount)) + '" data-pay-label="' + esc(p.merchant) + '">Pay</button>' : '')
+          + '<button type="button" class="icon-btn" data-edit-purchase="' + esc(p.id) + '">Edit</button>'
+          + '<button type="button" class="icon-btn c-red" data-del-purchase="' + esc(p.id) + '">Del</button>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join("");
+    } else {
+      var sales = ((state.data && state.data.recent_sales) || []).filter(function (s) {
+        if (!q) return true;
+        return [s.sale_date, s.notes].join(" ").toLowerCase().indexOf(q) !== -1;
+      });
+      if (!sales.length) {
+        box.innerHTML = '<div class="empty"><strong>No sales logged in this period</strong>Tap <b>+ Sales</b> to log end-of-day Cash, UPI &amp; Online totals.</div>';
+        return;
+      }
+      box.innerHTML = sales.map(function (s) {
+        var parts = [];
+        if (Number(s.cash_amount) > 0) parts.push("Cash " + inr(s.cash_amount));
+        if (Number(s.upi_amount) > 0) parts.push("UPI " + inr(s.upi_amount));
+        if (Number(s.online_amount) > 0) parts.push("Online " + inr(s.online_amount));
+        if (s.plates_sold) parts.push(s.plates_sold + " plates");
+        return '<div class="tx-row">'
+          + '<div class="tx-left">'
+          + '<div class="tx-title">Daily Sales · ' + esc(s.sale_date) + '</div>'
+          + '<div class="tx-sub">' + esc(parts.join(" · ") || "Total sales") + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>'
+          + '</div>'
+          + '<div class="tx-right">'
+          + '<div class="tx-amt c-green">' + inr(s.total_amount) + '</div>'
+          + '<div class="tx-btns">'
+          + '<button type="button" class="icon-btn" data-edit-sale="' + esc(s.id) + '">Edit</button>'
+          + '<button type="button" class="icon-btn c-red" data-del-sale="' + esc(s.id) + '">Del</button>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join("");
+    }
+  }
+
+  // Category pills in Purchase modal
+  $("pCatPills").innerHTML = CATEGORIES.map(function (c, i) {
+    return '<button type="button" class="cat-pill' + (i === 0 ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+  }).join("");
+
+  function setPurchaseCategory(cat) {
+    $("pCategory").value = cat;
+    $("pCatPills").querySelectorAll(".cat-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-cat") === cat);
+    });
+  }
+  $("pCatPills").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]");
+    if (b) setPurchaseCategory(b.getAttribute("data-cat"));
+  });
+
+  function setPurchaseStatus(st) {
+    $("pStatus").value = st;
+    $("pStatusPills").querySelectorAll(".cat-pill").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-status") === st);
+    });
+    $("pPaidWrap").classList.toggle("hidden", st !== "partial");
+    $("pDueWrap").classList.toggle("hidden", st === "paid");
+    if (st === "pending" && $("pMode").value !== "Credit") $("pMode").value = "Credit";
+    if (st === "paid" && $("pMode").value === "Credit") $("pMode").value = "UPI";
+  }
+  $("pStatusPills").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-status]");
+    if (b) setPurchaseStatus(b.getAttribute("data-status"));
+  });
+
+  function updateRatePreview() {
+    var qty = Number($("pQty").value);
+    var tot = Number($("pTotal").value);
+    var unit = $("pUnit").value || "unit";
+    var el = $("pRatePreview");
+    if (qty > 0 && tot > 0) {
+      el.textContent = "Computed rate: " + inr(tot / qty) + " / " + unit;
+      el.classList.remove("hidden");
+    } else {
+      el.classList.add("hidden");
+    }
+  }
+  ["pQty", "pTotal", "pUnit"].forEach(function (id) { $(id).addEventListener("input", updateRatePreview); });
+
+  function openPurchaseModal(existing) {
+    $("pModalTitle").textContent = existing ? "Edit Purchase" : "Add Shop Purchase";
+    $("pId").value = existing ? existing.id : "";
+    setPurchaseCategory(existing ? existing.category : "Meat");
+    $("pDate").value = existing ? existing.purchase_date : todayIST();
+    $("pMerchant").value = existing ? existing.merchant : "";
+    $("pItem").value = existing ? (existing.item_name || "") : "";
+    $("pQty").value = existing && existing.quantity != null ? existing.quantity : "";
+    $("pUnit").value = existing && existing.unit ? existing.unit : "";
+    $("pTotal").value = existing ? existing.total_amount : "";
+    setPurchaseStatus(existing ? existing.payment_status : "paid");
+    $("pPaid").value = existing && existing.payment_status === "partial" ? existing.paid_amount : "";
+    $("pMode").value = existing && existing.payment_mode ? existing.payment_mode : "UPI";
+    $("pDue").value = existing && existing.due_date ? existing.due_date : "";
+    $("pNotes").value = existing && existing.notes ? existing.notes : "";
+    updateRatePreview();
+    $("purchaseModal").classList.remove("hidden");
+  }
+
+  function openSaleModal(existing) {
+    $("sModalTitle").textContent = existing ? "Edit Daily Sales" : "Log Daily Sales";
+    $("sId").value = existing ? existing.id : "";
+    $("sDate").value = existing ? existing.sale_date : todayIST();
+    $("sPlates").value = existing && existing.plates_sold != null ? existing.plates_sold : "";
+    $("sCash").value = existing && Number(existing.cash_amount) > 0 ? existing.cash_amount : "";
+    $("sUpi").value = existing && Number(existing.upi_amount) > 0 ? existing.upi_amount : "";
+    $("sOnline").value = existing && Number(existing.online_amount) > 0 ? existing.online_amount : "";
+    $("sTotal").value = existing ? existing.total_amount : "";
+    $("sNotes").value = existing && existing.notes ? existing.notes : "";
+    $("saleModal").classList.remove("hidden");
+  }
+
+  ["sCash", "sUpi", "sOnline"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      var sum = (Number($("sCash").value) || 0) + (Number($("sUpi").value) || 0) + (Number($("sOnline").value) || 0);
+      if (sum > 0) $("sTotal").value = Math.round(sum * 100) / 100;
+    });
+  });
+
+  function openPayModal(opts) {
+    $("payPurchaseId").value = opts.purchase_id || "";
+    $("payMerchant").value = opts.merchant || "";
+    $("paySummaryTxt").textContent = opts.label + " · Open balance: " + inr(opts.amount);
+    $("payAmount").value = Math.round(Number(opts.amount) * 100) / 100;
+    $("payMode").value = "UPI";
+    $("payDate").value = todayIST();
+    $("payNotes").value = "";
+    $("payModal").classList.remove("hidden");
+  }
+
+  // Modal close handlers
+  document.querySelectorAll("[data-close]").forEach(function (b) {
+    b.addEventListener("click", function () { $(b.getAttribute("data-close")).classList.add("hidden"); });
+  });
+  ["purchaseModal", "saleModal", "payModal"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) { if (e.target === $(id)) $(id).classList.add("hidden"); });
+  });
+
+  // Form submissions
+  $("purchaseForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = $("pId").value;
+    var btn = $("pSaveBtn");
+    btn.disabled = true;
+    apiPost({
+      action: id ? "update_purchase" : "add_purchase",
+      id: id || undefined,
+      category: $("pCategory").value,
+      purchase_date: $("pDate").value,
+      merchant: $("pMerchant").value.trim(),
+      item_name: $("pItem").value.trim() || null,
+      quantity: $("pQty").value !== "" ? Number($("pQty").value) : null,
+      unit: $("pUnit").value || null,
+      total_amount: Number($("pTotal").value),
+      payment_status: $("pStatus").value,
+      paid_amount: $("pStatus").value === "partial" ? Number($("pPaid").value || 0) : undefined,
+      payment_mode: $("pMode").value,
+      due_date: $("pDue").value || null,
+      notes: $("pNotes").value.trim() || null
+    }).then(function () {
+      $("purchaseModal").classList.add("hidden");
+      toast(id ? "Purchase updated" : "Purchase saved");
+      return loadOverview();
+    }).catch(function (err) {
+      toast((err && err.message) || "Failed to save purchase");
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $("saleForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = $("sId").value;
+    var btn = $("sSaveBtn");
+    btn.disabled = true;
+    apiPost({
+      action: id ? "update_sale" : "add_sale",
+      id: id || undefined,
+      sale_date: $("sDate").value,
+      cash_amount: Number($("sCash").value || 0),
+      upi_amount: Number($("sUpi").value || 0),
+      online_amount: Number($("sOnline").value || 0),
+      total_amount: Number($("sTotal").value || 0),
+      plates_sold: $("sPlates").value !== "" ? Number($("sPlates").value) : null,
+      notes: $("sNotes").value.trim() || null
+    }).then(function () {
+      $("saleModal").classList.add("hidden");
+      toast(id ? "Sales updated" : "Sales logged");
+      return loadOverview();
+    }).catch(function (err) {
+      toast((err && err.message) || "Failed to save sales");
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $("payForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $("paySaveBtn");
+    btn.disabled = true;
+    apiPost({
+      action: "pay_bill",
+      purchase_id: $("payPurchaseId").value || undefined,
+      merchant: $("payMerchant").value || undefined,
+      amount: Number($("payAmount").value),
+      payment_mode: $("payMode").value,
+      paid_date: $("payDate").value,
+      notes: $("payNotes").value.trim() || null
+    }).then(function (res) {
+      $("payModal").classList.add("hidden");
+      toast("Paid " + inr(res.settled_amount));
+      return loadOverview();
+    }).catch(function (err) {
+      toast((err && err.message) || "Payment failed");
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  // Top controls & tabs
+  $("addPurchaseBtn").addEventListener("click", function () { openPurchaseModal(null); });
+  $("addSaleBtn").addEventListener("click", function () { openSaleModal(null); });
+
+  document.querySelectorAll("[data-period]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.period = b.getAttribute("data-period");
+      document.querySelectorAll("[data-period]").forEach(function (x) { x.classList.toggle("active", x === b); });
+      loadOverview();
+    });
+  });
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-tab") === tab); });
+    $("tabMaterials").classList.toggle("hidden", tab !== "materials");
+    $("tabVendors").classList.toggle("hidden", tab !== "vendors");
+    $("tabLedger").classList.toggle("hidden", tab !== "ledger");
+  }
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
+  });
+  document.querySelectorAll("[data-ledger]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.ledgerView = b.getAttribute("data-ledger");
+      document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x === b); });
+      renderLedger();
+    });
+  });
+  $("ledgerSearch").addEventListener("input", function (e) { state.filterText = e.target.value; renderLedger(); });
+  $("ledgerStatus").addEventListener("change", function (e) { state.filterStatus = e.target.value; renderLedger(); });
+
+  // Delegated clicks on dynamic lists
+  $("whoToPayBox").addEventListener("click", function (e) {
+    var tog = e.target.closest("[data-toggle-vendor]");
+    if (tog) {
+      var k = tog.getAttribute("data-toggle-vendor");
+      state.expandedVendors[k] = !state.expandedVendors[k];
+      renderWhoToPay();
+      return;
+    }
+    var markV = e.target.closest("[data-mark-vendor]");
+    if (markV) {
+      var merch = markV.getAttribute("data-mark-vendor");
+      var amt = Number(markV.getAttribute("data-vendor-amt"));
+      if (!confirm("Mark all pending bills for " + merch + " (" + inr(amt) + ") as Paid?")) return;
+      apiPost({ action: "pay_bill", merchant: merch, payment_mode: "UPI" }).then(function (res) {
+        toast("Settled " + inr(res.settled_amount) + " for " + merch);
+        return loadOverview();
+      }).catch(function (err) { toast((err && err.message) || "Failed"); });
+      return;
+    }
+    var partV = e.target.closest("[data-partial-vendor]");
+    if (partV) {
+      openPayModal({
+        merchant: partV.getAttribute("data-partial-vendor"),
+        amount: Number(partV.getAttribute("data-vendor-amt")),
+        label: partV.getAttribute("data-partial-vendor") + " (FIFO oldest bills first)"
+      });
+      return;
+    }
+    var payB = e.target.closest("[data-pay-bill]");
+    if (payB) {
+      var bid = payB.getAttribute("data-pay-bill");
+      var bamt = Number(payB.getAttribute("data-pay-amt"));
+      var blbl = payB.getAttribute("data-pay-label");
+      if (!confirm("Mark this bill (" + inr(bamt) + ") as Paid?")) return;
+      apiPost({ action: "pay_bill", purchase_id: bid, payment_mode: "UPI" }).then(function () {
+        toast("Bill marked paid · " + blbl);
+        return loadOverview();
+      }).catch(function (err) { toast((err && err.message) || "Failed"); });
+    }
+  });
+
+  $("tabMaterials").addEventListener("click", function (e) {
+    var row = e.target.closest("[data-filter-cat]");
+    if (!row) return;
+    state.filterChip = { type: "category", value: row.getAttribute("data-filter-cat") };
+    state.ledgerView = "purchases";
+    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === "purchases"); });
+    switchTab("ledger");
+    renderLedger();
+  });
+
+  $("tabVendors").addEventListener("click", function (e) {
+    var row = e.target.closest("[data-filter-merchant]");
+    if (!row) return;
+    state.filterChip = { type: "merchant", value: row.getAttribute("data-filter-merchant") };
+    state.ledgerView = "purchases";
+    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === "purchases"); });
+    switchTab("ledger");
+    renderLedger();
+  });
+
+  $("ledgerList").addEventListener("click", function (e) {
+    var payB = e.target.closest("[data-pay-bill]");
+    if (payB) {
+      openPayModal({
+        purchase_id: payB.getAttribute("data-pay-bill"),
+        amount: Number(payB.getAttribute("data-pay-amt")),
+        label: payB.getAttribute("data-pay-label")
+      });
+      return;
+    }
+    var ep = e.target.closest("[data-edit-purchase]");
+    if (ep) {
+      var p = (state.data.recent_purchases || []).find(function (x) { return x.id === ep.getAttribute("data-edit-purchase"); });
+      if (p) openPurchaseModal(p);
+      return;
+    }
+    var dp = e.target.closest("[data-del-purchase]");
+    if (dp) {
+      if (!confirm("Delete this purchase?")) return;
+      apiPost({ action: "delete_purchase", id: dp.getAttribute("data-del-purchase") }).then(function () {
+        toast("Purchase deleted");
+        return loadOverview();
+      }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
+      return;
+    }
+    var es = e.target.closest("[data-edit-sale]");
+    if (es) {
+      var s = (state.data.recent_sales || []).find(function (x) { return x.id === es.getAttribute("data-edit-sale"); });
+      if (s) openSaleModal(s);
+      return;
+    }
+    var ds = e.target.closest("[data-del-sale]");
+    if (ds) {
+      if (!confirm("Delete this sales entry?")) return;
+      apiPost({ action: "delete_sale", id: ds.getAttribute("data-del-sale") }).then(function () {
+        toast("Sales entry deleted");
+        return loadOverview();
+      }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
+    }
+  });
+
+  // Email OTP Sign-In & Sign-Out
+  $("sendCodeBtn").addEventListener("click", function () {
+    var email = $("loginEmail").value.trim();
+    if (!email) { $("authErr").textContent = "Enter your email address."; return; }
+    $("authErr").textContent = "";
+    $("sendCodeBtn").disabled = true;
+    state.sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } }).then(function (r) {
+      if (r.error) throw r.error;
+      state.loginEmail = email;
+      $("sentEmailTxt").textContent = email;
+      $("otpEmailStep").classList.add("hidden");
+      $("otpCodeStep").classList.remove("hidden");
+      $("loginCode").focus();
+    }).catch(function (err) {
+      $("authErr").textContent = (err && err.message) || "Could not send code.";
+    }).finally(function () { $("sendCodeBtn").disabled = false; });
+  });
+
+  $("verifyCodeBtn").addEventListener("click", function () {
+    var token = $("loginCode").value.replace(/\s+/g, "");
+    if (!token) { $("authErr").textContent = "Enter the login code from your email."; return; }
+    $("authErr").textContent = "";
+    $("verifyCodeBtn").disabled = true;
+    state.sb.auth.verifyOtp({ email: state.loginEmail, token: token, type: "email" }).then(function (r) {
+      if (r.error) throw r.error;
+      return loadOverview();
+    }).catch(function (err) {
+      $("authErr").textContent = (err && err.message) || "Invalid code.";
+    }).finally(function () { $("verifyCodeBtn").disabled = false; });
+  });
+
+  $("backEmailBtn").addEventListener("click", function () {
+    $("otpCodeStep").classList.add("hidden");
+    $("otpEmailStep").classList.remove("hidden");
+    $("authErr").textContent = "";
+  });
+
+  function doSignOut() {
+    if (!state.sb) return;
+    state.sb.auth.signOut().then(function () { showGate("signin"); });
+  }
+  $("signOutBtn").addEventListener("click", doSignOut);
+  $("gateSignOutBtn").addEventListener("click", doSignOut);
+
+  // Boot
+  function boot() {
+    showGate("checking");
+    if (state.tgInitData) {
+      try { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); } catch (e) {}
+      loadOverview();
+      return;
+    }
+    state.webMode = true;
+    if (!window.supabase || !window.supabase.createClient) {
+      $("authErr").textContent = "Could not load auth library. Refresh the page.";
+      showGate("signin");
+      return;
+    }
+    state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    state.sb.auth.getSession().then(function (r) {
+      if (r && r.data && r.data.session) {
+        loadOverview();
+      } else {
+        showGate("signin");
+      }
+    }).catch(function () { showGate("signin"); });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
