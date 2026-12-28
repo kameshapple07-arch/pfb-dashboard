@@ -223,6 +223,12 @@
   }
   .tab.active { color: var(--text); border-bottom-color: var(--accent); }
 
+  .mat-view { flex: none; }
+  .mat-view button { padding: 5px 9px; font-size: 11px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .sub-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .sub-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+  .badge.sub { background: transparent; border: 1px dashed var(--line2); color: var(--muted); font-weight: 600; }
   /* Category Bars */
   .cat-list { display: flex; flex-direction: column; gap: 10px; }
   .cat-row {
@@ -598,6 +604,10 @@
       <div class="sub-sec">
         <div class="sec-head">
           <div class="sec-title">Raw Materials &amp; Rate Alerts</div>
+          <div class="seg mat-view" id="matViewToggle" role="tablist" aria-label="Breakdown view">
+            <button type="button" role="tab" class="active" data-matview="category" aria-selected="true">Category</button>
+            <button type="button" role="tab" data-matview="subcategory" aria-selected="false">Sub-category</button>
+          </div>
         </div>
         <div id="tabMaterials"></div>
       </div>
@@ -706,6 +716,11 @@
         <label for="pCategory">Category</label>
         <select id="pCategory" required></select>
         <input type="text" id="pCustomCategory" aria-label="Custom category" placeholder="Enter new category" class="hidden" style="margin-top:8px" disabled>
+      </div>
+      <div class="field">
+        <label for="pSubCategory">Sub-category <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+        <select id="pSubCategory"></select>
+        <input type="text" id="pCustomSubCategory" aria-label="Custom sub-category" placeholder="Enter new sub-category" class="hidden" style="margin-top:8px" disabled>
       </div>
       <div class="grid2">
         <div class="field">
@@ -1221,10 +1236,19 @@
   var SUPABASE_URL = "https://kdqkgmbjenbtjqysqvdu.supabase.co";
   var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtkcWtnbWJqZW5idGpxeXNxdmR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5NTU3NDMsImV4cCI6MjExMzUzMTc0M30.R1kZJ85SNrZTZxJovC7_f0JV-zVYpupq3UXZ0RyEowg";
   var SHOP_API = SUPABASE_URL + "/functions/v1/shop-api";
-  var CATEGORIES = [
-    "Meat", "Rice", "Spices & Masala", "Oil & Ghee", "Veggies & Onions",
-    "Gas / Fuel", "Packaging", "Staff / Wages", "Rent & EB", "Equipment", "Misc"
-  ];
+  // BB-98: menu-based defaults for Seeraga Samba Chicken Biryani + Chicken 65 / Pakoda.
+  var CATEGORY_SUBS = {
+    "Meat & Poultry": ["Biryani Chicken (Bone-in)", "Chicken 65 / Pakoda Cut", "Eggs"],
+    "Rice & Flours": ["Seeraga Samba Rice", "Coating Flours (Cornflour / Rice Flour / Maida / Besan)"],
+    "Vegetables & Aromatics": ["Onions (Big & Small/Shallots)", "Tomatoes", "Ginger & Garlic", "Greens (Mint / Coriander / Curry Leaves / Green Chillies)", "Lemon", "Gravy Veg (Brinjal / Dalcha Veg)"],
+    "Oil, Ghee & Dairy": ["Cooking Oil (Biryani & Deep-Fry)", "Ghee", "Curd / Thayir"],
+    "Spices & Dry Groceries": ["Whole Spices (Cardamom, Cloves, Cinnamon, Kalpasi, Fennel, Star Anise)", "Masala Powders (Chilli, Turmeric, Coriander, Garam/65 Masala)", "Salt, Tamarind & Dal"],
+    "Packaging & Disposables": ["Biryani Boxes / Foil Pouches", "65 / Pakoda Covers / Boxes", "Raita & Gravy Cups / Pouches", "Carry Bags, Rubber Bands, Spoons & Tissue"],
+    "Fuel & Utilities": ["Commercial LPG Cylinder (19 kg)", "Charcoal / Dum Fuel", "Water / Electricity / Battery / Lighting"],
+    "Cart / Shop Overheads": ["Rent / Daily Spot Fee", "Staff Wages & Advances", "Market Transport / Auto", "Cleaning Supplies & Utensils", "Licenses / Repairs / Misc"]
+  };
+  var CATEGORIES = Object.keys(CATEGORY_SUBS);
+  var DEFAULT_CATEGORY = "Meat & Poultry";
 
   var $ = function (id) { return document.getElementById(id); };
   var state = {
@@ -1890,30 +1914,87 @@
     }).join("");
   }
 
+  var matView = "category";
+  try { if (localStorage.getItem("pfb_shop_mat_view") === "subcategory") matView = "subcategory"; } catch (e) {}
+
+  function syncMatViewButtons() {
+    var box = $("matViewToggle");
+    if (!box) return;
+    box.querySelectorAll("[data-matview]").forEach(function (b) {
+      var on = b.getAttribute("data-matview") === matView;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function rateBadgeHtml(c) {
+    if (!c.latest_unit_price) return "";
+    var deltaHtml = "";
+    if (c.rate_change_pct !== null && c.rate_change_pct !== 0 && c.rate_change_pct !== undefined) {
+      var up = c.rate_change_pct > 0;
+      deltaHtml = ' <span class="badge ' + (up ? 'red' : 'green') + '">' + (up ? '\u25b2 +' : '\u25bc ') + c.rate_change_pct + '%</span>';
+    }
+    return '<span>Latest: <strong class="mono">' + inr(c.latest_unit_price) + '/' + esc(c.latest_unit || 'unit') + '</strong>' + deltaHtml + '</span>';
+  }
+
   function renderMaterials() {
+    syncMatViewButtons();
     var list = (state.data && state.data.by_category) || [];
     var box = $("tabMaterials");
+    var purchases = (state.data && state.data.recent_purchases) || [];
     if (!list.length) {
       box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
       return;
     }
-    box.innerHTML = '<div class="cat-list">' + list.map(function (c) {
-      var rateHtml = "";
-      if (c.latest_unit_price) {
-        var deltaHtml = "";
-        if (c.rate_change_pct !== null && c.rate_change_pct !== 0) {
-          var up = c.rate_change_pct > 0;
-          deltaHtml = ' <span class="badge ' + (up ? 'red' : 'green') + '">' + (up ? '▲ +' : '▼ ') + c.rate_change_pct + '%</span>';
+    if (matView === "subcategory") {
+      var groups = [];
+      purchases.forEach(function (p) {
+        var cat = String(p.category || "Misc").trim() || "Misc";
+        var sub = String(p.sub_category || "").trim();
+        var key = cat.toLowerCase() + "\u0000" + sub.toLowerCase();
+        var g = groups.filter(function (x) { return x.key === key; })[0];
+        if (!g) {
+          var parent = list.filter(function (c) { return String(c.category || "").toLowerCase() === cat.toLowerCase(); })[0];
+          g = { key: key, category: cat, sub_category: sub, total_amount: 0, bill_count: 0, is_raw_material: parent ? parent.is_raw_material : true };
+          groups.push(g);
         }
-        rateHtml = '<span>Latest: <strong class="mono">' + inr(c.latest_unit_price) + '/' + esc(c.latest_unit || 'unit') + '</strong>' + deltaHtml + '</span>';
-      }
+        g.total_amount += Number(p.total_amount || 0);
+        g.bill_count += 1;
+      });
+      var spend = groups.reduce(function (a, g) { return a + g.total_amount; }, 0);
+      groups.sort(function (a, b) { return b.total_amount - a.total_amount; });
+      box.innerHTML = '<div class="cat-list">' + groups.map(function (g) {
+        var share = spend > 0 ? Math.round((g.total_amount / spend) * 1000) / 10 : 0;
+        var label = g.sub_category
+          ? esc(g.category) + ' \u00b7 ' + esc(g.sub_category)
+          : esc(g.category) + ' <span class="badge sub">No sub-category</span>';
+        return '<div class="cat-row" data-filter-cat="' + esc(g.category) + '">'
+          + '<div class="cat-top">'
+          + '<div class="cat-name">' + label + (!g.is_raw_material ? ' <span class="badge">Overhead</span>' : '') + '</div>'
+          + '<div class="cat-amt">' + inr(g.total_amount) + '</div>'
+          + '</div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(2, share)) + '%"></div></div>'
+          + '<div class="cat-foot"><span>' + share + '% of spend \u00b7 ' + g.bill_count + ' bill' + (g.bill_count === 1 ? '' : 's') + '</span></div>'
+          + '</div>';
+      }).join("") + '</div>';
+      return;
+    }
+    box.innerHTML = '<div class="cat-list">' + list.map(function (c) {
+      var subs = [];
+      purchases.forEach(function (p) {
+        if (String(p.category || "").toLowerCase() !== String(c.category || "").toLowerCase()) return;
+        var sub = String(p.sub_category || "").trim();
+        if (sub && !subs.some(function (x) { return x.toLowerCase() === sub.toLowerCase(); })) subs.push(sub);
+      });
+      var pills = subs.length ? '<div class="sub-pills">' + subs.map(function (x) { return '<span class="sub-pill">' + esc(x) + '</span>'; }).join("") + '</div>' : "";
       return '<div class="cat-row" data-filter-cat="' + esc(c.category) + '">'
         + '<div class="cat-top">'
         + '<div class="cat-name">' + esc(c.category) + (!c.is_raw_material ? ' <span class="badge">Overhead</span>' : '') + '</div>'
         + '<div class="cat-amt">' + inr(c.total_amount) + '</div>'
         + '</div>'
         + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(2, c.share_pct)) + '%"></div></div>'
-        + '<div class="cat-foot"><span>' + c.share_pct + '% of spend · ' + c.bill_count + ' bill' + (c.bill_count === 1 ? '' : 's') + '</span>' + rateHtml + '</div>'
+        + pills
+        + '<div class="cat-foot"><span>' + c.share_pct + '% of spend \u00b7 ' + c.bill_count + ' bill' + (c.bill_count === 1 ? '' : 's') + '</span>' + rateBadgeHtml(c) + '</div>'
         + '</div>';
     }).join("") + '</div>';
   }
@@ -1966,7 +2047,7 @@
         if (state.filterStatus === "unpaid" && p.payment_status === "paid") return false;
         if (state.filterStatus === "paid" && p.payment_status !== "paid") return false;
         if (q) {
-          var hay = [p.merchant, p.category, p.item_name, p.notes, p.payment_mode].join(" ").toLowerCase();
+          var hay = [p.merchant, p.category, p.sub_category, p.item_name, p.notes, p.payment_mode].join(" ").toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -1984,7 +2065,7 @@
         var qtyTxt = p.quantity ? (p.quantity + (p.unit ? " " + p.unit : "") + (p.unit_price ? " @ " + inr(p.unit_price) + "/" + (p.unit || "u") : "")) : "";
         return '<div class="tx-row">'
           + '<div class="tx-left">'
-          + '<div class="tx-title">' + esc(p.merchant) + ' <span class="badge">' + esc(p.category) + '</span> ' + stBadge + '</div>'
+          + '<div class="tx-title">' + esc(p.merchant) + ' <span class="badge">' + esc(p.category) + (p.sub_category ? ' · ' + esc(p.sub_category) : '') + '</span> ' + stBadge + '</div>'
           + '<div class="tx-sub">' + esc(p.purchase_date)
           + (p.item_name ? ' · ' + esc(p.item_name) : '')
           + (qtyTxt ? ' · ' + esc(qtyTxt) : '')
@@ -2046,6 +2127,85 @@
     if (custom && focus) input.focus();
   }
 
+
+  function currentCategoryName() {
+    if ($("pCategory").value === "__custom__") return $("pCustomCategory").value.trim();
+    return $("pCategory").value.trim();
+  }
+
+  function knownSubsFor(category) {
+    var want = String(category || "").trim().toLowerCase();
+    var keys = Object.keys(CATEGORY_SUBS);
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i].toLowerCase() === want) return CATEGORY_SUBS[keys[i]].slice();
+    }
+    return [];
+  }
+
+  function usedSubsFor(category) {
+    var want = String(category || "").trim().toLowerCase();
+    var out = [];
+    var d = state.data || {};
+    (d.recent_purchases || []).forEach(function (p) {
+      if (String(p.category || "").trim().toLowerCase() !== want) return;
+      var sub = String(p.sub_category || "").trim();
+      if (sub && !out.some(function (x) { return x.toLowerCase() === sub.toLowerCase(); })) out.push(sub);
+    });
+    return out;
+  }
+
+  function syncCustomSubCategory(focus) {
+    var custom = $("pSubCategory").value === "__custom__";
+    var input = $("pCustomSubCategory");
+    input.classList.toggle("hidden", !custom);
+    input.disabled = !custom;
+    if (custom && focus) input.focus();
+  }
+
+  function readSubCategoryValue() {
+    var v = $("pSubCategory").value;
+    if (!v) return "";
+    if (v === "__custom__") return $("pCustomSubCategory").value.trim();
+    return v;
+  }
+
+  function fillSubCategoryOptions(selected) {
+    var select = $("pSubCategory");
+    var category = currentCategoryName();
+    var list = [];
+    function add(value) {
+      var v = String(value || "").trim();
+      if (!v || v === "__custom__") return;
+      if (!list.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) list.push(v);
+    }
+    knownSubsFor(category).forEach(add);
+    usedSubsFor(category).forEach(add);
+    var want = String(selected || "").trim();
+    if (want && want !== "__custom__") add(want);
+    select.innerHTML = "";
+    var none = document.createElement("option");
+    none.value = "";
+    none.textContent = "\u2014 Optional \u2014";
+    select.appendChild(none);
+    list.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+    var customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "+ Custom sub-category\u2026";
+    select.appendChild(customOpt);
+    if (!want) select.value = "";
+    else {
+      var match = list.filter(function (x) { return x.toLowerCase() === want.toLowerCase(); })[0];
+      select.value = match || "";
+    }
+    $("pCustomSubCategory").value = "";
+    syncCustomSubCategory(false);
+  }
+
   function setPurchaseCategory(cat) {
     var select = $("pCategory");
     var d = state.data || {};
@@ -2086,8 +2246,13 @@
     $("pCustomCategory").value = current === "__custom__" ? current : "";
     syncCustomCategory(false);
   }
-  setPurchaseCategory("Meat");
-  $("pCategory").addEventListener("change", function () { syncCustomCategory(true); });
+  setPurchaseCategory(DEFAULT_CATEGORY);
+  $("pCategory").addEventListener("change", function () {
+    syncCustomCategory(true);
+    fillSubCategoryOptions("");
+  });
+  $("pCustomCategory").addEventListener("input", function () { fillSubCategoryOptions(readSubCategoryValue()); });
+  $("pSubCategory").addEventListener("change", function () { syncCustomSubCategory(true); });
 
   function setPurchaseStatus(st) {
     $("pStatus").value = st;
@@ -2121,7 +2286,8 @@
   function openPurchaseModal(existing) {
     $("pModalTitle").textContent = existing ? "Edit Purchase" : "Add Shop Purchase";
     $("pId").value = existing ? existing.id : "";
-    setPurchaseCategory(existing ? existing.category : "Meat");
+    setPurchaseCategory(existing ? existing.category : DEFAULT_CATEGORY);
+    fillSubCategoryOptions(existing ? (existing.sub_category || "") : "");
     $("pDate").value = existing ? existing.purchase_date : todayIST();
     $("pMerchant").value = existing ? existing.merchant : "";
     $("pItem").value = existing ? (existing.item_name || "") : "";
@@ -2203,6 +2369,7 @@
       action: id ? "update_purchase" : "add_purchase",
       id: id || undefined,
       category: category,
+      sub_category: readSubCategoryValue() || null,
       purchase_date: $("pDate").value,
       merchant: $("pMerchant").value.trim(),
       item_name: $("pItem").value.trim() || null,
@@ -2700,6 +2867,17 @@
       }).catch(function (err) { toast((err && err.message) || "Failed"); });
     }
   });
+
+
+  if ($("matViewToggle")) {
+    $("matViewToggle").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-matview]");
+      if (!b) return;
+      matView = b.getAttribute("data-matview") === "subcategory" ? "subcategory" : "category";
+      try { localStorage.setItem("pfb_shop_mat_view", matView); } catch (err) {}
+      renderMaterials();
+    });
+  }
 
   $("tabMaterials").addEventListener("click", function (e) {
     var row = e.target.closest("[data-filter-cat]");
