@@ -1137,30 +1137,13 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  window.__pfbSbReady = new Promise(function (resolve) {
-    if (window.supabase && window.supabase.createClient) { resolve(true); return; }
-    function loadScript(src, onErr) {
-      var s = document.createElement("script");
-      s.src = src;
-      s.async = true;
-      s.onload = function () { resolve(!!(window.supabase && window.supabase.createClient)); };
-      s.onerror = onErr || function () { resolve(false); };
-      document.head.appendChild(s);
-    }
-    loadScript(
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js",
-      function () {
-        loadScript("https://unpkg.com/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js", function () { resolve(false); });
-      }
-    );
-  });
   window.__pfbTgReady = (function () {
     var inTg = /tgWebAppData/i.test(location.hash + location.search) || /Telegram/i.test(navigator.userAgent || "");
     if (!inTg) return Promise.resolve(false);
     return new Promise(function (resolve) {
       var done = false;
       var finish = function (ok) { if (!done) { done = true; resolve(ok); } };
-      setTimeout(function () { finish(false); }, 3000);
+      setTimeout(function () { finish(false); }, 2500);
       var s = document.createElement("script");
       s.src = "https://telegram.org/js/telegram-web-app.js";
       s.async = true;
@@ -1231,11 +1214,88 @@
   syncThemeBtn();
 
   // Auth headers
+  // Zero-dependency Supabase Auth REST helper (shares exact localStorage key with index.html; 0 KB CDN!)
+  var SB_STORAGE_KEY = "sb-kdqkgmbjenbtjqysqvdu-auth-token";
+  function readStoredSession() {
+    try {
+      var raw = localStorage.getItem(SB_STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.access_token ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function saveStoredSession(sess) {
+    try {
+      if (!sess) { localStorage.removeItem(SB_STORAGE_KEY); return; }
+      if (!sess.expires_at && sess.expires_in) {
+        sess.expires_at = Math.floor(Date.now() / 1000) + Number(sess.expires_in);
+      }
+      localStorage.setItem(SB_STORAGE_KEY, JSON.stringify(sess));
+    } catch (e) {}
+  }
+  function sbRestAuth(path, body) {
+    return fetch(SUPABASE_URL + "/auth/v1" + path, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        if (!res.ok) {
+          var msg = d.msg || d.error_description || d.message || d.error || ("HTTP " + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        return d;
+      });
+    });
+  }
+  var sbAuth = {
+    getSession: function () {
+      var s = readStoredSession();
+      if (!s) return Promise.resolve({ data: { session: null } });
+      var now = Math.floor(Date.now() / 1000);
+      if (s.expires_at && s.expires_at - now < 60 && s.refresh_token) {
+        return sbRestAuth("/token?grant_type=refresh_token", { refresh_token: s.refresh_token })
+          .then(function (ns) { saveStoredSession(ns); return { data: { session: ns } }; })
+          .catch(function () { saveStoredSession(null); return { data: { session: null } }; });
+      }
+      return Promise.resolve({ data: { session: s } });
+    },
+    signInWithOtp: function (opts) {
+      return sbRestAuth("/otp", { email: opts.email, create_user: false })
+        .then(function (d) { return { data: d, error: null }; })
+        .catch(function (err) { return { data: null, error: err }; });
+    },
+    verifyOtp: function (opts) {
+      return sbRestAuth("/verify", { email: opts.email, token: opts.token, type: opts.type || "email" })
+        .then(function (d) {
+          var sess = d && d.access_token ? d : (d && d.session ? d.session : null);
+          if (!sess || !sess.access_token) throw new Error("Invalid or expired code.");
+          saveStoredSession(sess);
+          return { data: { session: sess }, error: null };
+        })
+        .catch(function (err) { return { data: null, error: err }; });
+    },
+    signOut: function () {
+      var s = readStoredSession();
+      saveStoredSession(null);
+      try { localStorage.removeItem("pfb-shop-cache-" + state.period); } catch (e) {}
+      if (s && s.access_token) {
+        fetch(SUPABASE_URL + "/auth/v1/logout", {
+          method: "POST",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + s.access_token }
+        }).catch(function () {});
+      }
+      return Promise.resolve();
+    }
+  };
+
   function authHeaders() {
     if (state.tgInitData) {
       return Promise.resolve({ "x-telegram-init-data": state.tgInitData, "Content-Type": "application/json" });
     }
-    return state.sb.auth.getSession().then(function (r) {
+    return sbAuth.getSession().then(function (r) {
       var s = r && r.data && r.data.session;
       if (!s || !s.access_token) {
         var e = new Error("Not signed in");
@@ -1278,8 +1338,24 @@
   }
 
   function loadOverview() {
+    // Instant stale-while-revalidate paint from localStorage if available
+    var cacheKey = "pfb-shop-cache-" + state.period;
+    try {
+      var cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        var parsed = JSON.parse(cached);
+        if (parsed && parsed.kpis) {
+          state.data = parsed;
+          $("gateView").classList.add("hidden");
+          $("appView").classList.remove("hidden");
+          $("signOutBtn").classList.toggle("hidden", !state.webMode);
+          renderAll();
+        }
+      }
+    } catch (e) {}
     return apiPost({ action: "get_overview", period: state.period }).then(function (data) {
       state.data = data;
+      try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
       $("gateView").classList.add("hidden");
       $("appView").classList.remove("hidden");
       $("signOutBtn").classList.toggle("hidden", !state.webMode);
@@ -2370,7 +2446,7 @@
     if (!email) { $("authErr").textContent = "Enter your email address."; return; }
     $("authErr").textContent = "";
     $("sendCodeBtn").disabled = true;
-    state.sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } }).then(function (r) {
+    sbAuth.signInWithOtp({ email: email, options: { shouldCreateUser: false } }).then(function (r) {
       if (r.error) throw r.error;
       state.loginEmail = email;
       $("sentEmailTxt").textContent = email;
@@ -2387,7 +2463,7 @@
     if (!token) { $("authErr").textContent = "Enter the login code from your email."; return; }
     $("authErr").textContent = "";
     $("verifyCodeBtn").disabled = true;
-    state.sb.auth.verifyOtp({ email: state.loginEmail, token: token, type: "email" }).then(function (r) {
+    sbAuth.verifyOtp({ email: state.loginEmail, token: token, type: "email" }).then(function (r) {
       if (r.error) throw r.error;
       return loadOverview();
     }).catch(function (err) {
@@ -2402,13 +2478,12 @@
   });
 
   function doSignOut() {
-    if (!state.sb) return;
-    state.sb.auth.signOut().then(function () { showGate("signin"); });
+    sbAuth.signOut().then(function () { showGate("signin"); });
   }
   $("signOutBtn").addEventListener("click", doSignOut);
   $("gateSignOutBtn").addEventListener("click", doSignOut);
 
-  // Boot (non-blocking on mobile 4G: never stalls on telegram.org in regular browsers)
+  // Boot: 0 external CDN scripts needed on mobile browsers!
   function boot() {
     showGate("checking");
     Promise.resolve(window.__pfbTgReady).then(function () {
@@ -2419,23 +2494,19 @@
         return;
       }
       state.webMode = true;
-      return Promise.resolve(window.__pfbSbReady).then(function () {
-        if (!window.supabase || !window.supabase.createClient) {
-          $("authErr").textContent = "Could not load auth library. Refresh the page.";
+      sbAuth.getSession().then(function (r) {
+        if (r && r.data && r.data.session) {
+          loadOverview();
+        } else {
           showGate("signin");
-          return;
         }
-        state.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
-        return state.sb.auth.getSession().then(function (r) {
-          if (r && r.data && r.data.session) {
-            loadOverview();
-          } else {
-            showGate("signin");
-          }
-        }).catch(function () { showGate("signin"); });
-      });
+      }).catch(function () { showGate("signin"); });
+    });
+  }
+
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
     });
   }
 
