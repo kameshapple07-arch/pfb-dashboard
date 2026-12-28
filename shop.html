@@ -321,7 +321,64 @@
     padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
     z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
   }
-</style>
+
+    /* Phase 2: Goal Bar, Alert Banner, 5-Tab Layout, Cards & Steppers */
+    .goal-card{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
+    .goal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .goal-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+    .goal-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap}
+    .goal-edit-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+    .goal-edit-btn:hover{color:var(--text);border-color:var(--text)}
+    .bar-fill.green{background:var(--green)}
+    .bar-fill.amber{background:var(--amber)}
+    .bar-fill.red{background:var(--red)}
+
+    .alert-banner{margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid rgba(215,25,33,.35);background:rgba(215,25,33,.08);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+    .alert-banner-links{display:flex;gap:8px;flex-wrap:wrap}
+    .alert-link{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+
+    .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:0 0 auto}
+
+    .sub-sec{margin-top:20px}
+    .sub-sec:first-child{margin-top:0}
+    .card-panel{padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);margin-bottom:12px}
+    .mini-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+    .mini-kpi{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2, var(--bg))}
+    .mini-kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .mini-kpi-val{font-size:16px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+
+    .dow-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+    .dow-cell{padding:8px 4px;border-radius:10px;border:1px solid var(--border);text-align:center;background:var(--surface-2, var(--bg))}
+    .dow-lbl{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .dow-val{font-size:14px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+    .dow-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+    .stock-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);margin-bottom:8px;flex-wrap:wrap}
+    .stock-row.low{border-color:rgba(215,25,33,.45);background:rgba(215,25,33,.04)}
+    .stepper{display:flex;align-items:center;gap:6px}
+    .step-btn{width:32px;height:32px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .step-btn:hover{border-color:var(--text)}
+    .step-qty{min-width:56px;text-align:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+
+    .payout-row,.comp-row,.log-row{padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);margin-bottom:8px}
+    .row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .row-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .row-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+    .row-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .xs-btn{background:transparent;border:1px solid var(--border);color:var(--text);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
+    .xs-btn.danger{color:var(--red);border-color:rgba(215,25,33,.35)}
+    .xs-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+    .preview-box{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2, var(--bg));font-size:12px;margin:8px 0;line-height:1.5}
+
+    @media (max-width:600px){
+      .mini-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .dow-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
+
+  </style>
 </head>
 <body>
 
@@ -436,25 +493,124 @@
     </div>
   </section>
 
-  <!-- Who to Pay -->
-  <section>
-    <div class="sec-head">
-      <div class="sec-title">Who to Pay · Supplier Payables (All Time)</div>
-      <span class="badge" id="payablesCountBadge">0 open</span>
+  <!-- Cart-to-Shop Profit Goal Bar -->
+  <section class="goal-card" id="goalCard">
+    <div class="goal-top">
+      <div class="goal-title">🎯 <span id="goalName">Small Shop Upgrade Fund</span></div>
+      <button type="button" class="goal-edit-btn" id="editGoalBtn">✏️ Edit Goal</button>
     </div>
-    <div id="whoToPayBox" class="payable-list"></div>
+    <div class="bar-track"><div class="bar-fill green" id="goalBarFill" style="width:0%"></div></div>
+    <div class="goal-meta">
+      <span id="goalSavedTxt">₹0 of ₹1,50,000 (0%)</span>
+      <span id="goalRemTxt">₹1,50,000 to go</span>
+    </div>
   </section>
 
-  <!-- Analysis Tabs -->
-  <section style="margin-top:20px">
+  <!-- Compact Alert Banner (only shown when Low Stock or Overdue Compliance exists) -->
+  <div id="alertBanner" class="alert-banner hidden">
+    <div id="alertBannerText"></div>
+    <div class="alert-banner-links" id="alertBannerLinks"></div>
+  </div>
+
+  <!-- 5-Tab Workspace -->
+  <section style="margin-top:16px">
     <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="materials">Raw Materials</button>
-      <button type="button" class="tab" data-tab="vendors">Vendors</button>
+      <button type="button" class="tab active" data-tab="overview">Overview</button>
+      <button type="button" class="tab" data-tab="handi">Handi &amp; Cash</button>
+      <button type="button" class="tab" data-tab="stock">Stock <span id="stockTabBadge"></span></button>
+      <button type="button" class="tab" data-tab="apps">Apps &amp; Legal <span id="appsTabBadge"></span></button>
       <button type="button" class="tab" data-tab="ledger">Ledger</button>
     </div>
 
-    <div id="tabMaterials"></div>
-    <div id="tabVendors" class="hidden"></div>
+    <!-- TAB 1: OVERVIEW (Who to Pay + Raw Materials + Vendors) -->
+    <div id="tabOverview">
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">Who to Pay · Supplier Payables (All Time)</div>
+          <span class="badge" id="payablesCountBadge">0 open</span>
+        </div>
+        <div id="whoToPayBox" class="payable-list"></div>
+      </div>
+
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">Raw Materials &amp; Rate Alerts</div>
+        </div>
+        <div id="tabMaterials"></div>
+      </div>
+
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">Vendors Breakdown</div>
+        </div>
+        <div id="tabVendors"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HANDI & CASH -->
+    <div id="tabHandi" class="hidden">
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">🍲 Handi Yield &amp; Wastage Log</div>
+          <button type="button" class="btn-primary" id="addHandiBtn" style="padding:6px 12px;font-size:12px">+ Log Handi</button>
+        </div>
+        <div id="handiKpis" class="mini-kpis"></div>
+        <div class="card-panel">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Day-of-Week Demand Pattern (Avg Sold / Wasted)</div>
+          <div id="dowGrid" class="dow-grid"></div>
+        </div>
+        <div id="handiList"></div>
+      </div>
+
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">💵 5-Minute Daily Cash Box Close</div>
+          <button type="button" class="btn-secondary" id="addCashCloseBtn" style="padding:6px 12px;font-size:12px">+ Close Cash Box</button>
+        </div>
+        <div id="cashCloseList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: STOCK -->
+    <div id="tabStock" class="hidden">
+      <div class="sec-head">
+        <div class="sec-title">📦 Packaging &amp; Commercial LPG Stock</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-primary" id="addStockBtn" style="padding:6px 12px;font-size:12px">+ Add Item</button>
+        </div>
+      </div>
+      <div id="stockList"></div>
+    </div>
+
+    <!-- TAB 4: APPS & LEGAL -->
+    <div id="tabApps" class="hidden">
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">🛵 Swiggy / Zomato Gross vs. Net Payouts</div>
+          <button type="button" class="btn-primary" id="addPayoutBtn" style="padding:6px 12px;font-size:12px">+ Log Payout</button>
+        </div>
+        <div id="payoutKpis" class="mini-kpis"></div>
+        <div id="payoutList"></div>
+      </div>
+
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">📊 GST Turnover Watch (<span id="gstFyLabel">FY</span>)</div>
+          <button type="button" class="goal-edit-btn" id="editGstBtn">Edit Limit</button>
+        </div>
+        <div class="card-panel" id="gstWatchCard"></div>
+      </div>
+
+      <div class="sub-sec">
+        <div class="sec-head">
+          <div class="sec-title">📋 Chennai Compliance &amp; Renewal Reminders</div>
+          <button type="button" class="btn-secondary" id="addComplianceBtn" style="padding:6px 12px;font-size:12px">+ Add Reminder</button>
+        </div>
+        <div id="complianceList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: LEDGER -->
     <div id="tabLedger" class="hidden">
       <div class="ledger-bar">
         <div class="seg">
@@ -665,6 +821,319 @@
   </div>
 </div>
 
+<!-- Goal & GST Settings Modal -->
+<div id="goalModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Shop Upgrade Goal &amp; GST Watch</div>
+      <button type="button" class="close-btn" data-close="goalModal">×</button>
+    </div>
+    <form id="goalForm">
+      <div class="field">
+        <label for="gName">Goal Name</label>
+        <input type="text" id="gName" placeholder="Small Shop Upgrade Fund" required>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="gTarget">Target Amount ₹</label>
+          <input type="number" step="any" min="0" id="gTarget" required>
+        </div>
+        <div class="field">
+          <label for="gStart">Starting Saved ₹</label>
+          <input type="number" step="any" min="0" id="gStart" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="gGstLimit">FY GST Turnover Watch Limit ₹</label>
+        <input type="number" step="any" min="1" id="gGstLimit" required>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="goalModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="gSaveBtn">Save Settings</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Handi Yield & Wastage Modal -->
+<div id="handiModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Log Handi Yield &amp; Wastage</div>
+      <button type="button" class="close-btn" data-close="handiModal">×</button>
+    </div>
+    <form id="handiForm">
+      <div class="grid2">
+        <div class="field">
+          <label for="hDate">Date</label>
+          <input type="date" id="hDate" required>
+        </div>
+        <div class="field">
+          <label for="hItem">Dish / Item</label>
+          <input type="text" id="hItem" value="Chicken Biryani" list="handiItemsList" required>
+          <datalist id="handiItemsList">
+            <option value="Chicken Biryani">
+            <option value="Mutton Biryani">
+            <option value="Kuska">
+            <option value="Egg Biryani">
+          </datalist>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="hCooked">Handis Cooked</label>
+          <input type="number" step="0.25" min="0.25" id="hCooked" value="1" required>
+        </div>
+        <div class="field">
+          <label for="hTargetPer">Target Plates / Handi</label>
+          <input type="number" step="1" min="1" id="hTargetPer" value="40" required>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="hSold">Plates Sold *</label>
+          <input type="number" step="1" min="0" id="hSold" value="0" required>
+        </div>
+        <div class="field">
+          <label for="hWasted">Plates Wasted</label>
+          <input type="number" step="1" min="0" id="hWasted" value="0">
+        </div>
+        <div class="field">
+          <label for="hCost">Est. Cost/Plate ₹</label>
+          <input type="number" step="any" min="0" id="hCost" value="75">
+        </div>
+      </div>
+      <div id="hPreview" class="preview-box"></div>
+      <div class="field">
+        <label for="hNotes">Notes (optional)</label>
+        <input type="text" id="hNotes" placeholder="e.g. Rainy evening, extra portion served">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="handiModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="hSaveBtn">Save Handi Log</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Daily Cash Box Close Modal -->
+<div id="cashCloseModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">5-Minute Daily Cash Box Close</div>
+      <button type="button" class="close-btn" data-close="cashCloseModal">×</button>
+    </div>
+    <form id="cashCloseForm">
+      <div class="grid2">
+        <div class="field">
+          <label for="cDate">Close Date</label>
+          <input type="date" id="cDate" required>
+        </div>
+        <div class="field">
+          <label for="cOpen">Opening Cash Float ₹</label>
+          <input type="number" step="any" min="0" id="cOpen" value="0" required>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field">
+          <label for="cSales">+ Cash Sales ₹</label>
+          <input type="number" step="any" min="0" id="cSales" value="0" required>
+        </div>
+        <div class="field">
+          <label for="cPurchases">− Cash Buys ₹</label>
+          <input type="number" step="any" min="0" id="cPurchases" value="0" required>
+        </div>
+        <div class="field">
+          <label for="cOtherOut">− Other Out ₹</label>
+          <input type="number" step="any" min="0" id="cOtherOut" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cActual">Actual Counted Cash ₹ *</label>
+        <input type="number" step="any" min="0" id="cActual" placeholder="Count cash in box" required>
+      </div>
+      <div id="cPreview" class="preview-box"></div>
+      <div class="field">
+        <label for="cNotes">Notes (optional)</label>
+        <input type="text" id="cNotes" placeholder="e.g. Paid ₹100 auto fare in cash">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="cashCloseModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="cSaveBtn">Save Cash Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Stock Item Modal -->
+<div id="stockModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="stModalTitle">Add Stock Item</div>
+      <button type="button" class="close-btn" data-close="stockModal">×</button>
+    </div>
+    <form id="stockForm">
+      <input type="hidden" id="stId">
+      <div class="grid2">
+        <div class="field">
+          <label for="stName">Item Name *</label>
+          <input type="text" id="stName" placeholder="e.g. Biryani Boxes" required>
+        </div>
+        <div class="field">
+          <label for="stUnit">Unit</label>
+          <select id="stUnit">
+            <option value="pcs">pcs</option>
+            <option value="cylinders">cylinders</option>
+            <option value="rolls">rolls</option>
+            <option value="packs">packs</option>
+            <option value="kg">kg</option>
+            <option value="L">L</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="stQty">Current Qty *</label>
+          <input type="number" step="any" min="0" id="stQty" value="0" required>
+        </div>
+        <div class="field">
+          <label for="stMin">Low-Stock Alert At ≤</label>
+          <input type="number" step="any" min="0" id="stMin" value="10" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="stNotes">Notes (optional)</label>
+        <input type="text" id="stNotes" placeholder="Supplier or size note">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="stockModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="stSaveBtn">Save Stock Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Swiggy / Zomato Payout Modal -->
+<div id="payoutModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Log Swiggy / Zomato Payout</div>
+      <button type="button" class="close-btn" data-close="payoutModal">×</button>
+    </div>
+    <form id="payoutForm">
+      <div class="grid3">
+        <div class="field">
+          <label for="agPlatform">Platform</label>
+          <select id="agPlatform">
+            <option value="Swiggy">Swiggy</option>
+            <option value="Zomato">Zomato</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="agStart">Period Start</label>
+          <input type="date" id="agStart" required>
+        </div>
+        <div class="field">
+          <label for="agEnd">Period End</label>
+          <input type="date" id="agEnd" required>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="agGross">Gross Sales ₹ *</label>
+          <input type="number" step="any" min="0" id="agGross" placeholder="25000" required>
+        </div>
+        <div class="field">
+          <label for="agComm">Commission + GST ₹</label>
+          <input type="number" step="any" min="0" id="agComm" value="0">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="agDisc">Discounts + Ads ₹</label>
+          <input type="number" step="any" min="0" id="agDisc" value="0">
+        </div>
+        <div class="field">
+          <label for="agPen">TDS + Penalties ₹</label>
+          <input type="number" step="any" min="0" id="agPen" value="0">
+        </div>
+      </div>
+      <div id="agPreview" class="preview-box"></div>
+      <div class="field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="agReceived" style="width:auto"> Bank payout already received
+        </label>
+      </div>
+      <div class="field">
+        <label for="agNotes">Notes (optional)</label>
+        <input type="text" id="agNotes" placeholder="Weekly statement ref or dispute note">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="payoutModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="agSaveBtn">Save Payout</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Compliance Item Modal -->
+<div id="complianceModal" class="backdrop hidden" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="cpModalTitle">Add Compliance Reminder</div>
+      <button type="button" class="close-btn" data-close="complianceModal">×</button>
+    </div>
+    <form id="complianceForm">
+      <input type="hidden" id="cpId">
+      <div class="field">
+        <label for="cpTitle">Title *</label>
+        <input type="text" id="cpTitle" placeholder="e.g. FSSAI Basic Registration" required>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="cpCategory">Category</label>
+          <select id="cpCategory">
+            <option value="FSSAI">FSSAI</option>
+            <option value="GCC License">GCC License</option>
+            <option value="Rent / Permit">Rent / Permit</option>
+            <option value="GST / Tax">GST / Tax</option>
+            <option value="License">License</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cpStatus">Status</label>
+          <select id="cpStatus">
+            <option value="pending">Pending</option>
+            <option value="active">Active</option>
+            <option value="expiring_soon">Expiring Soon</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="cpDue">Due / Renewal Date</label>
+          <input type="date" id="cpDue">
+        </div>
+        <div class="field">
+          <label for="cpRef">License / Ref No.</label>
+          <input type="text" id="cpRef" placeholder="Optional">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cpNotes">Notes (optional)</label>
+        <input type="text" id="cpNotes" placeholder="Renewal portal, agent phone, etc.">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="complianceModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="cpSaveBtn">Save Reminder</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -682,7 +1151,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var state = {
     period: "month",
-    tab: "materials",
+    tab: "overview",
     ledgerView: "purchases",
     filterText: "",
     filterStatus: "all",
@@ -837,10 +1306,192 @@
       $("kPayablesSub").textContent = "All suppliers settled";
     }
 
+    renderGoalAndAlerts();
     renderWhoToPay();
     renderMaterials();
     renderVendors();
+    renderHandiAndCash();
+    renderStock();
+    renderAppsAndLegal();
     renderLedger();
+  }
+
+  function renderGoalAndAlerts() {
+    var d = state.data || {};
+    var g = d.goal_progress || { goal_name: "Small Shop Upgrade Fund", target_amount: 150000, total_saved: 0, remaining: 150000, progress_pct: 0 };
+    $("goalName").textContent = g.goal_name || "Small Shop Upgrade Fund";
+    $("goalBarFill").style.width = Math.min(100, Math.max(0, Number(g.progress_pct || 0))) + "%";
+    $("goalSavedTxt").textContent = inr(g.total_saved) + " of " + inr(g.target_amount) + " (" + Number(g.progress_pct || 0) + "%)";
+    $("goalRemTxt").textContent = g.remaining > 0 ? (inr(g.remaining) + " to go") : "🎉 Goal reached!";
+
+    var st = d.stock_items || { low_stock_count: 0, low_stock_names: [] };
+    var cp = d.compliance || { overdue_count: 0, due_soon_count: 0 };
+    var ag = d.aggregator_payouts || { high_deduction_count: 0, open_dispute_count: 0 };
+
+    $("stockTabBadge").innerHTML = st.low_stock_count > 0 ? ' <span class="badge red">' + st.low_stock_count + '</span>' : "";
+    var appsAlerts = (cp.overdue_count || 0) + (ag.high_deduction_count || 0);
+    $("appsTabBadge").innerHTML = appsAlerts > 0 ? ' <span class="badge red">' + appsAlerts + '</span>' : "";
+
+    var msgs = [];
+    var links = [];
+    if (st.low_stock_count > 0) {
+      msgs.push("🔴 " + st.low_stock_count + " low stock (" + (st.low_stock_names || []).slice(0, 3).join(", ") + ")");
+      links.push('<button type="button" class="alert-link" data-jump-tab="stock">View Stock →</button>');
+    }
+    if (cp.overdue_count > 0) {
+      msgs.push("⚠️ " + cp.overdue_count + " overdue compliance item" + (cp.overdue_count === 1 ? "" : "s"));
+      links.push('<button type="button" class="alert-link" data-jump-tab="apps">View Legal →</button>');
+    }
+    var banner = $("alertBanner");
+    if (msgs.length) {
+      $("alertBannerText").textContent = msgs.join(" · ");
+      $("alertBannerLinks").innerHTML = links.join("");
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  function renderHandiAndCash() {
+    var d = state.data || {};
+    var h = d.handi_summary || { total_handis: 0, plates_sold: 0, plates_wasted: 0, weekly_wasted_value: 0, weekly_wasted_plates: 0, shortfall_count: 0, dow_averages: [], recent_logs: [] };
+
+    $("handiKpis").innerHTML =
+      '<div class="mini-kpi"><div class="mini-kpi-lbl">Handis (Period)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">7d Wasted</div><div class="mini-kpi-val ' + (h.weekly_wasted_plates > 0 ? 'c-red' : 'c-green') + '">' + h.weekly_wasted_plates + ' pl' + (h.weekly_wasted_value > 0 ? ' · ' + inr(h.weekly_wasted_value) : '') + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfall Alerts</div><div class="mini-kpi-val ' + (h.shortfall_count > 0 ? 'c-amber' : 'c-green') + '">' + h.shortfall_count + '</div></div>';
+
+    var dows = h.dow_averages || [];
+    $("dowGrid").innerHTML = dows.map(function (x) {
+      return '<div class="dow-cell">'
+        + '<div class="dow-lbl">' + esc(x.label) + '</div>'
+        + '<div class="dow-val">' + (x.days_logged > 0 ? x.avg_sold : '—') + '</div>'
+        + '<div class="dow-sub">' + (x.days_logged > 0 ? ('W: ' + x.avg_wasted) : '0d') + '</div>'
+        + '</div>';
+    }).join("");
+
+    var hList = h.recent_logs || [];
+    if (!hList.length) {
+      $("handiList").innerHTML = '<div class="empty"><strong>No handi logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or in Telegram: <code>shop handi 2 chicken 72 sold 6 wasted</code>).</div>';
+    } else {
+      $("handiList").innerHTML = hList.map(function (r) {
+        var badges = '';
+        if (r.is_shortfall) badges += ' <span class="badge red">Shortfall ' + r.yield_shortfall_pct + '%</span>';
+        else badges += ' <span class="badge green">Yield OK</span>';
+        if (r.plates_wasted > 0) badges += ' <span class="badge amber">Wasted ' + r.plates_wasted + (r.wasted_value > 0 ? ' (' + inr(r.wasted_value) + ')' : '') + '</span>';
+        return '<div class="log-row">'
+          + '<div class="row-top">'
+          + '<div><div class="row-title">' + esc(r.item_name) + badges + '</div>'
+          + '<div class="row-sub">' + esc(r.log_date) + ' · ' + r.handis_cooked + ' handi(s) (target ' + r.target_total_plates + ' pl) · Sold ' + r.plates_sold + ' · Actual ' + r.actual_plates + (r.notes ? ' · ' + esc(r.notes) : '') + '</div></div>'
+          + '<button type="button" class="xs-btn danger" data-del-handi="' + esc(r.id) + '">Delete</button>'
+          + '</div></div>';
+      }).join("");
+    }
+
+    var cc = (d.cash_closes && d.cash_closes.recent) || [];
+    if (!cc.length) {
+      $("cashCloseList").innerHTML = '<div class="empty"><strong>No cash box closes yet</strong>Close your cash drawer in 5 minutes each night to catch missing cash immediately. Today&#39;s cash sales &amp; buys auto-fill!</div>';
+    } else {
+      $("cashCloseList").innerHTML = cc.map(function (r) {
+        var v = Number(r.variance || 0);
+        var vBadge = Math.abs(v) < 0.5
+          ? '<span class="badge green">Matched ₹0</span>'
+          : (v > 0 ? '<span class="badge green">Over +' + inr(v) + '</span>' : '<span class="badge red">Short ' + inr(v) + '</span>');
+        return '<div class="log-row">'
+          + '<div class="row-top">'
+          + '<div><div class="row-title">' + esc(r.close_date) + ' · Counted ' + inr(r.actual_counted) + ' ' + vBadge + '</div>'
+          + '<div class="row-sub">Open ' + inr(r.opening_float) + ' + Sales ' + inr(r.cash_sales) + ' − Buys ' + inr(r.cash_purchases) + (Number(r.other_cash_out || 0) > 0 ? ' − Other ' + inr(r.other_cash_out) : '') + ' = Expected ' + inr(r.expected_cash) + (r.notes ? ' · ' + esc(r.notes) : '') + '</div></div>'
+          + '<button type="button" class="xs-btn danger" data-del-cash="' + esc(r.id) + '">Delete</button>'
+          + '</div></div>';
+      }).join("");
+    }
+  }
+
+  function renderStock() {
+    var st = (state.data && state.data.stock_items) || { items: [], low_stock_count: 0 };
+    var items = st.items || [];
+    var box = $("stockList");
+    if (!items.length) {
+      box.innerHTML = '<div class="empty"><strong>No stock items tracked yet</strong>Track 19kg LPG cylinders, biryani boxes, foil, raita cups &amp; carry covers so you never run out mid-rush.<div style="margin-top:12px"><button type="button" class="btn-primary" id="seedStockBtn">+ Add Default Cart Essentials</button></div></div>';
+      return;
+    }
+    box.innerHTML = items.map(function (it) {
+      return '<div class="stock-row ' + (it.is_low ? 'low' : '') + '">'
+        + '<div>'
+        + '<div class="row-title">' + esc(it.item_name) + (it.is_low ? ' <span class="badge red">LOW STOCK</span>' : ' <span class="badge green">OK</span>') + '</div>'
+        + '<div class="row-sub">Alert at ≤ ' + it.min_threshold + ' ' + esc(it.unit) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>'
+        + '</div>'
+        + '<div class="stepper">'
+        + '<button type="button" class="step-btn" data-stock-delta="-1" data-stock-id="' + esc(it.id) + '" title="-1">−</button>'
+        + '<span class="step-qty">' + it.current_qty + ' ' + esc(it.unit) + '</span>'
+        + '<button type="button" class="step-btn" data-stock-delta="1" data-stock-id="' + esc(it.id) + '" title="+1">+</button>'
+        + '<button type="button" class="xs-btn" data-edit-stock="' + esc(it.id) + '">Set</button>'
+        + '<button type="button" class="xs-btn danger" data-del-stock="' + esc(it.id) + '">×</button>'
+        + '</div></div>';
+    }).join("");
+  }
+
+  function renderAppsAndLegal() {
+    var d = state.data || {};
+    var ag = d.aggregator_payouts || { items: [], avg_deduction_pct: null, high_deduction_count: 0, pending_payout_total: 0, open_dispute_count: 0 };
+
+    $("payoutKpis").innerHTML =
+      '<div class="mini-kpi"><div class="mini-kpi-lbl">Avg Deduction</div><div class="mini-kpi-val ' + (ag.avg_deduction_pct !== null && ag.avg_deduction_pct >= 27 ? 'c-red' : 'c-green') + '">' + (ag.avg_deduction_pct !== null ? ag.avg_deduction_pct + '%' : '—') + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Pending Payout</div><div class="mini-kpi-val">' + inr(ag.pending_payout_total) + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">High Cut (≥27%)</div><div class="mini-kpi-val ' + (ag.high_deduction_count > 0 ? 'c-red' : 'c-green') + '">' + ag.high_deduction_count + '</div></div>';
+
+    var pItems = ag.items || [];
+    if (!pItems.length) {
+      $("payoutList").innerHTML = '<div class="empty"><strong>No Swiggy / Zomato payouts logged yet</strong>When you start delivery apps, log weekly statements here to watch real deductions (alert at ≥27%) &amp; 7-day dispute windows.</div>';
+    } else {
+      $("payoutList").innerHTML = pItems.map(function (p) {
+        var badges = '<span class="badge">' + esc(p.platform) + '</span>';
+        badges += p.is_high_deduction
+          ? ' <span class="badge red">Cut ' + p.deduction_pct + '% (HIGH)</span>'
+          : ' <span class="badge green">Cut ' + p.deduction_pct + '%</span>';
+        if (p.payout_received) badges += ' <span class="badge green">Received</span>';
+        else if (p.dispute_open) badges += ' <span class="badge amber">Dispute by ' + esc(p.dispute_deadline) + '</span>';
+        else badges += ' <span class="badge">Pending</span>';
+
+        return '<div class="payout-row">'
+          + '<div class="row-top">'
+          + '<div><div class="row-title">' + esc(p.period_start) + ' → ' + esc(p.period_end) + ' ' + badges + '</div>'
+          + '<div class="row-sub">Gross ' + inr(p.gross_sales) + ' → <strong>Net ' + inr(p.net_payout) + '</strong> · Comm+GST ' + inr(p.commission_and_gst) + ' · Disc+Ads ' + inr(p.discounts_and_ads) + ' · TDS/Pen ' + inr(p.penalties_and_tds) + (p.notes ? ' · ' + esc(p.notes) : '') + '</div></div>'
+          + '</div>'
+          + '<div class="row-actions">'
+          + '<button type="button" class="xs-btn ' + (p.payout_received ? '' : 'primary') + '" data-toggle-payout="' + esc(p.id) + '">' + (p.payout_received ? 'Mark Unpaid' : '✓ Mark Received') + '</button>'
+          + '<button type="button" class="xs-btn danger" data-del-payout="' + esc(p.id) + '">Delete</button>'
+          + '</div></div>';
+      }).join("");
+    }
+
+    // GST Turnover Watch
+    var cp = d.compliance || { items: [], fy_label: "FY", fy_turnover: 0, all_time_turnover: 0, gst_threshold_limit: 2000000, fy_pct: 0 };
+    $("gstFyLabel").textContent = cp.fy_label || "FY";
+    var barCls = cp.fy_pct >= 85 ? "red" : (cp.fy_pct >= 65 ? "amber" : "green");
+    $("gstWatchCard").innerHTML =
+      '<div class="row-top"><div class="row-title">' + inr(cp.fy_turnover) + ' <span style="font-weight:500;color:var(--muted)">of ' + inr(cp.gst_threshold_limit) + ' (' + cp.fy_pct + '%)</span></div></div>'
+      + '<div class="bar-track" style="margin:8px 0"><div class="bar-fill ' + barCls + '" style="width:' + Math.min(100, Math.max(0, cp.fy_pct)) + '%"></div></div>'
+      + '<div class="row-sub">Cumulative ' + esc(cp.fy_label) + ' sales (' + esc(cp.fy_start || '') + ' to ' + esc(cp.fy_end || '') + ') vs GST registration watch threshold. All-time sales: ' + inr(cp.all_time_turnover) + '.</div>';
+
+    // Compliance Items
+    var cItems = cp.items || [];
+    if (!cItems.length) {
+      $("complianceList").innerHTML = '<div class="empty"><strong>No compliance reminders yet</strong>Track FSSAI Basic Registration, GCC Street Vendor / Trade Permit, and Cart/Shop Rent due dates.<div style="margin-top:12px"><button type="button" class="btn-primary" id="seedComplianceBtn">+ Add Chennai Cart Checklist</button></div></div>';
+    } else {
+      $("complianceList").innerHTML = cItems.map(function (c) {
+        var stBadge = c.is_overdue
+          ? '<span class="badge red">Overdue</span>'
+          : (c.is_due_soon ? '<span class="badge amber">Due Soon</span>'
+          : (c.status === "active" ? '<span class="badge green">Active</span>' : '<span class="badge">' + esc(c.status) + '</span>'));
+        return '<div class="comp-row">'
+          + '<div class="row-top">'
+          + '<div><div class="row-title">' + esc(c.title) + ' <span class="badge">' + esc(c.category) + '</span> ' + stBadge + '</div>'
+          + '<div class="row-sub">' + (c.due_date ? 'Due: ' + esc(c.due_date) : 'No due date set') + (c.reference_no ? ' · Ref: ' + esc(c.reference_no) : '') + (c.notes ? ' · ' + esc(c.notes) : '') + '</div></div>'
+          + '<div style="display:flex;gap:6px"><button type="button" class="xs-btn" data-edit-comp="' + esc(c.id) + '">Edit</button><button type="button" class="xs-btn danger" data-del-comp="' + esc(c.id) + '">×</button></div>'
+          + '</div></div>';
+      }).join("");
+    }
   }
 
   function renderWhoToPay() {
@@ -1133,7 +1784,7 @@
   document.querySelectorAll("[data-close]").forEach(function (b) {
     b.addEventListener("click", function () { $(b.getAttribute("data-close")).classList.add("hidden"); });
   });
-  ["purchaseModal", "saleModal", "payModal"].forEach(function (id) {
+  ["purchaseModal", "saleModal", "payModal", "goalModal", "handiModal", "cashCloseModal", "stockModal", "payoutModal", "complianceModal"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === $(id)) $(id).classList.add("hidden"); });
   });
 
@@ -1227,10 +1878,344 @@
   function switchTab(tab) {
     state.tab = tab;
     document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-tab") === tab); });
-    $("tabMaterials").classList.toggle("hidden", tab !== "materials");
-    $("tabVendors").classList.toggle("hidden", tab !== "vendors");
+    $("tabOverview").classList.toggle("hidden", tab !== "overview");
+    $("tabHandi").classList.toggle("hidden", tab !== "handi");
+    $("tabStock").classList.toggle("hidden", tab !== "stock");
+    $("tabApps").classList.toggle("hidden", tab !== "apps");
     $("tabLedger").classList.toggle("hidden", tab !== "ledger");
   }
+
+  // ---- Phase 2 Modals & Event Wiring ----
+  function updateHandiPreview() {
+    var cooked = Number($("hCooked").value || 0);
+    var targetPer = Number($("hTargetPer").value || 40);
+    var sold = Number($("hSold").value || 0);
+    var wasted = Number($("hWasted").value || 0);
+    var cost = Number($("hCost").value || 0);
+    var targetTot = Math.round(cooked * targetPer * 100) / 100;
+    var actual = sold + wasted;
+    var shortPct = targetTot > 0 ? Math.round(((targetTot - actual) / targetTot) * 1000) / 10 : 0;
+    var wasteVal = Math.round(wasted * cost * 100) / 100;
+    $("hPreview").innerHTML = 'Target: <strong>' + targetTot + ' plates</strong> · Actual: <strong>' + actual + '</strong> · '
+      + (shortPct > 5 ? '<span class="c-red">Shortfall ' + shortPct + '% (&gt;5% warning!)</span>' : '<span class="c-green">Yield OK (' + shortPct + '% diff)</span>')
+      + (wasted > 0 && wasteVal > 0 ? ' · Wasted cost: <strong class="c-red">' + inr(wasteVal) + '</strong>' : '');
+  }
+  ["hCooked", "hTargetPer", "hSold", "hWasted", "hCost"].forEach(function (id) { $(id).addEventListener("input", updateHandiPreview); });
+
+  function updateCashPreview() {
+    var op = Number($("cOpen").value || 0);
+    var sa = Number($("cSales").value || 0);
+    var pu = Number($("cPurchases").value || 0);
+    var ot = Number($("cOtherOut").value || 0);
+    var ac = $("cActual").value !== "" ? Number($("cActual").value) : null;
+    var exp = Math.round((op + sa - pu - ot) * 100) / 100;
+    var html = 'Expected Closing Cash: <strong>' + inr(exp) + '</strong>';
+    if (ac !== null && isFinite(ac)) {
+      var v = Math.round((ac - exp) * 100) / 100;
+      html += ' · Variance: <strong class="' + (v < -0.5 ? 'c-red' : 'c-green') + '">' + (v >= 0 ? '+' : '') + inr(v) + '</strong>';
+    }
+    $("cPreview").innerHTML = html;
+  }
+  ["cOpen", "cSales", "cPurchases", "cOtherOut", "cActual"].forEach(function (id) { $(id).addEventListener("input", updateCashPreview); });
+
+  function updatePayoutPreview() {
+    var g = Number($("agGross").value || 0);
+    var c = Number($("agComm").value || 0);
+    var d = Number($("agDisc").value || 0);
+    var p = Number($("agPen").value || 0);
+    var net = Math.round((g - c - d - p) * 100) / 100;
+    var pct = g > 0 ? Math.round(((g - net) / g) * 1000) / 10 : 0;
+    $("agPreview").innerHTML = 'Net Bank Payout: <strong>' + inr(net) + '</strong> · Total Deductions: <strong class="' + (pct >= 27 ? 'c-red' : 'c-green') + '">' + pct + '%</strong>' + (pct >= 27 ? ' (⚠️ High ≥27%)' : '');
+  }
+  ["agGross", "agComm", "agDisc", "agPen"].forEach(function (id) { $(id).addEventListener("input", updatePayoutPreview); });
+
+  function openGoalModal() {
+    var s = (state.data && state.data.settings) || {};
+    $("gName").value = s.shop_goal_name || "Small Shop Upgrade Fund";
+    $("gTarget").value = s.shop_goal_target != null ? s.shop_goal_target : 150000;
+    $("gStart").value = s.shop_goal_starting_saved != null ? s.shop_goal_starting_saved : 0;
+    $("gGstLimit").value = s.gst_threshold_limit != null ? s.gst_threshold_limit : 2000000;
+    $("goalModal").classList.remove("hidden");
+  }
+  $("editGoalBtn").addEventListener("click", openGoalModal);
+  $("editGstBtn").addEventListener("click", openGoalModal);
+
+  $("goalForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("gSaveBtn").disabled = true;
+    apiPost({
+      action: "update_shop_settings",
+      shop_goal_name: $("gName").value.trim(),
+      shop_goal_target: Number($("gTarget").value || 0),
+      shop_goal_starting_saved: Number($("gStart").value || 0),
+      gst_threshold_limit: Number($("gGstLimit").value || 2000000)
+    }).then(function () {
+      $("goalModal").classList.add("hidden");
+      toast("Settings updated");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("gSaveBtn").disabled = false; });
+  });
+
+  $("addHandiBtn").addEventListener("click", function () {
+    $("hDate").value = (state.data && state.data.today) || todayIso();
+    $("hItem").value = "Chicken Biryani";
+    $("hCooked").value = "1";
+    $("hTargetPer").value = "40";
+    $("hSold").value = "0";
+    $("hWasted").value = "0";
+    $("hCost").value = "75";
+    $("hNotes").value = "";
+    updateHandiPreview();
+    $("handiModal").classList.remove("hidden");
+  });
+
+  $("handiForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("hSaveBtn").disabled = true;
+    apiPost({
+      action: "add_handi_log",
+      log_date: $("hDate").value,
+      item_name: $("hItem").value.trim(),
+      handis_cooked: Number($("hCooked").value),
+      target_plates_per_handi: Number($("hTargetPer").value),
+      plates_sold: Number($("hSold").value),
+      plates_wasted: Number($("hWasted").value || 0),
+      est_cost_per_plate: Number($("hCost").value || 0),
+      notes: $("hNotes").value.trim() || null
+    }).then(function () {
+      $("handiModal").classList.add("hidden");
+      toast("Handi batch logged");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("hSaveBtn").disabled = false; });
+  });
+
+  $("addCashCloseBtn").addEventListener("click", function () {
+    var def = (state.data && state.data.cash_closes && state.data.cash_closes.today_defaults) || {};
+    $("cDate").value = def.close_date || (state.data && state.data.today) || todayIso();
+    $("cOpen").value = def.suggested_opening_float != null ? def.suggested_opening_float : 0;
+    $("cSales").value = def.cash_sales != null ? def.cash_sales : 0;
+    $("cPurchases").value = def.cash_purchases != null ? def.cash_purchases : 0;
+    $("cOtherOut").value = "0";
+    $("cActual").value = "";
+    $("cNotes").value = "";
+    updateCashPreview();
+    $("cashCloseModal").classList.remove("hidden");
+  });
+
+  $("cashCloseForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("cSaveBtn").disabled = true;
+    apiPost({
+      action: "add_cash_close",
+      close_date: $("cDate").value,
+      opening_float: Number($("cOpen").value || 0),
+      cash_sales: Number($("cSales").value || 0),
+      cash_purchases: Number($("cPurchases").value || 0),
+      other_cash_out: Number($("cOtherOut").value || 0),
+      actual_counted: Number($("cActual").value || 0),
+      notes: $("cNotes").value.trim() || null
+    }).then(function () {
+      $("cashCloseModal").classList.add("hidden");
+      toast("Cash box closed");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("cSaveBtn").disabled = false; });
+  });
+
+  function openStockModal(item) {
+    $("stModalTitle").textContent = item ? "Edit Stock Item" : "Add Stock Item";
+    $("stId").value = item ? item.id : "";
+    $("stName").value = item ? item.item_name : "";
+    $("stUnit").value = item ? (item.unit || "pcs") : "pcs";
+    $("stQty").value = item ? item.current_qty : 0;
+    $("stMin").value = item ? item.min_threshold : 10;
+    $("stNotes").value = item ? (item.notes || "") : "";
+    $("stockModal").classList.remove("hidden");
+  }
+  $("addStockBtn").addEventListener("click", function () { openStockModal(null); });
+
+  $("stockForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("stSaveBtn").disabled = true;
+    apiPost({
+      action: "upsert_stock_item",
+      id: $("stId").value || undefined,
+      item_name: $("stName").value.trim(),
+      unit: $("stUnit").value,
+      current_qty: Number($("stQty").value || 0),
+      min_threshold: Number($("stMin").value || 0),
+      notes: $("stNotes").value.trim() || null
+    }).then(function () {
+      $("stockModal").classList.add("hidden");
+      toast("Stock item saved");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("stSaveBtn").disabled = false; });
+  });
+
+  $("addPayoutBtn").addEventListener("click", function () {
+    var today = (state.data && state.data.today) || todayIso();
+    var startD = new Date(today + "T00:00:00Z");
+    startD.setUTCDate(startD.getUTCDate() - 6);
+    $("agPlatform").value = "Swiggy";
+    $("agStart").value = startD.toISOString().slice(0, 10);
+    $("agEnd").value = today;
+    $("agGross").value = "";
+    $("agComm").value = "0";
+    $("agDisc").value = "0";
+    $("agPen").value = "0";
+    $("agReceived").checked = false;
+    $("agNotes").value = "";
+    updatePayoutPreview();
+    $("payoutModal").classList.remove("hidden");
+  });
+
+  $("payoutForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("agSaveBtn").disabled = true;
+    apiPost({
+      action: "add_aggregator_payout",
+      platform: $("agPlatform").value,
+      period_start: $("agStart").value,
+      period_end: $("agEnd").value,
+      gross_sales: Number($("agGross").value || 0),
+      commission_and_gst: Number($("agComm").value || 0),
+      discounts_and_ads: Number($("agDisc").value || 0),
+      penalties_and_tds: Number($("agPen").value || 0),
+      payout_received: $("agReceived").checked,
+      notes: $("agNotes").value.trim() || null
+    }).then(function () {
+      $("payoutModal").classList.add("hidden");
+      toast("Payout logged");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("agSaveBtn").disabled = false; });
+  });
+
+  function openComplianceModal(item) {
+    $("cpModalTitle").textContent = item ? "Edit Compliance Reminder" : "Add Compliance Reminder";
+    $("cpId").value = item ? item.id : "";
+    $("cpTitle").value = item ? item.title : "";
+    $("cpCategory").value = item ? (item.category || "FSSAI") : "FSSAI";
+    $("cpStatus").value = item ? (item.status || "pending") : "pending";
+    $("cpDue").value = item ? (item.due_date || "") : "";
+    $("cpRef").value = item ? (item.reference_no || "") : "";
+    $("cpNotes").value = item ? (item.notes || "") : "";
+    $("complianceModal").classList.remove("hidden");
+  }
+  $("addComplianceBtn").addEventListener("click", function () { openComplianceModal(null); });
+
+  $("complianceForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    $("cpSaveBtn").disabled = true;
+    apiPost({
+      action: "upsert_compliance_item",
+      id: $("cpId").value || undefined,
+      title: $("cpTitle").value.trim(),
+      category: $("cpCategory").value,
+      status: $("cpStatus").value,
+      due_date: $("cpDue").value || null,
+      reference_no: $("cpRef").value.trim() || null,
+      notes: $("cpNotes").value.trim() || null
+    }).then(function () {
+      $("complianceModal").classList.add("hidden");
+      toast("Reminder saved");
+      return loadOverview();
+    }).catch(function (err) { toast((err && err.message) || "Failed"); })
+      .finally(function () { $("cpSaveBtn").disabled = false; });
+  });
+
+  // Delegated click handlers for Phase 2 buttons
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    var jumpBtn = t.closest("[data-jump-tab]");
+    if (jumpBtn) { switchTab(jumpBtn.getAttribute("data-jump-tab")); return; }
+
+    if (t.id === "seedStockBtn") {
+      t.disabled = true;
+      apiPost({ action: "seed_default_stock" }).then(function () { toast("Default cart essentials added"); return loadOverview(); })
+        .catch(function (err) { toast((err && err.message) || "Failed"); t.disabled = false; });
+      return;
+    }
+
+    if (t.id === "seedComplianceBtn") {
+      t.disabled = true;
+      apiPost({ action: "seed_default_compliance" }).then(function () { toast("Chennai Cart Checklist added"); return loadOverview(); })
+        .catch(function (err) { toast((err && err.message) || "Failed"); t.disabled = false; });
+      return;
+    }
+
+    var deltaBtn = t.closest("[data-stock-delta]");
+    if (deltaBtn) {
+      deltaBtn.disabled = true;
+      apiPost({ action: "adjust_stock", id: deltaBtn.getAttribute("data-stock-id"), delta: Number(deltaBtn.getAttribute("data-stock-delta")) })
+        .then(function () { return loadOverview(); })
+        .catch(function (err) { toast((err && err.message) || "Failed"); });
+      return;
+    }
+
+    var editSt = t.closest("[data-edit-stock]");
+    if (editSt) {
+      var sid = editSt.getAttribute("data-edit-stock");
+      var foundSt = ((state.data && state.data.stock_items && state.data.stock_items.items) || []).find(function (x) { return x.id === sid; });
+      if (foundSt) openStockModal(foundSt);
+      return;
+    }
+
+    var delSt = t.closest("[data-del-stock]");
+    if (delSt) {
+      if (!confirm("Delete this stock item?")) return;
+      apiPost({ action: "delete_stock_item", id: delSt.getAttribute("data-del-stock") }).then(function () { toast("Deleted"); return loadOverview(); });
+      return;
+    }
+
+    var delHandi = t.closest("[data-del-handi]");
+    if (delHandi) {
+      if (!confirm("Delete this handi log?")) return;
+      apiPost({ action: "delete_handi_log", id: delHandi.getAttribute("data-del-handi") }).then(function () { toast("Deleted"); return loadOverview(); });
+      return;
+    }
+
+    var delCash = t.closest("[data-del-cash]");
+    if (delCash) {
+      if (!confirm("Delete this cash close?")) return;
+      apiPost({ action: "delete_cash_close", id: delCash.getAttribute("data-del-cash") }).then(function () { toast("Deleted"); return loadOverview(); });
+      return;
+    }
+
+    var togPay = t.closest("[data-toggle-payout]");
+    if (togPay) {
+      togPay.disabled = true;
+      apiPost({ action: "toggle_payout_received", id: togPay.getAttribute("data-toggle-payout") }).then(function () { toast("Updated"); return loadOverview(); });
+      return;
+    }
+
+    var delPay = t.closest("[data-del-payout]");
+    if (delPay) {
+      if (!confirm("Delete this payout record?")) return;
+      apiPost({ action: "delete_aggregator_payout", id: delPay.getAttribute("data-del-payout") }).then(function () { toast("Deleted"); return loadOverview(); });
+      return;
+    }
+
+    var editCp = t.closest("[data-edit-comp]");
+    if (editCp) {
+      var cid = editCp.getAttribute("data-edit-comp");
+      var foundCp = ((state.data && state.data.compliance && state.data.compliance.items) || []).find(function (x) { return x.id === cid; });
+      if (foundCp) openComplianceModal(foundCp);
+      return;
+    }
+
+    var delCp = t.closest("[data-del-comp]");
+    if (delCp) {
+      if (!confirm("Delete this compliance reminder?")) return;
+      apiPost({ action: "delete_compliance_item", id: delCp.getAttribute("data-del-comp") }).then(function () { toast("Deleted"); return loadOverview(); });
+      return;
+    }
+  });
   document.querySelectorAll("[data-tab]").forEach(function (b) {
     b.addEventListener("click", function () { switchTab(b.getAttribute("data-tab")); });
   });
