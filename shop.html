@@ -668,9 +668,9 @@
     <form id="purchaseForm">
       <input type="hidden" id="pId">
       <div class="field">
-        <label>Category</label>
-        <div class="cat-pills" id="pCatPills"></div>
-        <input type="hidden" id="pCategory" value="Meat">
+        <label for="pCategory">Category</label>
+        <select id="pCategory" required></select>
+        <input type="text" id="pCustomCategory" aria-label="Custom category" placeholder="Enter new category" class="hidden" style="margin-top:8px" disabled>
       </div>
       <div class="grid2">
         <div class="field">
@@ -1851,21 +1851,59 @@
     }
   }
 
-  // Category pills in Purchase modal
-  $("pCatPills").innerHTML = CATEGORIES.map(function (c, i) {
-    return '<button type="button" class="cat-pill' + (i === 0 ? ' active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
-  }).join("");
+  // Category dropdown in Purchase modal
+  var savedPurchaseCategories = [];
+  function syncCustomCategory(focus) {
+    var custom = $("pCategory").value === "__custom__";
+    var input = $("pCustomCategory");
+    input.classList.toggle("hidden", !custom);
+    input.disabled = !custom;
+    input.required = custom;
+    if (custom && focus) input.focus();
+  }
 
   function setPurchaseCategory(cat) {
-    $("pCategory").value = cat;
-    $("pCatPills").querySelectorAll(".cat-pill").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-cat") === cat);
+    var select = $("pCategory");
+    var d = state.data || {};
+    var list = [];
+    function add(value) {
+      var c = String(value == null ? "" : value).trim();
+      if (!c || c === "__custom__") return;
+      if (!list.some(function (x) { return x.toLowerCase() === c.toLowerCase(); })) list.push(c);
+    }
+    var current = String(cat == null ? "" : cat).trim();
+    CATEGORIES.forEach(add);
+    (d.purchase_categories || []).forEach(add);
+    (d.by_category || []).forEach(function (c) { add(c.category); });
+    (d.recent_purchases || []).forEach(function (p) { add(p.category); });
+    (d.who_to_pay || []).forEach(function (v) {
+      (v.bills || []).forEach(function (b) { add(b.category); });
     });
+    savedPurchaseCategories.forEach(add);
+
+    // Preserve the exact category of the purchase being edited.
+    if (current && current !== "__custom__") {
+      var idx = list.findIndex(function (x) { return x.toLowerCase() === current.toLowerCase(); });
+      if (idx >= 0) list[idx] = current;
+      else list.push(current);
+    }
+    select.innerHTML = "";
+    list.forEach(function (c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+    var customOpt = document.createElement("option");
+    customOpt.value = "__custom__";
+    customOpt.textContent = "+ Custom category…";
+    select.appendChild(customOpt);
+    select.value = current || "Meat";
+    $("pCustomCategory").value = current === "__custom__" ? current : "";
+    syncCustomCategory(false);
   }
-  $("pCatPills").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-cat]");
-    if (b) setPurchaseCategory(b.getAttribute("data-cat"));
-  });
+  setPurchaseCategory("Meat");
+  $("pCategory").addEventListener("change", function () { syncCustomCategory(true); });
 
   function setPurchaseStatus(st) {
     $("pStatus").value = st;
@@ -1959,11 +1997,28 @@
     e.preventDefault();
     var id = $("pId").value;
     var btn = $("pSaveBtn");
+    var category = $("pCategory").value === "__custom__"
+      ? $("pCustomCategory").value.trim()
+      : $("pCategory").value.trim();
+    if (!category) {
+      toast("Enter a category name.");
+      $("pCustomCategory").focus();
+      return;
+    }
+    if ($("pCategory").value === "__custom__") {
+      Array.from($("pCategory").options).some(function (opt) {
+        if (opt.value !== "__custom__" && opt.value.toLowerCase() === category.toLowerCase()) {
+          category = opt.value;
+          return true;
+        }
+        return false;
+      });
+    }
     btn.disabled = true;
     apiPost({
       action: id ? "update_purchase" : "add_purchase",
       id: id || undefined,
-      category: $("pCategory").value,
+      category: category,
       purchase_date: $("pDate").value,
       merchant: $("pMerchant").value.trim(),
       item_name: $("pItem").value.trim() || null,
@@ -1976,6 +2031,7 @@
       due_date: $("pDue").value || null,
       notes: $("pNotes").value.trim() || null
     }).then(function () {
+      savedPurchaseCategories.push(category);
       $("purchaseModal").classList.add("hidden");
       toast(id ? "Purchase updated" : "Purchase saved");
       return loadOverview();
