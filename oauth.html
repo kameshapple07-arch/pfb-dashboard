@@ -56,7 +56,7 @@
     font: inherit; font-size: 16px; outline: none;
   }
   input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,140,255,.18); }
-  .otp-input { letter-spacing: 0.4em; text-align: center; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(24px, 7vw, 30px); padding: 14px 10px 14px calc(10px + .4em); }
+  .otp-input { letter-spacing: 0.15em; text-align: center; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: clamp(22px, 6vw, 30px); padding: 14px 10px 14px calc(10px + .15em); }
   .resend { text-align: center; margin-top: 16px; font-size: 13.5px; }
   .resend a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .resend a[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
@@ -118,21 +118,21 @@
       <!-- Step 1A: Enter email -->
       <div id="stepEmail" class="hidden">
         <h1>Sign in to PFB</h1>
-        <p class="sub">Enter your email to get a 6-digit code. New users get a PFB account automatically with all 20 categories ready.</p>
+        <p class="sub">Enter your email to get a login code. New users get a PFB account automatically with all 20 categories ready.</p>
         <div id="paramNotice" class="msg warn hidden"></div>
         <label for="emailInput">Email address</label>
         <input id="emailInput" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-        <button id="sendBtn" class="btn-primary" type="button">Send 6-Digit Code</button>
+        <button id="sendBtn" class="btn-primary" type="button">Send Login Code</button>
         <div id="emailMsg" class="msg" role="status" aria-live="polite"></div>
       </div>
 
-      <!-- Step 1B: Enter 6-digit OTP -->
+      <!-- Step 1B: Enter login code -->
       <div id="stepCode" class="hidden">
         <h1>Check your email</h1>
-        <p class="sub">We sent a 6-digit code to <strong id="sentToEmail"></strong>. Enter it below to sign in.</p>
-        <label for="codeInput">6-digit code</label>
-        <input id="codeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
-        <button id="verifyBtn" class="btn-primary" type="button">Verify &amp; Sign In</button>
+        <p class="sub">Enter the login code sent to your email (<strong id="sentToEmail"></strong>).</p>
+        <label for="codeInput">Login code</label>
+        <input id="codeInput" class="otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="6" pattern="[0-9]{6,8}" placeholder="12345678">
+        <button id="verifyBtn" disabled class="btn-primary" type="button">Verify &amp; Sign In</button>
         <div class="resend"><a id="resendBtn" href="#" role="button">Resend code</a></div>
         <button id="backEmailBtn" class="btn-ghost" type="button">Use a different email</button>
         <div id="codeMsg" class="msg" role="status" aria-live="polite"></div>
@@ -267,7 +267,7 @@
   function setOtpBusy() {
     var busy = sendingOtp || verifyingOtp;
     $("sendBtn").disabled = busy;
-    $("verifyBtn").disabled = busy;
+    $("verifyBtn").disabled = busy || !/^[0-9]{6,8}$/.test(($("codeInput").value || "").replace(/\s/g, ""));
     $("backEmailBtn").disabled = busy;
     $("resendBtn").setAttribute("aria-disabled", busy ? "true" : "false");
   }
@@ -282,7 +282,7 @@
     }
     sendingOtp = true;
     setOtpBusy();
-    setMsg(msgId, "Sending 6-digit code…");
+    setMsg(msgId, "Sending login code…");
     savePending();
     try {
       var res = await sb.auth.signInWithOtp({
@@ -301,7 +301,7 @@
       $("sentToEmail").textContent = email;
       $("codeInput").value = "";
       showOnly("stepCode");
-      setMsg("codeMsg", (isResend ? "New code sent. " : "") + "Enter the 6-digit code from your email. Check your spam folder if you don't see it.", "ok");
+      setMsg("codeMsg", (isResend ? "New code sent. " : "") + "Enter the login code sent to your email. Check your spam folder if you don't see it.", "ok");
       $("codeInput").focus();
     } catch (e) {
       setMsg(msgId, (e && e.message) || "Could not send the code.", "err");
@@ -313,9 +313,9 @@
 
   async function verifyOtp() {
     if (sendingOtp || verifyingOtp) return;
-    var code = ($("codeInput").value || "").replace(/\D/g, "");
-    if (code.length !== 6) {
-      setMsg("codeMsg", "Enter the 6-digit code from your email.", "err");
+    var code = ($("codeInput").value || "").replace(/\s/g, "");
+    if (!/^[0-9]{6,8}$/.test(code)) {
+      setMsg("codeMsg", "Enter the login code sent to your email.", "err");
       return;
     }
     verifyingOtp = true;
@@ -394,10 +394,36 @@
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyOtp(); });
   $("resendBtn").addEventListener("click", function (e) { e.preventDefault(); sendOtp(); });
   $("resendBtn").addEventListener("keydown", function (e) { if (e.key === " ") { e.preventDefault(); sendOtp(); } });
-  $("codeInput").addEventListener("input", function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); });
+  $("codeInput").addEventListener("input", function () {
+      this.value = this.value.replace(/\s/g, "");
+      setOtpBusy();
+    });
+    // Normalize pasted codes before the browser's maxlength can cut off digits because of spaces.
+    function handleCodeInsertion(e, text) {
+      if (text == null) return;
+      var el = e.target;
+      var clean = text.replace(/\s/g, "");
+      var start = el.selectionStart == null ? el.value.length : el.selectionStart;
+      var end = el.selectionEnd == null ? start : el.selectionEnd;
+      var next;
+      if (/^[0-9]{6,8}$/.test(clean)) next = clean;
+      else next = (el.value.slice(0, start) + clean + el.value.slice(end)).replace(/\s/g, "");
+      e.preventDefault();
+      el.value = next;
+      try { el.setSelectionRange(next.length, next.length); } catch (err) {}
+      setOtpBusy();
+    }
+    $("codeInput").addEventListener("paste", function (e) {
+      var data = e.clipboardData || window.clipboardData;
+      if (data) handleCodeInsertion(e, data.getData("text"));
+    });
+    $("codeInput").addEventListener("beforeinput", function (e) {
+      if (e.data && /\s/.test(e.data) && e.cancelable) handleCodeInsertion(e, e.data);
+    });
   $("backEmailBtn").addEventListener("click", function () {
     if (sendingOtp || verifyingOtp) return;
     $("codeInput").value = "";
+    setOtpBusy();
     showOnly("stepEmail"); setMsg("emailMsg", "");
     $("emailInput").focus();
   });
@@ -410,7 +436,7 @@
   });
 
   if (!oauthRedirectUri) {
-$("paramNotice").textContent = "No active connection request found. Start connecting from ChatGPT or Claude, and enter the 6-digit code from your email here.";
+$("paramNotice").textContent = "No active connection request found. Start connecting from ChatGPT or Claude, and enter the login code sent to your email here.";
     $("paramNotice").classList.remove("hidden");
   }
 

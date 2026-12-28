@@ -1,7 +1,7 @@
 /* PFB service worker (BB-68/69): installable PWA + phone push notifications.
    BB-69: stale-while-revalidate cache (pfb-shell-v2) for the static app shell only, so the installed app opens fast.
    Supabase / API requests (supabase.co) and every other file always go straight to the network. */
-var CACHE = "pfb-shell-v11";
+var CACHE = "pfb-shell-v12";
 var SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.min.js";
 var SHELL = ["./", "./index.html", "./manifest.json", "./pfb-logo.png", SUPABASE_JS];
 

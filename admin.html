@@ -97,8 +97,8 @@
     </div>
 
     <div id="codeStep" class="hidden">
-      <label for="codeInput">6-digit code sent to <span id="sentTo"></span></label>
-      <input id="codeInput" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <label for="codeInput">Login code sent to <span id="sentTo"></span></label>
+      <input id="codeInput" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="6" pattern="[0-9]{6,8}" placeholder="12345678">
       <button type="button" class="primary" id="verifyBtn">Verify &amp; sign in</button>
       <div class="row-between">
         <button type="button" class="linkbtn" id="changeEmailBtn">← Use a different email</button>
@@ -228,8 +228,8 @@
     });
   }
   function verifyCode() {
-    var code = ($("codeInput").value || "").replace(/\D/g, "");
-    if (code.length !== 6) { loginMsg("Enter the 6-digit code from the email."); return; }
+    var code = ($("codeInput").value || "").replace(/\s/g, "");
+    if (!/^[0-9]{6,8}$/.test(code)) { loginMsg("Enter the login code sent to your email."); return; }
     loginMsg("");
     $("verifyBtn").disabled = true;
     sb.auth.verifyOtp({ email: pendingEmail, token: code, type: "email" }).then(function (res) {
@@ -247,6 +247,12 @@
   $("verifyBtn").addEventListener("click", verifyCode);
   $("changeEmailBtn").addEventListener("click", function () { loginMsg(""); showEmailStep(); });
   $("emailInput").addEventListener("keydown", function (e) { if (e.key === "Enter") sendCode(); });
+  $("codeInput").addEventListener("paste", function (e) {
+    var data = e.clipboardData || window.clipboardData;
+    if (!data) return;
+    e.preventDefault();
+    this.value = data.getData("text").replace(/\s/g, "");
+  });
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyCode(); });
   $("signOutBtn").addEventListener("click", function () {
     sb.auth.signOut().catch(function () {}).then(function () {

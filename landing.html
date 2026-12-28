@@ -231,7 +231,7 @@
       <h1>Track every rupee in 5 seconds.</h1>
       <p class="lead">Send a text, voice note, or UPI screenshot on Telegram or ChatGPT. Your balances, budgets, and goals stay updated automatically.</p>
       <div class="cta-row">
-        <a class="btn btn-dark tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free on Telegram</a>
+        <a class="btn btn-dark tg-open" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener noreferrer">Start Free on Telegram</a>
         <a class="btn btn-outline" href="./index.html">Open Web Dashboard</a>
       </div>
       <p class="hero-note">No subscription. No bank passwords. Works in English &amp; Tanglish.</p>
@@ -280,7 +280,7 @@
       <div class="feature">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 13h4M7 16h7"/></svg>
         <h3>Clean Web Dashboard</h3>
-        <p>Open it on its own with a 6-digit email code, or right inside Telegram as a Mini App.</p>
+        <p>Open it on its own with an email login code, or right inside Telegram as a Mini App.</p>
       </div>
       <div class="feature">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-4 2 1.2-3.6A8 8 0 1 1 21 12z"/><path d="M9 12h6M9 9h6M9 15h3"/></svg>
@@ -321,7 +321,7 @@
           <li>Reminders &amp; push alerts</li>
           <li>1-click feedback</li>
         </ul>
-        <a class="beta-cta tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free on Telegram</a>
+        <a class="beta-cta tg-open" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener noreferrer">Start Free on Telegram</a>
       </article>
       <article class="pcard beta-card beta-early">
         <div class="top-row"><h3>Early Supporter Pass</h3><span class="beta-tag">Early Supporter</span></div>
@@ -355,7 +355,7 @@
     <h2>Start tracking in 5 seconds.</h2>
     <p>Open PFB on Telegram and send your first expense. It&rsquo;s free.</p>
     <div class="cta-row">
-      <a class="btn btn-dark tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">Start Free on Telegram</a>
+      <a class="btn btn-dark tg-open" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener noreferrer">Start Free on Telegram</a>
       <a class="btn btn-outline" href="./index.html">Open Web Dashboard</a>
     </div>
   </div>
@@ -388,7 +388,7 @@
       <div class="foot-links">
         <a href="./privacy.html">Privacy Policy</a>
         <a href="./index.html">Dashboard</a>
-        <a class="tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">@Km_finlog_2026_Bot</a>
+        <a class="tg-open" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener noreferrer">@Km_finlog_2026_Bot</a>
         <span class="install" id="installRow"><button type="button" id="installBtn">Add to Home Screen</button></span>
       </div>
     </div>
@@ -452,7 +452,7 @@
       var per = (p.tier !== "free" && c > 1) ? "≈ " + fmtINR(Math.round(price / c)) + " / month" : "";
       var tag = p.tier === "pro" ? '<span class="pop-tag">Popular</span>' : "";
       var action = "";
-      if (p.tier === "free") action = '<a class="plan-free tg-open" href="tg://resolve?domain=Km_finlog_2026_Bot" data-fallback="https://t.me/Km_finlog_2026_Bot">🚀 Start Free on Telegram</a>';
+      if (p.tier === "free") action = '<a class="plan-free tg-open" href="https://t.me/Km_finlog_2026_Bot" target="_blank" rel="noopener noreferrer">🚀 Start Free on Telegram</a>';
       if (p.tier === "pro") action = "<button type='button' class='plan-buy' data-checkout='" + c + "'>⚡ Subscribe to Pro · " + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></button>";
       if (p.tier === "premium") action = "<button type='button' class='plan-buy' data-checkout='" + c + "' data-tier='premium'>👑 Subscribe to Premium · " + fmtINR(price) + " / " + CYCLE_NAME[c] + "<small>Secure payment via UPI Autopay / Razorpay</small></button>";
       return '<div class="pcard ' + p.tier + '"><div class="top-row">' + badge(p.tier) + tag + "</div>" +
@@ -652,28 +652,7 @@
     deferred.prompt();
     deferred.userChoice.then(function () { deferred = null; $("installRow").classList.remove("show"); });
   });
-  // BB-32: open Telegram app directly (some Indian networks time out on t.me); fall back to t.me if the app didn't open.
   var BOT = "Km_finlog_2026_Bot";
-  var TG_APP = "tg://resolve?domain=" + BOT;
-  var TG_WEB = "https://t.me/" + BOT;
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest ? e.target.closest("a.tg-open") : null;
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
-    e.preventDefault();
-    var left = false;
-    function mark() { left = true; }
-    document.addEventListener("visibilitychange", mark);
-    window.addEventListener("pagehide", mark);
-    var started = Date.now();
-    try { window.location.href = TG_APP; } catch (err) {}
-    setTimeout(function () {
-      document.removeEventListener("visibilitychange", mark);
-      window.removeEventListener("pagehide", mark);
-      if (!left && !document.hidden && Date.now() - started < 4000) {
-        window.location.href = a.getAttribute("data-fallback") || TG_WEB;
-      }
-    }, 1600);
-  });
 
   function fallbackCopy(text) {
     var ta = document.createElement("textarea");
