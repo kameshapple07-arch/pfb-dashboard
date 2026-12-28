@@ -818,6 +818,7 @@
   .tx-row .t2 .cat-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--cc, #3B82F6); }
   .tx-row .t2 .t2txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tx-row .t2 .t2txt:empty { display: none; }
+  .tx-row .t2 .tx-merchant { opacity: .8; }
   .bottom-card .tx-row .grow { flex: 1 1 auto; }
   .scope-pill { flex: 0 0 auto; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); }
   .scope-pill.family { color: #A78BFA; border-color: rgba(139,92,246,.45); }
@@ -1323,6 +1324,10 @@
   <div class="qa-field">
     <label for="noteInput">Description</label>
     <input id="noteInput" type="text" maxlength="300" placeholder="e.g. Petrol, Groceries, Salary" autocomplete="off">
+  </div>
+  <div class="qa-field">
+    <label for="merchantInput">Merchant / Shop <span style="opacity:.6;font-weight:400">(optional)</span></label>
+    <input id="merchantInput" type="text" maxlength="80" placeholder="e.g. Swiggy, DMart, IndianOil" autocomplete="off">
   </div>
   <div class="qa-field">
     <label for="catSelect">Category</label>
@@ -1952,9 +1957,10 @@ window.__pfbLibsReady.then(function () {
         var cc = catColor(t.category || t.type);
         var metaTxt = t.category ? t.category : cap(t.type);
         if (!metaTxt) metaTxt = t.account || catName;
+        var merchantTxt = t.merchant ? '<span class="tx-merchant"> · ' + esc(t.merchant) + '</span>' : "";
         var pill = t.scope ? '<span class="scope-pill ' + esc(String(t.scope).toLowerCase()) + '">' + esc(cap(t.scope)) + "</span>" : "";
         dayRows.push('<div class="item tx-row" data-id="' + esc(t.id) + '" style="--cc:' + cc + '"><div class="ico" aria-hidden="true">' + iconFor(t) + '</div><div class="grow"><div class="t1">' + esc(title) +
-          '</div><div class="t2"><span class="cat-dot" aria-hidden="true"></span><span class="t2txt">' + esc(metaTxt || catName) + "</span>" + pill +
+          '</div><div class="t2"><span class="cat-dot" aria-hidden="true"></span><span class="t2txt">' + esc(metaTxt || catName) + merchantTxt + "</span>" + pill +
           '</div></div><div class="amt ' + cls + '">' + sign + inr(t.amount) + '</div><button class="del" data-del="' + esc(t.id) + '" aria-label="Delete">🗑️</button></div>');
       });
       flush();
@@ -2102,6 +2108,7 @@ window.__pfbLibsReady.then(function () {
     state.add = { type: "expense", category_id: null };
     $("amountInput").value = "";
     $("noteInput").value = "";
+    $("merchantInput").value = "";
     $("sheetErr").textContent = "";
     setType("expense");
     var accs = d.all_accounts || d.accounts || [];
@@ -2150,7 +2157,8 @@ window.__pfbLibsReady.then(function () {
       category_id: state.add.category_id,
       account_id: $("accSelect").value || null,
       scope: $("scopeSelect").value,
-      note: $("noteInput").value.trim()
+      note: $("noteInput").value.trim(),
+      merchant: $("merchantInput").value.trim() || null
     }).then(function () {
       haptic("ok");
       closeSheet();
