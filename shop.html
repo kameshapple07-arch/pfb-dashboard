@@ -103,6 +103,28 @@
     transition: background .15s, color .15s;
   }
   .seg button.active { background: var(--accent); color: var(--accent-text); }
+  .period-seg { max-width: 100%; }
+  @media (max-width: 480px) {
+    .period-seg { display: flex; width: 100%; }
+    .period-seg button { flex: 1 1 auto; padding: 7px 3px; font-size: 11px; white-space: nowrap; text-align: center; }
+  }
+  .custom-range {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end; gap: 8px; padding: 10px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .custom-range label { display: block; min-width: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .custom-range input {
+    display: block; width: 100%; min-width: 0; margin-top: 3px; padding: 8px 6px;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--card2);
+    color: var(--text); font-size: 16px; color-scheme: dark; -webkit-appearance: none; appearance: none;
+  }
+  html[data-theme="light"] .custom-range input { color-scheme: light; }
+  .custom-range .btn-primary { min-height: 39px; justify-content: center; }
+  @media (max-width: 560px) {
+    .custom-range { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; }
+    .custom-range .btn-primary { grid-column: 1 / -1; min-height: 34px; padding: 6px 12px; }
+  }
   .cta-group { display: flex; align-items: center; gap: 8px; }
   .btn-primary {
     display: inline-flex; align-items: center; gap: 6px;
@@ -451,10 +473,11 @@
     </div>
 
     <div class="controls-row">
-      <div class="seg" role="tablist" aria-label="Period">
+      <div class="seg period-seg" role="tablist" aria-label="Period">
         <button type="button" data-period="today">Today</button>
-        <button type="button" data-period="week">7 Days</button>
+        <button type="button" data-period="week">This Week</button>
         <button type="button" data-period="month" class="active">This Month</button>
+        <button type="button" data-period="custom" aria-controls="customRange">Custom</button>
         <button type="button" data-period="all">All</button>
       </div>
       <div class="cta-group">
@@ -462,6 +485,11 @@
         <button type="button" class="btn-secondary" id="addSaleBtn">+ Sales</button>
       </div>
     </div>
+    <form class="custom-range hidden" id="customRange" aria-label="Custom date range" novalidate>
+      <label for="customFrom">From<input type="date" id="customFrom"></label>
+      <label for="customTo">To<input type="date" id="customTo"></label>
+      <button type="submit" class="btn-primary" id="customApply">Apply</button>
+    </form>
   </header>
 
   <!-- KPI Strip -->
@@ -1166,6 +1194,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var state = {
     period: "month",
+    customFrom: "",
+    customTo: "",
     tab: "overview",
     ledgerView: "purchases",
     filterText: "",
@@ -1280,7 +1310,12 @@
     signOut: function () {
       var s = readStoredSession();
       saveStoredSession(null);
-      try { localStorage.removeItem("pfb-shop-cache-" + state.period); } catch (e) {}
+      try {
+        for (var ci = localStorage.length - 1; ci >= 0; ci--) {
+          var ck = localStorage.key(ci);
+          if (ck && ck.indexOf("pfb-shop-cache-") === 0) localStorage.removeItem(ck);
+        }
+      } catch (e) {}
       if (s && s.access_token) {
         fetch(SUPABASE_URL + "/auth/v1/logout", {
           method: "POST",
@@ -1337,9 +1372,30 @@
     $("gatePrivate").classList.toggle("hidden", which !== "private");
   }
 
+  function fillCustomDefaults() {
+    var today = todayIST();
+    var fromEl = $("customFrom"), toEl = $("customTo");
+    if (!toEl.value) toEl.value = fromEl.value && fromEl.value > today ? fromEl.value : today;
+    if (!fromEl.value) fromEl.value = toEl.value.slice(0, 7) + "-01";
+  }
+
+  var overviewRequest = 0;
   function loadOverview() {
+    var requestId = ++overviewRequest;
+    var payload = { action: "get_overview", period: state.period };
+    // Separate key avoids showing the old rolling 7-day data as This Week.
+    var cacheKey = "pfb-shop-cache-" + (state.period === "week" ? "week-mon-sun" : state.period);
+    if (state.period === "custom") {
+      if (!state.customFrom || !state.customTo) {
+        fillCustomDefaults();
+        state.customFrom = $("customFrom").value;
+        state.customTo = $("customTo").value;
+      }
+      payload.from = state.customFrom;
+      payload.to = state.customTo;
+      cacheKey += "-" + payload.from + "-" + payload.to;
+    }
     // Instant stale-while-revalidate paint from localStorage if available
-    var cacheKey = "pfb-shop-cache-" + state.period;
     try {
       var cached = localStorage.getItem(cacheKey);
       if (cached) {
@@ -1353,14 +1409,16 @@
         }
       }
     } catch (e) {}
-    return apiPost({ action: "get_overview", period: state.period }).then(function (data) {
-      state.data = data;
+    return apiPost(payload).then(function (data) {
       try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
+      if (requestId !== overviewRequest) return;
+      state.data = data;
       $("gateView").classList.add("hidden");
       $("appView").classList.remove("hidden");
       $("signOutBtn").classList.toggle("hidden", !state.webMode);
       renderAll();
     }).catch(function (err) {
+      if (requestId !== overviewRequest) return;
       if (err && err.status === 403) {
         showGate("private");
       } else if (err && err.status === 401) {
@@ -1979,8 +2037,32 @@
     b.addEventListener("click", function () {
       state.period = b.getAttribute("data-period");
       document.querySelectorAll("[data-period]").forEach(function (x) { x.classList.toggle("active", x === b); });
+      var custom = state.period === "custom";
+      $("customRange").classList.toggle("hidden", !custom);
+      if (custom) {
+        if (state.customFrom && state.customTo) {
+          $("customFrom").value = state.customFrom;
+          $("customTo").value = state.customTo;
+        } else {
+          fillCustomDefaults();
+        }
+      }
       loadOverview();
     });
+  });
+
+  $("customRange").addEventListener("submit", function (e) {
+    e.preventDefault();
+    fillCustomDefaults();
+    var from = $("customFrom").value, to = $("customTo").value;
+    if (from > to) {
+      toast("From date must be on or before To date.");
+      return;
+    }
+    state.period = "custom";
+    state.customFrom = from;
+    state.customTo = to;
+    loadOverview();
   });
 
   function switchTab(tab) {
