@@ -1150,7 +1150,7 @@
   <!-- PAGE 5: MORE -->
   <div id="pageMore" class="page hidden" data-page="more">
     <div class="tabs more-tabs" role="tablist">
-      <button type="button" class="tab active" data-more="handi">Handi &amp; Cash</button>
+      <button type="button" class="tab active" data-more="handi">Batch &amp; Cash</button>
       <button type="button" class="tab" data-more="stock">Stock <span id="stockTabBadge"></span></button>
       <button type="button" class="tab" data-more="apps">Apps &amp; Legal <span id="appsTabBadge"></span></button>
       <button type="button" class="tab" data-more="settings">Settings</button>
@@ -1159,8 +1159,8 @@
     <div id="tabHandi">
       <div class="sub-sec">
         <div class="sec-head">
-          <div class="sec-title">🍲 Handi Yield &amp; Wastage Log</div>
-          <button type="button" class="btn-primary" id="addHandiBtn" style="padding:6px 12px;font-size:12px">+ Log Handi</button>
+          <div class="sec-title">🍲 Batch Yield &amp; Wastage Log</div>
+          <button type="button" class="btn-primary" id="addHandiBtn" style="padding:6px 12px;font-size:12px">+ Log Batch</button>
         </div>
         <div id="handiKpis" class="mini-kpis"></div>
         <div class="card-panel">
@@ -1513,7 +1513,7 @@
 <div id="handiModal" class="backdrop hidden" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-head">
-      <div class="modal-title">Log Handi Yield &amp; Wastage</div>
+      <div class="modal-title">Log Batch Yield &amp; Wastage</div>
       <button type="button" class="close-btn" data-close="handiModal">×</button>
     </div>
     <form id="handiForm">
@@ -1535,11 +1535,11 @@
       </div>
       <div class="grid2">
         <div class="field">
-          <label for="hCooked">Handis Cooked</label>
+          <label for="hCooked">Batches Cooked</label>
           <input type="number" step="0.25" min="0.25" id="hCooked" value="1" required>
         </div>
         <div class="field">
-          <label for="hTargetPer">Target Plates / Handi</label>
+          <label for="hTargetPer">Target Plates / Batch</label>
           <input type="number" step="1" min="1" id="hTargetPer" value="40" required>
         </div>
       </div>
@@ -1564,7 +1564,7 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="pill-btn muted" data-close="handiModal">Cancel</button>
-        <button type="submit" class="btn-primary" id="hSaveBtn">Save Handi Log</button>
+        <button type="submit" class="btn-primary" id="hSaveBtn">Save Batch Log</button>
       </div>
     </form>
   </div>
@@ -2498,7 +2498,7 @@
     var h = d.handi_summary || { total_handis: 0, plates_sold: 0, plates_wasted: 0, weekly_wasted_value: 0, weekly_wasted_plates: 0, shortfall_count: 0, dow_averages: [], recent_logs: [] };
 
     $("handiKpis").innerHTML =
-      '<div class="mini-kpi"><div class="mini-kpi-lbl">Handis (All Time)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
+      '<div class="mini-kpi"><div class="mini-kpi-lbl">Batches (All Time)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
       + '<div class="mini-kpi"><div class="mini-kpi-lbl">7d Wasted</div><div class="mini-kpi-val ' + (h.weekly_wasted_plates > 0 ? 'c-red' : 'c-green') + '">' + h.weekly_wasted_plates + ' pl' + (h.weekly_wasted_value > 0 ? ' · ' + inr(h.weekly_wasted_value) : '') + '</div></div>'
       + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfall Alerts (All Time)</div><div class="mini-kpi-val ' + (h.shortfall_count > 0 ? 'c-amber' : 'c-green') + '">' + h.shortfall_count + '</div></div>';
 
@@ -2513,7 +2513,7 @@
 
     var hList = h.recent_logs || [];
     if (!hList.length) {
-      $("handiList").innerHTML = '<div class="empty"><strong>No handi logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or tell ChatGPT: <code>log shop handi 2 cooked, 72 sold, 6 wasted</code>).</div>';
+      $("handiList").innerHTML = '<div class="empty"><strong>No batch logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or tell ChatGPT: <code>shop 2 batches cooked, 72 sold, 6 wasted</code>).</div>';
     } else {
       $("handiList").innerHTML = hList.map(function (r) {
         var badges = '';
@@ -2523,7 +2523,7 @@
         return '<div class="log-row">'
           + '<div class="row-top">'
           + '<div><div class="row-title">' + esc(r.item_name) + badges + '</div>'
-          + '<div class="row-sub">' + esc(r.log_date) + ' · ' + r.handis_cooked + ' handi(s) (target ' + r.target_total_plates + ' pl) · Sold ' + r.plates_sold + ' · Actual ' + r.actual_plates + (r.notes ? ' · ' + esc(r.notes) : '') + '</div></div>'
+          + '<div class="row-sub">' + esc(r.log_date) + ' · ' + r.handis_cooked + (Number(r.handis_cooked) === 1 ? ' batch' : ' batches') + ' (target ' + r.target_total_plates + ' pl) · Sold ' + r.plates_sold + ' · Actual ' + r.actual_plates + (r.notes ? ' · ' + esc(r.notes) : '') + '</div></div>'
           + '<button type="button" class="xs-btn danger" data-del-handi="' + esc(r.id) + '">Delete</button>'
           + '</div></div>';
       }).join("");
@@ -3615,7 +3615,7 @@
       notes: $("hNotes").value.trim() || null
     }).then(function () {
       $("handiModal").classList.add("hidden");
-      toast("Handi batch logged");
+      toast("Batch logged");
       return refreshShop();
     }).catch(function (err) { toast((err && err.message) || "Failed"); })
       .finally(function () { $("hSaveBtn").disabled = false; });
@@ -3827,7 +3827,7 @@
 
     var delHandi = t.closest("[data-del-handi]");
     if (delHandi) {
-      if (!confirm("Delete this handi log?")) return;
+      if (!confirm("Delete this batch log?")) return;
       apiPost({ action: "delete_handi_log", id: delHandi.getAttribute("data-del-handi") }).then(function () { toast("Deleted"); return refreshShop(); });
       return;
     }
