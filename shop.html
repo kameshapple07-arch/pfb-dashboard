@@ -1715,7 +1715,7 @@
       days.forEach(function (x) { max = Math.max(max, Number(x.sales) || 0, Number(x.raw_material_spend) || 0); });
       var rough = max / 4, power = Math.pow(10, Math.floor(Math.log10(rough || 1)));
       var norm = rough / power;
-      var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * power;
+      var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : norm <= 6 ? 6 : 10) * power;
       var axisMax = step * 4;
       var group = plotW / days.length;
       var barW = Math.max(2, Math.min(28, (group - 4) / 2));
@@ -1868,7 +1868,7 @@
 
     // 2. Buying guide
     var q = Array.isArray(a.qty_guide) ? a.qty_guide : [];
-    html += '<div class="deep-block"><div class="deep-block-title">Raw Material Buying Guide <span class="note">qty used · avg per day</span></div>';
+    html += '<div class="deep-block"><div class="deep-block-title">Raw Material Buying Guide <span class="note">qty bought · avg per day</span></div>';
     if (!q.length) {
       html += '<div class="deep-empty">Add quantity + unit (e.g. 20 kg) when logging food purchases, and this guide shows how much of each ingredient you use per day.</div>';
     } else {
@@ -2045,9 +2045,9 @@
     var h = d.handi_summary || { total_handis: 0, plates_sold: 0, plates_wasted: 0, weekly_wasted_value: 0, weekly_wasted_plates: 0, shortfall_count: 0, dow_averages: [], recent_logs: [] };
 
     $("handiKpis").innerHTML =
-      '<div class="mini-kpi"><div class="mini-kpi-lbl">Handis (Period)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
+      '<div class="mini-kpi"><div class="mini-kpi-lbl">Handis (All Time)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
       + '<div class="mini-kpi"><div class="mini-kpi-lbl">7d Wasted</div><div class="mini-kpi-val ' + (h.weekly_wasted_plates > 0 ? 'c-red' : 'c-green') + '">' + h.weekly_wasted_plates + ' pl' + (h.weekly_wasted_value > 0 ? ' · ' + inr(h.weekly_wasted_value) : '') + '</div></div>'
-      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfall Alerts</div><div class="mini-kpi-val ' + (h.shortfall_count > 0 ? 'c-amber' : 'c-green') + '">' + h.shortfall_count + '</div></div>';
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfall Alerts (All Time)</div><div class="mini-kpi-val ' + (h.shortfall_count > 0 ? 'c-amber' : 'c-green') + '">' + h.shortfall_count + '</div></div>';
 
     var dows = h.dow_averages || [];
     $("dowGrid").innerHTML = dows.map(function (x) {
@@ -2060,7 +2060,7 @@
 
     var hList = h.recent_logs || [];
     if (!hList.length) {
-      $("handiList").innerHTML = '<div class="empty"><strong>No handi logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or in Telegram: <code>shop handi 2 chicken 72 sold 6 wasted</code>).</div>';
+      $("handiList").innerHTML = '<div class="empty"><strong>No handi logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or tell ChatGPT: <code>log shop handi 2 cooked, 72 sold, 6 wasted</code>).</div>';
     } else {
       $("handiList").innerHTML = hList.map(function (r) {
         var badges = '';
@@ -2257,13 +2257,13 @@
     var box = $("tabMaterials");
     var purchases = (state.data && state.data.recent_purchases) || [];
     if (!list.length) {
-      box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
+      box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or tell ChatGPT, e.g. <code>shop chicken 20kg 4400 from Rahim</code>.</div>';
       return;
     }
     if (matView === "subcategory" && Array.isArray(state.data && state.data.by_subcategory)) {
       var fullGroups = state.data.by_subcategory;
       if (!fullGroups.length) {
-        box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
+        box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or tell ChatGPT, e.g. <code>shop chicken 20kg 4400 from Rahim</code>.</div>';
         return;
       }
       box.innerHTML = '<div class="cat-list">' + fullGroups.map(function (g) {
@@ -2894,7 +2894,7 @@
   });
 
   $("addHandiBtn").addEventListener("click", function () {
-    $("hDate").value = (state.data && state.data.today) || todayIso();
+    $("hDate").value = (state.data && state.data.today) || todayIST();
     $("hItem").value = "Chicken Biryani";
     $("hCooked").value = "1";
     $("hTargetPer").value = "40";
@@ -2951,7 +2951,7 @@
     ccTouched = { cOpen: false, cSales: false, cPurchases: false };
     ccSeq++;
     var def = (state.data && state.data.cash_closes && state.data.cash_closes.today_defaults) || {};
-    $("cDate").value = def.close_date || (state.data && state.data.today) || todayIso();
+    $("cDate").value = def.close_date || (state.data && state.data.today) || todayIST();
     $("cOpen").value = def.suggested_opening_float != null ? def.suggested_opening_float : 0;
     $("cSales").value = def.cash_sales != null ? def.cash_sales : 0;
     $("cPurchases").value = def.cash_purchases != null ? def.cash_purchases : 0;
@@ -3014,7 +3014,7 @@
   });
 
   $("addPayoutBtn").addEventListener("click", function () {
-    var today = (state.data && state.data.today) || todayIso();
+    var today = (state.data && state.data.today) || todayIST();
     var startD = new Date(today + "T00:00:00Z");
     startD.setUTCDate(startD.getUTCDate() - 6);
     $("agPlatform").value = "Swiggy";
@@ -3832,6 +3832,18 @@
     }
     loadPageData(page, false);
   }
+
+  // BB-104: logs made in ChatGPT while the dashboard sat in the background should show
+  // when he comes back to it, without needing a manual reload.
+  var lastAutoRefresh = Date.now();
+  function refreshOnReturn() {
+    if (!booted || document.visibilityState === "hidden") return;
+    if (Date.now() - lastAutoRefresh < 1500) return;
+    lastAutoRefresh = Date.now();
+    loadPageData(state.page, true);
+  }
+  document.addEventListener("visibilitychange", refreshOnReturn);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) refreshOnReturn(); });
 
   window.addEventListener("hashchange", function () {
     var page = pageFromHash() || "home";
