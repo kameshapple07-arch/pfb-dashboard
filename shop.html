@@ -344,10 +344,12 @@
 
   /* Toast */
   .toast {
-    position: fixed; bottom: calc(20px + var(--safe-b)); left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+    position: fixed; top: calc(12px + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%);
     background: var(--accent); color: var(--accent-text);
     padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
     z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    max-width: calc(100% - 24px); text-align: center;
   }
 
     /* Phase 2: Goal Bar, Alert Banner, 5-Tab Layout, Cards & Steppers */
@@ -528,6 +530,33 @@
   .vcard-body { border-top: 1px solid var(--line); padding: 10px 14px 12px; }
   .vcard-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .vcard-sec { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 10px 0 4px; }
+  /* BB-108: payment confirmation sheet, partial bill picker, undo */
+  .pay-choice-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .pay-choice-modes button { min-height: 48px; border-radius: 14px; border: 1px solid rgba(16,185,129,0.35); background: rgba(16,185,129,0.15); color: var(--green); font-size: 14px; font-weight: 700; }
+  .pay-choice-modes button:disabled { opacity: .55; }
+  .pay-choice-cancel { width: 100%; min-height: 44px; margin-top: 10px; justify-content: center; }
+  .pay-choice-amt { font-family: var(--mono); font-size: 26px; font-weight: 700; margin: 2px 0 4px; }
+  .pay-choice-sub { color: var(--muted); font-size: 13px; margin: 0; }
+  .pay-choice-hint { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+  .pay-choice-err { color: var(--red); font-size: 13px; margin: 10px 0 0; }
+  .pay-undo-btn { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line2); background: transparent; color: var(--red); font-size: 12.5px; font-weight: 700; flex: none; }
+  .pay-mini { align-items: center; }
+  .pay-mini .pay-mini-txt { min-width: 0; overflow-wrap: anywhere; }
+  .pay-mini-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  .undo-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + var(--safe-b));
+    width: calc(100% - 24px); max-width: 520px; z-index: 90;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card2); color: var(--text); border: 1px solid var(--line2);
+    padding: 6px 6px 6px 16px; border-radius: 16px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .undo-bar span { min-width: 0; overflow-wrap: break-word; line-height: 1.3; }
+  .undo-bar button { min-height: 44px; min-width: 72px; padding: 6px 16px; border-radius: 12px; background: var(--accent); color: var(--accent-text); font-weight: 700; font-size: 13px; flex: none; }
+  .undo-bar button:disabled { opacity: .55; }
+  .pay-err { color: var(--red); font-size: 13px; margin: -4px 0 10px; }
+  #payBillPick { min-height: 44px; }
+
   .pay-mini { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
   .pay-mini:last-child { border-bottom: 0; }
   .settings-list { display: flex; flex-direction: column; gap: 8px; }
@@ -1382,6 +1411,12 @@
       <input type="hidden" id="payPurchaseId">
       <input type="hidden" id="payMerchant">
       <p id="paySummaryTxt" style="margin:0 0 12px;color:var(--muted);font-size:13px"></p>
+      <div class="field hidden" id="payBillPickWrap">
+        <label for="payBillPick">Which bill?</label>
+        <select id="payBillPick"></select>
+        <div id="payPickHint" style="font-size:12px;color:var(--muted);margin-top:5px"></div>
+      </div>
+      <p id="payErr" class="pay-err hidden" role="alert"></p>
       <div class="grid2">
         <div class="field">
           <label for="payAmount">Amount ₹ *</label>
@@ -1412,6 +1447,32 @@
       </div>
     </form>
   </div>
+</div>
+
+<!-- BB-108: Payment confirmation sheet (Mark Paid / Mark All Paid) and undo confirmation -->
+<div id="payChoiceModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="payChoiceTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="payChoiceTitle">Confirm payment</div>
+      <button type="button" class="close-btn" data-pay-choice-cancel aria-label="Cancel">×</button>
+    </div>
+    <div id="payChoiceBody"></div>
+    <div id="payChoiceModes" class="pay-choice-modes">
+      <button type="button" data-pay-mode="UPI">UPI</button>
+      <button type="button" data-pay-mode="Cash">Cash</button>
+      <button type="button" data-pay-mode="Bank">Bank</button>
+    </div>
+    <p class="pay-choice-hint" id="payChoiceHint">Tap how you paid. That records the payment.</p>
+    <div id="payChoiceUndoWrap" class="hidden">
+      <button type="button" class="btn-green" id="payChoiceUndoBtn" style="width:100%;min-height:48px;justify-content:center;margin-top:14px">Undo payment</button>
+    </div>
+    <p id="payChoiceErr" class="pay-choice-err hidden" role="alert"></p>
+    <button type="button" class="pill-btn muted pay-choice-cancel" data-pay-choice-cancel>Cancel</button>
+  </div>
+</div>
+<div id="undoBar" class="undo-bar hidden" role="status" aria-live="polite">
+  <span id="undoBarText"></span>
+  <button type="button" id="undoBarBtn">Undo</button>
 </div>
 
 <!-- Goal & GST Settings Modal -->
@@ -2600,7 +2661,7 @@
             + '</div>'
             + '<div class="bill-mini-right">'
             + '<span class="mono c-red" style="font-weight:700">' + inr(b.pending_amount) + '</span>'
-            + '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant + " (" + b.category + ")") + '">Mark Paid</button>'
+            + '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant + " (" + b.category + ")") + '" data-pay-vendor="' + esc(v.merchant) + '" data-pay-bills="1">Mark Paid</button>'
             + '</div></div>';
         }).join("") + '</div>';
       }
@@ -2611,7 +2672,7 @@
         + '<div class="payable-amt">' + inr(v.pending_amount) + '</div>'
         + '</div>'
         + '<div class="payable-actions">'
-        + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">✓ Mark All Paid</button>'
+        + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '" data-vendor-bills="' + v.bill_count + '">✓ Mark All Paid</button>'
         + '<button type="button" class="pill-btn" data-partial-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">Partial Pay</button>'
         + '<button type="button" class="pill-btn muted" data-toggle-vendor="' + esc(key) + '">' + (expanded ? 'Hide bills ▲' : 'Show bills (' + v.bill_count + ') ▼') + '</button>'
         + '</div>'
@@ -3056,7 +3117,76 @@
     });
   });
 
+  // BB-108: vendor payment controls -------------------------------------------
+  var payPick = { vendor: false, merchant: "", total: 0, bills: [], max: 0 };
+  var payBusy = false;
+  var undoState = { ids: [], timer: null, busy: false };
+  var choiceState = null;
+
+  function r2n(n) { return Math.round(Number(n || 0) * 100) / 100; }
+
+  function billItemText(b) {
+    var cat = String(b.category || "").trim();
+    var item = String(b.sub_category || "").trim() || String(b.item_name || "").trim();
+    if (item && cat && item.toLowerCase() !== cat.toLowerCase()) return cat + " · " + item;
+    return item || cat || "Bill";
+  }
+
+  function sortOldestFirst(bills) {
+    return bills.slice().sort(function (a, b) {
+      var da = String(a.purchase_date || ""), db = String(b.purchase_date || "");
+      if (da !== db) return da < db ? -1 : 1;
+      var ca = String(a.created_at || ""), cb = String(b.created_at || "");
+      if (ca !== cb) return ca < cb ? -1 : 1;
+      return 0;
+    });
+  }
+
+  function vendorOpenBills(merchant) {
+    var key = String(merchant || "").trim().toLowerCase();
+    var vs = (vendorsState.data && vendorsState.data.vendors) || [];
+    for (var i = 0; i < vs.length; i++) {
+      if (String(vs[i].merchant || "").trim().toLowerCase() !== key) continue;
+      if (Array.isArray(vs[i].open_bills)) return sortOldestFirst(vs[i].open_bills);
+      var all = vs[i].bills || [];
+      if (Number(vs[i].bills_total || all.length) <= all.length) {
+        return sortOldestFirst(all.filter(function (b) { return Number(b.pending_amount) > 0.005; }));
+      }
+    }
+    var hs = (state.data && state.data.who_to_pay) || [];
+    for (var j = 0; j < hs.length; j++) {
+      if (String(hs[j].merchant || "").trim().toLowerCase() === key) return sortOldestFirst(hs[j].bills || []);
+    }
+    return null;
+  }
+
+  function setPayErr(msg) {
+    var el = $("payErr");
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+
+  function updatePayPick() {
+    var sel = $("payBillPick");
+    var chosen = sel.value;
+    var bill = null;
+    for (var i = 0; i < payPick.bills.length; i++) if (String(payPick.bills[i].id) === chosen) bill = payPick.bills[i];
+    if (bill) {
+      payPick.max = r2n(bill.pending_amount);
+      $("payPurchaseId").value = bill.id;
+      $("payPickHint").textContent = "Pays only this bill. Still due on it: " + inr(payPick.max) + ".";
+    } else {
+      payPick.max = r2n(payPick.total);
+      $("payPurchaseId").value = "";
+      $("payPickHint").textContent = "Pays the oldest open bill first, then the next oldest, until the amount is used. Total due: " + inr(payPick.max) + ".";
+    }
+    $("payAmount").value = payPick.max;
+    $("paySummaryTxt").textContent = payPick.merchant + " · Still due: " + inr(payPick.max);
+    setPayErr("");
+  }
+
   function openPayModal(opts) {
+    setPayErr("");
     $("payPurchaseId").value = opts.purchase_id || "";
     $("payMerchant").value = opts.merchant || "";
     $("paySummaryTxt").textContent = opts.label + " · Open balance: " + inr(opts.amount);
@@ -3064,8 +3194,167 @@
     $("payMode").value = "UPI";
     $("payDate").value = todayIST();
     $("payNotes").value = "";
+    payPick = { vendor: false, merchant: "", total: 0, bills: [], max: r2n(opts.amount) };
+    var wrap = $("payBillPickWrap");
+    wrap.classList.add("hidden");
+    if (opts.merchant && !opts.purchase_id) {
+      var bills = vendorOpenBills(opts.merchant);
+      payPick.vendor = true;
+      payPick.merchant = opts.merchant;
+      payPick.total = r2n(opts.amount);
+      payPick.bills = bills || [];
+      if (bills && bills.length) {
+        var sel = $("payBillPick");
+        sel.innerHTML = '<option value="">Oldest bill first (automatic)</option>' + bills.map(function (b) {
+          return '<option value="' + esc(b.id) + '">' + esc(shortDay(b.purchase_date)) + " · " + esc(billItemText(b)) + " · Due " + esc(inr(b.pending_amount)) + (b.due_date ? " · due by " + esc(shortDay(b.due_date)) : "") + '</option>';
+        }).join("");
+        sel.value = "";
+        wrap.classList.remove("hidden");
+        updatePayPick();
+      } else {
+        $("paySummaryTxt").textContent = opts.merchant + " · Still due: " + inr(opts.amount) + " · Pays the oldest open bill first.";
+      }
+    }
     $("payModal").classList.remove("hidden");
   }
+
+  function hideUndoBar() {
+    clearTimeout(undoState.timer);
+    undoState.timer = null;
+    $("undoBar").classList.add("hidden");
+  }
+
+  function showUndoBar(text, ids) {
+    undoState.ids = (ids || []).filter(Boolean);
+    $("undoBarText").textContent = text;
+    $("undoBarBtn").disabled = false;
+    $("undoBarBtn").classList.toggle("hidden", !undoState.ids.length);
+    $("undoBar").classList.remove("hidden");
+    clearTimeout(undoState.timer);
+    undoState.timer = setTimeout(hideUndoBar, 10000);
+  }
+
+  function afterPayment(res, text) {
+    var ids = (res && Array.isArray(res.payment_ids)) ? res.payment_ids : [];
+    showUndoBar(text, ids);
+    return refreshShop();
+  }
+
+  function runUndo(ids, done) {
+    if (!ids || !ids.length || undoState.busy) return;
+    undoState.busy = true;
+    $("undoBarBtn").disabled = true;
+    apiPost({ action: "undo_payment", payment_ids: ids }).then(function (res) {
+      undoState.busy = false;
+      hideUndoBar();
+      if (done) done(true);
+      toast(res.already_undone ? "Already undone" : "Undone · " + inr(res.undone_amount) + " due again");
+      return refreshShop();
+    }).catch(function (err) {
+      undoState.busy = false;
+      $("undoBarBtn").disabled = false;
+      if (done) done(false, err);
+      toast((err && err.message) || "Could not undo");
+    });
+  }
+
+  function setChoiceErr(msg) {
+    var el = $("payChoiceErr");
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+
+  function openPayChoice(opts) {
+    choiceState = { kind: "pay", opts: opts, busy: false };
+    var n = Number(opts.bills || 1);
+    $("payChoiceTitle").textContent = opts.all ? "Mark all paid?" : "Mark this bill paid?";
+    $("payChoiceBody").innerHTML = '<div style="font-size:15px;font-weight:700">' + esc(opts.vendor) + '</div>'
+      + '<div class="pay-choice-amt">' + esc(inr(opts.amount)) + '</div>'
+      + '<p class="pay-choice-sub">' + n + (opts.all ? " open bill" : " bill") + (n === 1 ? "" : "s") + (opts.all ? " will be marked paid." : " will be marked paid.") + '</p>';
+    $("payChoiceModes").classList.remove("hidden");
+    $("payChoiceHint").classList.remove("hidden");
+    $("payChoiceUndoWrap").classList.add("hidden");
+    setChoiceErr("");
+    Array.prototype.forEach.call(document.querySelectorAll("#payChoiceModes button"), function (b) { b.disabled = false; });
+    $("payChoiceModal").classList.remove("hidden");
+  }
+
+  function openUndoChoice(ids, label) {
+    choiceState = { kind: "undo", ids: ids, busy: false };
+    $("payChoiceTitle").textContent = "Undo this payment?";
+    $("payChoiceBody").innerHTML = '<p class="pay-choice-sub">' + esc(label) + ' The amount becomes due again on its bill.</p>';
+    $("payChoiceModes").classList.add("hidden");
+    $("payChoiceHint").classList.add("hidden");
+    $("payChoiceUndoWrap").classList.remove("hidden");
+    $("payChoiceUndoBtn").disabled = false;
+    setChoiceErr("");
+    $("payChoiceModal").classList.remove("hidden");
+  }
+
+  function closePayChoice() {
+    if (choiceState && choiceState.busy) return;
+    choiceState = null;
+    $("payChoiceModal").classList.add("hidden");
+  }
+
+  document.querySelectorAll("[data-pay-choice-cancel]").forEach(function (b) {
+    b.addEventListener("click", closePayChoice);
+  });
+  $("payChoiceModal").addEventListener("click", function (e) { if (e.target === $("payChoiceModal")) closePayChoice(); });
+
+  $("payChoiceModes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-pay-mode]");
+    if (!b || !choiceState || choiceState.kind !== "pay" || choiceState.busy || payBusy) return;
+    var mode = b.getAttribute("data-pay-mode");
+    var opts = choiceState.opts;
+    choiceState.busy = true;
+    payBusy = true;
+    Array.prototype.forEach.call(document.querySelectorAll("#payChoiceModes button"), function (x) { x.disabled = true; });
+    setChoiceErr("");
+    var payload = { action: "pay_bill", payment_mode: mode };
+    if (opts.purchase_id) payload.purchase_id = opts.purchase_id;
+    else payload.merchant = opts.merchant;
+    apiPost(payload).then(function (res) {
+      choiceState.busy = false;
+      payBusy = false;
+      choiceState = null;
+      $("payChoiceModal").classList.add("hidden");
+      var txt = opts.all
+        ? "Paid " + inr(res.settled_amount) + " to " + opts.vendor + " by " + mode + " · " + res.settled_bills + " bill" + (res.settled_bills === 1 ? "" : "s")
+        : "Bill marked paid · " + inr(res.settled_amount) + " by " + mode;
+      return afterPayment(res, txt);
+    }).catch(function (err) {
+      payBusy = false;
+      if (choiceState) choiceState.busy = false;
+      Array.prototype.forEach.call(document.querySelectorAll("#payChoiceModes button"), function (x) { x.disabled = false; });
+      setChoiceErr((err && err.message) || "Payment failed. Nothing was changed.");
+    });
+  });
+
+  $("payChoiceUndoBtn").addEventListener("click", function () {
+    if (!choiceState || choiceState.kind !== "undo" || choiceState.busy) return;
+    var ids = choiceState.ids;
+    choiceState.busy = true;
+    $("payChoiceUndoBtn").disabled = true;
+    runUndo(ids, function (ok, err) {
+      if (ok) {
+        if (choiceState) choiceState.busy = false;
+        choiceState = null;
+        $("payChoiceModal").classList.add("hidden");
+      } else {
+        if (choiceState) choiceState.busy = false;
+        $("payChoiceUndoBtn").disabled = false;
+        setChoiceErr((err && err.message) || "Could not undo. Nothing was changed.");
+      }
+    });
+  });
+
+  $("undoBarBtn").addEventListener("click", function () {
+    runUndo(undoState.ids.slice());
+  });
+
+  $("payBillPick").addEventListener("change", updatePayPick);
+  // BB-108 end ----------------------------------------------------------------
 
   // Modal close handlers
   document.querySelectorAll("[data-close]").forEach(function (b) {
@@ -3159,23 +3448,33 @@
   $("payForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("paySaveBtn");
-    if (state.page === "ledger" && btn.disabled) return;
+    if (btn.disabled || payBusy) return;
+    var amt = Number($("payAmount").value);
+    setPayErr("");
+    if (!Number.isFinite(amt) || amt <= 0) { setPayErr("Enter an amount above ₹0."); return; }
+    amt = r2n(amt);
+    if (payPick.max > 0 && amt > payPick.max + 0.005) {
+      setPayErr("Amount is more than the " + inr(payPick.max) + " still due" + ($("payPurchaseId").value && payPick.vendor ? " on this bill" : "") + ". Enter " + inr(payPick.max) + " or less.");
+      return;
+    }
     btn.disabled = true;
+    payBusy = true;
     apiPost({
       action: "pay_bill",
       purchase_id: $("payPurchaseId").value || undefined,
-      merchant: $("payMerchant").value || undefined,
-      amount: Number($("payAmount").value),
+      merchant: $("payPurchaseId").value ? undefined : ($("payMerchant").value || undefined),
+      amount: amt,
       payment_mode: $("payMode").value,
       paid_date: $("payDate").value,
       notes: $("payNotes").value.trim() || null
     }).then(function (res) {
       $("payModal").classList.add("hidden");
-      toast("Paid " + inr(res.settled_amount));
-      return refreshShop();
+      var n = Number(res.settled_bills || 1);
+      return afterPayment(res, "Paid " + inr(res.settled_amount) + " by " + $("payMode").value + (n > 1 ? " · " + n + " bills" : ""));
     }).catch(function (err) {
+      setPayErr((err && err.message) || "Payment failed");
       toast((err && err.message) || "Payment failed");
-    }).finally(function () { btn.disabled = false; });
+    }).finally(function () { btn.disabled = false; payBusy = false; });
   });
 
   // Top controls & tabs
@@ -3612,6 +3911,17 @@
       renderVendorCards();
       return;
     }
+    var undoP = e.target.closest("[data-undo-payment]");
+    if (undoP) {
+      openUndoChoice([undoP.getAttribute("data-undo-payment")], undoP.getAttribute("data-undo-label") || "");
+      return;
+    }
+    var moreP = e.target.closest("[data-more-pays]");
+    if (moreP) {
+      vendorsState.showAllPays[moreP.getAttribute("data-more-pays")] = true;
+      renderVendorCards();
+      return;
+    }
     var vl = e.target.closest("[data-vendor-ledger]");
     if (vl) {
       ledger.type = "purchases";
@@ -3641,11 +3951,14 @@
     if (markV) {
       var merch = markV.getAttribute("data-mark-vendor");
       var amt = Number(markV.getAttribute("data-vendor-amt"));
-      if (!confirm("Mark all pending bills for " + merch + " (" + inr(amt) + ") as Paid?")) return;
-      apiPost({ action: "pay_bill", merchant: merch, payment_mode: "UPI" }).then(function (res) {
-        toast("Settled " + inr(res.settled_amount) + " for " + merch);
-        return refreshShop();
-      }).catch(function (err) { toast((err && err.message) || "Failed"); });
+      if (payBusy) return;
+      openPayChoice({
+        all: true,
+        merchant: merch,
+        vendor: merch,
+        amount: amt,
+        bills: Number(markV.getAttribute("data-vendor-bills") || 0) || 1
+      });
       return;
     }
     var partV = e.target.closest("[data-partial-vendor]");
@@ -3653,7 +3966,7 @@
       openPayModal({
         merchant: partV.getAttribute("data-partial-vendor"),
         amount: Number(partV.getAttribute("data-vendor-amt")),
-        label: partV.getAttribute("data-partial-vendor") + " (FIFO oldest bills first)"
+        label: partV.getAttribute("data-partial-vendor") + " · oldest bill first"
       });
       return;
     }
@@ -3662,11 +3975,14 @@
       var bid = payB.getAttribute("data-pay-bill");
       var bamt = Number(payB.getAttribute("data-pay-amt"));
       var blbl = payB.getAttribute("data-pay-label");
-      if (!confirm("Mark this bill (" + inr(bamt) + ") as Paid?")) return;
-      apiPost({ action: "pay_bill", purchase_id: bid, payment_mode: "UPI" }).then(function () {
-        toast("Bill marked paid · " + blbl);
-        return refreshShop();
-      }).catch(function (err) { toast((err && err.message) || "Failed"); });
+      if (payBusy) return;
+      openPayChoice({
+        all: false,
+        purchase_id: bid,
+        vendor: payB.getAttribute("data-pay-vendor") || blbl,
+        amount: bamt,
+        bills: 1
+      });
     }
   }
 
@@ -3805,7 +4121,7 @@
     rows: [], offset: 0, hasMore: false, totalCount: 0, filteredTotal: 0,
     monthTotals: {}, categories: null, vendors: null, loaded: false, loading: false, dirty: true, req: 0
   };
-  var vendorsState = { data: null, loaded: false, dirty: true, req: 0, expanded: {} };
+  var vendorsState = { data: null, loaded: false, dirty: true, req: 0, expanded: {}, showAllPays: {} };
   var moreSection = "handi";
   try { var ms = localStorage.getItem("pfb-shop-more"); if (["handi", "stock", "apps", "settings"].indexOf(ms) >= 0) moreSection = ms; } catch (e) {}
 
@@ -4681,7 +4997,7 @@
         html += '<div class="vcard-body">';
         if (due) {
           html += '<div class="vcard-actions">'
-            + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">✓ Mark All Paid</button>'
+            + '<button type="button" class="btn-green" data-mark-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '" data-vendor-bills="' + (v.open_bill_count != null ? v.open_bill_count : v.bill_count) + '">✓ Mark All Paid</button>'
             + '<button type="button" class="pill-btn" data-partial-vendor="' + esc(v.merchant) + '" data-vendor-amt="' + v.pending_amount + '">Partial Pay</button>'
             + '</div>';
         }
@@ -4695,14 +5011,19 @@
             + '<div class="bill-mini-sub">' + esc(b.purchase_date) + ' · ' + inr(b.total_amount) + (bDue ? ' · <span class="c-red">Due ' + inr(b.pending_amount) + '</span>' : ' · Paid') + (b.payment_mode ? ' · ' + esc(b.payment_mode) : '') + '</div>'
             + '</div>'
             + '<div class="bill-mini-right">'
-            + (bDue ? '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant) + '">Mark Paid</button>' : '<span class="badge green">Paid</span>')
+            + (bDue ? '<button type="button" class="btn-green" data-pay-bill="' + esc(b.id) + '" data-pay-amt="' + b.pending_amount + '" data-pay-label="' + esc(v.merchant) + '" data-pay-vendor="' + esc(v.merchant) + '" data-pay-bills="1">Mark Paid</button>' : '<span class="badge green">Paid</span>')
             + '</div></div>';
         }).join("") || '<div class="bill-mini-sub">No bills.</div>';
         var pays = v.payments || [];
         html += '<div class="vcard-sec">Payments' + (pays.length ? ' · ' + inr(v.payments_sum) : '') + '</div>';
-        html += pays.length ? pays.map(function (p) {
-          return '<div class="pay-mini"><span>' + esc(p.paid_date) + (p.payment_mode ? ' · ' + esc(p.payment_mode) : '') + (p.notes ? ' · ' + esc(p.notes) : '') + '</span><span class="mono c-green">' + inr(p.amount) + '</span></div>';
-        }).join("") : '<div class="bill-mini-sub" style="color:var(--muted);font-size:12px">No separate payments recorded (bills paid at purchase).</div>';
+        var payLimit = vendorsState.showAllPays[key] ? pays.length : 30;
+        html += pays.length ? pays.slice(0, payLimit).map(function (p) {
+          var ptxt = p.paid_date + (p.payment_mode ? ' · ' + p.payment_mode : '') + (p.notes ? ' · ' + p.notes : '');
+          return '<div class="pay-mini"><span class="pay-mini-txt">' + esc(ptxt) + '</span><span class="pay-mini-right"><span class="mono c-green">' + inr(p.amount) + '</span>'
+            + (p.id ? '<button type="button" class="pay-undo-btn" data-undo-payment="' + esc(p.id) + '" data-undo-label="' + esc(inr(p.amount) + (p.payment_mode ? ' ' + p.payment_mode : '') + ' to ' + v.merchant + ' on ' + p.paid_date + '.') + '">Undo</button>' : '')
+            + '</span></div>';
+        }).join("") + (pays.length > payLimit ? '<div class="vcard-actions" style="margin-top:8px"><button type="button" class="pill-btn" data-more-pays="' + esc(key) + '">Show older payments (' + (pays.length - payLimit) + ')</button></div>' : '')
+          : '<div class="bill-mini-sub" style="color:var(--muted);font-size:12px">No separate payments recorded (bills paid at purchase).</div>';
         html += '<div class="vcard-actions" style="margin-top:10px"><button type="button" class="pill-btn muted" data-vendor-ledger="' + esc(v.merchant) + '">See in Ledger →</button></div>';
         html += '</div>';
       }
