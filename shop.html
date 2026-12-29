@@ -2106,7 +2106,7 @@
     box.innerHTML = items.map(function (it) {
       return '<div class="stock-row ' + (it.is_low ? 'low' : '') + '">'
         + '<div>'
-        + '<div class="row-title">' + esc(it.item_name) + (it.is_low ? ' <span class="badge red">LOW STOCK</span>' : ' <span class="badge green">OK</span>') + '</div>'
+        + '<div class="row-title">' + esc(it.item_name) + (it.not_counted ? ' <span class="badge">NOT COUNTED</span>' : it.is_low ? ' <span class="badge red">LOW STOCK</span>' : ' <span class="badge green">OK</span>') + '</div>'
         + '<div class="row-sub">Alert at ≤ ' + it.min_threshold + ' ' + esc(it.unit) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>'
         + '</div>'
         + '<div class="stepper">'
@@ -2260,6 +2260,28 @@
       box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
       return;
     }
+    if (matView === "subcategory" && Array.isArray(state.data && state.data.by_subcategory)) {
+      var fullGroups = state.data.by_subcategory;
+      if (!fullGroups.length) {
+        box.innerHTML = '<div class="empty"><strong>No purchases in this period</strong>Tap <b>+ Purchase</b> or message Telegram <code>shop 20kg chicken 4400 Rahim</code>.</div>';
+        return;
+      }
+      box.innerHTML = '<div class="cat-list">' + fullGroups.map(function (g) {
+        var share = Number(g.share_pct || 0);
+        var label = g.sub_category
+          ? esc(g.category) + ' \u00b7 ' + esc(g.sub_category)
+          : esc(g.category) + ' <span class="badge sub">No sub-category</span>';
+        return '<div class="cat-row" data-filter-cat="' + esc(g.category) + '">'
+          + '<div class="cat-top">'
+          + '<div class="cat-name">' + label + (!g.is_raw_material ? ' <span class="badge">Overhead</span>' : '') + '</div>'
+          + '<div class="cat-amt">' + inr(g.total_amount) + '</div>'
+          + '</div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(2, share)) + '%"></div></div>'
+          + '<div class="cat-foot"><span>' + share + '% of spend \u00b7 ' + g.bill_count + ' bill' + (g.bill_count === 1 ? '' : 's') + '</span></div>'
+          + '</div>';
+      }).join("") + '</div>';
+      return;
+    }
     if (matView === "subcategory") {
       var groups = [];
       purchases.forEach(function (p) {
@@ -2295,7 +2317,12 @@
     }
     box.innerHTML = '<div class="cat-list">' + list.map(function (c) {
       var subs = [];
-      purchases.forEach(function (p) {
+      if (Array.isArray(c.subcategories)) {
+        c.subcategories.forEach(function (x) {
+          var sub = String(x.sub_category || "").trim();
+          if (sub && !subs.some(function (y) { return y.toLowerCase() === sub.toLowerCase(); })) subs.push(sub);
+        });
+      } else purchases.forEach(function (p) {
         if (String(p.category || "").toLowerCase() !== String(c.category || "").toLowerCase()) return;
         var sub = String(p.sub_category || "").trim();
         if (sub && !subs.some(function (x) { return x.toLowerCase() === sub.toLowerCase(); })) subs.push(sub);
@@ -2707,6 +2734,12 @@
 
   $("saleForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    var splitSum = Math.round(((Number($("sCash").value) || 0) + (Number($("sUpi").value) || 0) + (Number($("sOnline").value) || 0)) * 100) / 100;
+    var typedTotal = Math.round((Number($("sTotal").value) || 0) * 100) / 100;
+    if (splitSum > 0 && Math.abs(typedTotal - splitSum) > 0.01) {
+      toast("Cash + UPI + Online = " + inr(splitSum) + ", but Total is " + inr(typedTotal) + ". Make them match.");
+      return;
+    }
     var id = $("sId").value;
     var btn = $("sSaveBtn");
     btn.disabled = true;
@@ -2894,7 +2927,29 @@
       .finally(function () { $("hSaveBtn").disabled = false; });
   });
 
+  // BB-103: changing the close date refills cash sales / cash buys / opening float for that date,
+  // but never overwrites a field typed by hand.
+  var ccTouched = { cOpen: false, cSales: false, cPurchases: false };
+  var ccSeq = 0;
+  ["cOpen", "cSales", "cPurchases"].forEach(function (id) {
+    $(id).addEventListener("input", function () { ccTouched[id] = true; });
+  });
+  $("cDate").addEventListener("change", function () {
+    var date = $("cDate").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    var seq = ++ccSeq;
+    apiPost({ action: "cash_close_defaults", close_date: date }).then(function (def) {
+      if (seq !== ccSeq || $("cDate").value !== date) return;
+      if (!ccTouched.cOpen) $("cOpen").value = def.suggested_opening_float != null ? def.suggested_opening_float : 0;
+      if (!ccTouched.cSales) $("cSales").value = def.cash_sales != null ? def.cash_sales : 0;
+      if (!ccTouched.cPurchases) $("cPurchases").value = def.cash_purchases != null ? def.cash_purchases : 0;
+      updateCashPreview();
+    }).catch(function (err) { toast((err && err.message) || "Could not load that date"); });
+  });
+
   $("addCashCloseBtn").addEventListener("click", function () {
+    ccTouched = { cOpen: false, cSales: false, cPurchases: false };
+    ccSeq++;
     var def = (state.data && state.data.cash_closes && state.data.cash_closes.today_defaults) || {};
     $("cDate").value = def.close_date || (state.data && state.data.today) || todayIso();
     $("cOpen").value = def.suggested_opening_float != null ? def.suggested_opening_float : 0;
