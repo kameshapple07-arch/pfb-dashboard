@@ -776,6 +776,139 @@
     #vendorCards .vcard-foot > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     #vendorCards .vcard-body > .pay-mini { gap: 16px; }
   }
+
+  /* BB-107: Ledger folders and one-line entries */
+  #pageLedger #ledgerList { display: flex; flex-direction: column; gap: 8px; }
+  #pageLedger .lf-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0 10px; min-height: 20px; }
+  #pageLedger .lf-summary-row .ledger-summary { margin: 0; }
+  #pageLedger .lf-clear { min-height: 36px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  #pageLedger .lf-month, #pageLedger .lf-year {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; min-width: 0;
+  }
+  #pageLedger .lf-folder {
+    display: grid; grid-template-columns: 10px minmax(0, 1fr) auto;
+    grid-template-areas: "chev name total" "chev meta meta";
+    align-items: center; column-gap: 8px; row-gap: 1px;
+    width: 100%; min-height: 52px; padding: 8px 12px; text-align: left;
+    background: transparent; color: var(--text);
+  }
+  #pageLedger .lf-chev {
+    grid-area: chev; width: 7px; height: 7px; border-right: 1.6px solid var(--muted);
+    border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform .12s;
+    justify-self: center;
+  }
+  #pageLedger .lf-folder[aria-expanded="true"] .lf-chev { transform: rotate(45deg); }
+  #pageLedger .lf-name { grid-area: name; font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #pageLedger .lf-total { grid-area: total; font-size: 13.5px; font-weight: 700; text-align: right; white-space: nowrap; }
+  #pageLedger .lf-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; color: var(--muted); }
+  #pageLedger .lf-due { color: #ff6b70; font-weight: 600; }
+  html[data-theme="light"] #pageLedger .lf-due { color: #c8101b; }
+  #pageLedger .lf-month-body { border-top: 1px solid var(--line); padding: 0 4px 4px; }
+  #pageLedger .lf-week + .lf-week { border-top: 1px solid var(--line); }
+  #pageLedger .lf-week-btn { min-height: 46px; padding: 6px 8px; }
+  #pageLedger .lf-week-btn .lf-name { font-size: 13px; font-weight: 600; }
+  #pageLedger .lf-week-btn .lf-total { font-size: 12.5px; font-weight: 600; }
+  #pageLedger .lf-now {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid var(--line2); color: var(--muted); font-size: 10px; font-weight: 500; vertical-align: 1px;
+  }
+  #pageLedger .lf-year-body { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); }
+  #pageLedger .lf-week-body { padding: 0 0 6px; }
+  #pageLedger .lf-rows { display: flex; flex-direction: column; background: var(--bg); border-radius: 11px; overflow: hidden; }
+  #pageLedger .lf-entry { min-width: 0; }
+  #pageLedger .lf-entry + .lf-entry { border-top: 1px solid var(--line); }
+  #pageLedger .lf-line {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 46px;
+    padding: 6px 7px; text-align: left; white-space: nowrap; font-size: 12px; line-height: 1.3;
+    background: transparent; color: var(--text);
+  }
+  #pageLedger .lf-date { flex: 0 0 36px; color: var(--muted); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+  #pageLedger .lf-sale-date { flex-basis: 88px; font-size: 12.5px; color: var(--text); font-weight: 600; }
+  #pageLedger .lf-desc { display: flex; align-items: baseline; gap: 5px; flex: 1 1 0; min-width: 0; overflow: hidden; }
+  #pageLedger .lf-vendor { flex: 0 1 auto; max-width: 48%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #pageLedger .lf-item { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  #pageLedger .lf-sale-plates { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+  #pageLedger .lf-amt { flex: 0 0 auto; text-align: right; font-size: 11.5px; font-weight: 700; }
+  #pageLedger .lf-status {
+    flex: 0 0 39px; text-align: center; font-size: 9.5px; font-weight: 700;
+    padding: 2px 0; border-radius: 999px; line-height: 1.5;
+  }
+  #pageLedger .lf-status.paid { color: #34d399; background: rgba(16,185,129,.13); }
+  #pageLedger .lf-status.partial { color: #fbbf24; background: rgba(245,158,11,.14); }
+  #pageLedger .lf-status.pending { color: #ff6b70; background: rgba(215,25,33,.14); }
+  html[data-theme="light"] #pageLedger .lf-status.paid { color: #047857; }
+  html[data-theme="light"] #pageLedger .lf-status.partial { color: #92400e; }
+  html[data-theme="light"] #pageLedger .lf-status.pending { color: #c8101b; }
+  #pageLedger .lf-entry.open { background: var(--card2); }
+  #pageLedger .lf-details { padding: 2px 10px 12px; }
+  #pageLedger .lf-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; margin: 0; }
+  #pageLedger .lf-details dl > div { min-width: 0; }
+  #pageLedger .lf-details dt { color: var(--muted); font-size: 11px; }
+  #pageLedger .lf-details dd { margin: 1px 0 0; font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  #pageLedger .lf-details .lf-notes { grid-column: 1 / -1; }
+  #pageLedger .lf-actions { display: flex; gap: 8px; margin-top: 12px; }
+  #pageLedger .lf-actions .icon-btn { flex: 1; min-height: 44px; font-size: 13px; background: var(--card); }
+  #pageLedger .lf-actions .c-green { color: #34d399; }
+  html[data-theme="light"] #pageLedger .lf-actions .c-green { color: #047857; }
+  #pageLedger .lf-actions .c-red { color: #ff6b70; }
+  html[data-theme="light"] #pageLedger .lf-actions .c-red { color: #c8101b; }
+  #pageLedger #ledgerList button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #pageLedger .lf-msg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px; color: var(--muted); font-size: 12.5px; text-align: center; overflow-wrap: anywhere; }
+  #pageLedger .lf-msg .pill-btn { min-height: 44px; }
+  #pageLedger .lf-error { background: var(--card); border: 1px solid rgba(215,25,33,.4); border-radius: 11px; }
+  #pageLedger .lf-search-note { color: var(--muted); font-size: 12px; padding: 0 2px 2px; }
+
+  @media (min-width: 640px) {
+    #pageLedger .lf-folder {
+      grid-template-columns: 10px minmax(150px, 1fr) minmax(0, auto) minmax(110px, auto);
+      grid-template-areas: "chev name meta total";
+      min-height: 50px; padding: 6px 14px; column-gap: 14px;
+    }
+    #pageLedger .lf-week-btn { padding: 5px 10px; }
+    #pageLedger .lf-meta { justify-content: flex-end; font-size: 12.5px; }
+    #pageLedger .lf-line { padding: 6px 12px; gap: 12px; font-size: 13px; }
+    #pageLedger .lf-date { flex-basis: 48px; font-size: 12px; }
+    #pageLedger .lf-sale-date { flex-basis: 110px; font-size: 13px; }
+    #pageLedger .lf-sale-plates { font-size: 13px; }
+    #pageLedger .lf-amt { font-size: 13px; }
+    #pageLedger .lf-status { flex-basis: 52px; font-size: 11px; }
+  }
+  @media (min-width: 1024px) {
+    #pageLedger #ledgerList { gap: 10px; }
+    #pageLedger .lf-month-body { padding: 2px 10px 8px; }
+    #pageLedger .lf-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; background: transparent; padding: 2px 0 4px; }
+    #pageLedger .lf-entry { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    #pageLedger .lf-entry.open { background: var(--card2); border-color: var(--line2); }
+    #pageLedger #ledgerList button:hover { background-color: var(--card2); }
+  }
+  @media (min-width: 1700px) {
+    #pageLedger .lf-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #pageLedger .lf-chev { transition: none; }
+  }
+
+  @media (max-width: 639.98px) {
+    #pageLedger #ledgerList { margin-left: -4px; margin-right: -4px; }
+    #pageLedger .lf-folder.lf-one-line {
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+      grid-template-areas: "chev name total";
+      min-height: 46px; padding-top: 5px; padding-bottom: 5px;
+    }
+    #pageLedger .lf-folder.lf-one-line .lf-name { white-space: normal; }
+    #pageLedger .lf-folder.lf-one-line { display: flex; flex-wrap: wrap; gap: 2px 7px; }
+    #pageLedger .lf-folder.lf-one-line .lf-chev { flex: 0 0 7px; margin-right: 1px; }
+    #pageLedger .lf-folder.lf-one-line .lf-name { flex: 0 1 auto; white-space: nowrap; }
+    #pageLedger .lf-folder.lf-one-line .lf-meta { flex: 1 1 auto; }
+    #pageLedger .lf-folder.lf-one-line .lf-total { order: 3; margin-left: auto; }
+    #pageLedger .lf-folder.lf-has-sales { display: grid; }
+    #pageLedger .lf-line { gap: 5px; padding-left: 6px; padding-right: 6px; }
+    #pageLedger .lf-date { flex-basis: 38px; font-size: 11px; }
+    #pageLedger .lf-sale-date { flex-basis: 88px; font-size: 12.5px; }
+    #pageLedger .lf-status { flex-basis: 40px; font-size: 10px; }
+    #pageLedger .lf-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  }
 </style>
 </head>
 <body>
@@ -967,11 +1100,11 @@
       </select>
       <span id="activeFilterChip" class="chip hidden"></span>
     </div>
-    <div id="ledgerSummary" class="ledger-summary"></div>
-    <div id="ledgerList" class="tx-list"></div>
-    <div class="ledger-more-wrap">
-      <button type="button" class="pill-btn ledger-more" id="ledgerMoreBtn">Load more</button>
+    <div class="lf-summary-row">
+      <div id="ledgerSummary" class="ledger-summary" aria-live="polite"></div>
+      <button type="button" class="lf-clear hidden" id="ledgerClearBtn">Clear filters</button>
     </div>
+    <div id="ledgerList" class="tx-list"></div>
   </div>
 
   <!-- PAGE 4: VENDORS -->
@@ -2964,6 +3097,7 @@
         return false;
       });
     }
+    if (state.page === "ledger" && btn.disabled) return;
     btn.disabled = true;
     apiPost({
       action: id ? "update_purchase" : "add_purchase",
@@ -3001,6 +3135,7 @@
     }
     var id = $("sId").value;
     var btn = $("sSaveBtn");
+    if (state.page === "ledger" && btn.disabled) return;
     btn.disabled = true;
     apiPost({
       action: id ? "update_sale" : "add_sale",
@@ -3024,6 +3159,7 @@
   $("payForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var btn = $("paySaveBtn");
+    if (state.page === "ledger" && btn.disabled) return;
     btn.disabled = true;
     apiPost({
       action: "pay_bill",
@@ -3444,8 +3580,7 @@
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-ledger");
       if (t === ledger.type) return;
-      ledger.type = t;
-      ledgerFilterChanged();
+      lfSwitchType(t);
     });
   });
   var ledgerSearchTimer;
@@ -3457,7 +3592,16 @@
   $("ledgerStatus").addEventListener("change", function (e) { ledger.status = e.target.value; ledgerFilterChanged(); });
   $("ledgerCategory").addEventListener("change", function (e) { ledger.category = e.target.value; ledgerFilterChanged(); });
   $("ledgerVendor").addEventListener("change", function (e) { ledger.vendor = e.target.value; ledgerFilterChanged(); });
-  $("ledgerMoreBtn").addEventListener("click", function () { if (ledger.hasMore && !ledger.loading) loadLedger(false); });
+  $("ledgerClearBtn").addEventListener("click", function () {
+    clearTimeout(ledgerSearchTimer);
+    ledger.q = "";
+    $("ledgerSearch").value = "";
+    if (ledger.type === "purchases") {
+      ledger.category = ""; ledger.vendor = ""; ledger.status = "all";
+      $("ledgerCategory").value = ""; $("ledgerVendor").value = ""; $("ledgerStatus").value = "all";
+    }
+    ledgerFilterChanged();
+  });
 
   // Delegated clicks on dynamic lists
   function vendorAreaClick(e) {
@@ -3547,7 +3691,26 @@
     goPage("ledger");
   });
 
+  var lfLastDelete = 0;
+  function lfDelete(kind, id, e) {
+    var key = kind + ":" + id;
+    if (lfDeleting[key] || Date.now() - lfLastDelete < 700) return;
+    if (!confirm(kind === "sale" ? "Delete this sales entry?" : "Delete this purchase?")) return;
+    lfDeleting[key] = true;
+    lfLastDelete = Date.now();
+    apiPost({ action: kind === "sale" ? "delete_sale" : "delete_purchase", id: id }).then(function () {
+      delete lfDeleting[key];
+      toast(kind === "sale" ? "Sales entry deleted" : "Purchase deleted");
+      return refreshShop();
+    }).catch(function (err) {
+      delete lfDeleting[key];
+      lfLastDelete = 0;
+      toast((err && err.message) || "Delete failed");
+    });
+  }
+
   $("ledgerList").addEventListener("click", function (e) {
+    if (e.detail > 1 && e.target.closest("[data-pay-bill], [data-edit-purchase], [data-del-purchase], [data-edit-sale], [data-del-sale]")) return;
     var payB = e.target.closest("[data-pay-bill]");
     if (payB) {
       openPayModal({
@@ -3566,11 +3729,7 @@
     }
     var dp = e.target.closest("[data-del-purchase]");
     if (dp) {
-      if (!confirm("Delete this purchase?")) return;
-      apiPost({ action: "delete_purchase", id: dp.getAttribute("data-del-purchase") }).then(function () {
-        toast("Purchase deleted");
-        return refreshShop();
-      }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
+      lfDelete("purchase", dp.getAttribute("data-del-purchase"), e);
       return;
     }
     var es = e.target.closest("[data-edit-sale]");
@@ -3582,11 +3741,8 @@
     }
     var ds = e.target.closest("[data-del-sale]");
     if (ds) {
-      if (!confirm("Delete this sales entry?")) return;
-      apiPost({ action: "delete_sale", id: ds.getAttribute("data-del-sale") }).then(function () {
-        toast("Sales entry deleted");
-        return refreshShop();
-      }).catch(function (err) { toast((err && err.message) || "Delete failed"); });
+      lfDelete("sale", ds.getAttribute("data-del-sale"), e);
+      return;
     }
   });
 
@@ -3723,6 +3879,7 @@
   // Load only what the visible page needs; cached pages repaint instantly.
   function loadPageData(page, force) {
     if (page === "ledger") {
+      if (!force && ledger.loading && ledger.loadingSig === lfSig()) return ledger.promise;
       if (force || ledger.dirty || !ledger.loaded) return loadLedger(true);
       renderLedger();
       return Promise.resolve();
@@ -3768,10 +3925,34 @@
     if (!vendorsState.data) $("vendorsNavDot").classList.toggle("hidden", !pend);
   }
 
-  // ---------------- Ledger (server-side paging, 30 rows per fetch) ----------------
-  var LEDGER_PAGE = 30;
-  function ledgerPayload(offset) {
-    var p = { action: "ledger", type: ledger.type, limit: LEDGER_PAGE, offset: offset };
+  // ---------------- Ledger (month and week folders, server totals) ----------------
+  function lfNewView() {
+    return { init: false, months: Object.create(null), weeks: Object.create(null), years: Object.create(null), rows: Object.create(null), limits: Object.create(null) };
+  }
+  var lfViews = {
+    purchases: { base: lfNewView(), filtered: lfNewView(), sig: "" },
+    sales: { base: lfNewView(), filtered: lfNewView(), sig: "" }
+  };
+  var lfDeleting = Object.create(null);
+  var lfLastSig = null;
+
+  function lfFiltered() {
+    return !!(ledger.q || (ledger.type === "purchases" && (ledger.category || ledger.vendor || ledger.status !== "all")));
+  }
+  function lfSig() {
+    var p = ledger.type === "purchases";
+    return JSON.stringify([ledger.type, ledger.q || "", p ? ledger.category || "" : "", p ? ledger.vendor || "" : "", p ? ledger.status || "all" : "all"]);
+  }
+  function lfView() {
+    var set = lfViews[ledger.type];
+    if (!lfFiltered()) return set.base;
+    var sig = lfSig();
+    if (set.sig !== sig) { set.filtered = lfNewView(); set.sig = sig; }
+    return set.filtered;
+  }
+
+  function ledgerPayload(action) {
+    var p = { action: action || "ledger_folders", type: ledger.type };
     if (ledger.q) p.q = ledger.q;
     if (ledger.type === "purchases") {
       if (ledger.category) p.category = ledger.category;
@@ -3782,7 +3963,7 @@
   }
 
   function ledgerCacheKey() {
-    return "pfb-shop-ledger-" + JSON.stringify([ledger.type, ledger.q, ledger.category, ledger.vendor, ledger.status]);
+    return "pfb-shop-ledger-folders-" + JSON.stringify([ledger.type, ledger.q, ledger.category, ledger.vendor, ledger.status]);
   }
 
   function fillSelect(sel, values, allLabel, current) {
@@ -3797,116 +3978,478 @@
     sel.value = current || "";
   }
 
-  function loadLedger(reset) {
+  function lfFindWeek(key) {
+    var months = (ledger.data && ledger.data.months) || [];
+    for (var i = 0; i < months.length; i++) {
+      for (var j = 0; j < months[i].weeks.length; j++) {
+        if (months[i].weeks[j].key === key) return { month: months[i], week: months[i].weeks[j] };
+      }
+    }
+    return null;
+  }
+
+  // With many years of history, the latest 12 months stay directly visible;
+  // older months are grouped into closed year folders.
+  function lfOlderMonths() {
+    var months = (ledger.data && ledger.data.months) || [];
+    return months.length > 12 ? months.slice(12) : [];
+  }
+
+  function lfWeekVisible(key) {
+    var v = lfView();
+    var found = lfFindWeek(key);
+    if (!found || !v.weeks[key] || !v.months[found.month.month]) return false;
+    var older = lfOlderMonths();
+    if (older.indexOf(found.month) >= 0 && !v.years[found.month.month.slice(0, 4)]) return false;
+    return true;
+  }
+
+  function lfOpenKeys() {
+    var out = [];
+    ((ledger.data && ledger.data.months) || []).forEach(function (m) {
+      m.weeks.forEach(function (w) { if (lfWeekVisible(w.key)) out.push(w.key); });
+    });
+    return out;
+  }
+
+  function lfSyncRows() {
+    var rows = [];
+    Object.keys(ledger.weekData || {}).forEach(function (k) {
+      var w = ledger.weekData[k];
+      if (w && w.rows) rows = rows.concat(w.rows);
+    });
+    ledger.rows = rows;
+  }
+
+  function lfAuthError(err) {
+    if (err && err.status === 403) { showGate("private"); return true; }
+    if (err && err.status === 401) { showGate("signin"); return true; }
+    return false;
+  }
+
+  function loadLedger(reset, preserve) {
+    var sig = lfSig();
+    var same = ledger.loaded && lfLastSig === sig;
     var reqId = ++ledger.req;
-    var offset = reset ? 0 : ledger.offset;
     ledger.loading = true;
+    ledger.loadingSig = sig;
     revealApp();
-    if (reset) {
+
+    if (!same) {
+      ledger.version = (ledger.version || 0) + 1;
+      lfLastSig = sig;
+      ledger.data = null;
+      ledger.weekData = Object.create(null);
       ledger.rows = [];
       ledger.loaded = false;
-      // Instant paint of the cached first page for this exact filter set.
-      try {
-        var cached = localStorage.getItem(ledgerCacheKey());
-        if (cached) {
-          var c = JSON.parse(cached);
-          if (c && c.rows) { applyLedgerResponse(c, true); renderLedger(); }
-        }
-      } catch (e) {}
-      if (!ledger.rows.length) $("ledgerList").innerHTML = '<div class="page-loading">Loading ledger…</div>';
-    } else {
-      $("ledgerMoreBtn").disabled = true;
-      $("ledgerMoreBtn").textContent = "Loading…";
+      ledger.error = "";
+      ledger.weekReq = Object.create(null);
+      if (!lfFiltered()) {
+        try {
+          var cached = localStorage.getItem(ledgerCacheKey());
+          if (cached) {
+            var c = JSON.parse(cached);
+            if (c && c.months && c.type === ledger.type) {
+              var wasInit = lfView().init;
+              applyLedgerResponse(c);
+              if (!wasInit) lfView().provisional = true;
+            }
+          }
+        } catch (e) {}
+      }
+      renderLedger();
     }
-    return apiPost(ledgerPayload(offset)).then(function (res) {
+
+    var v = lfView();
+    var payload = ledgerPayload("ledger_folders");
+    if (v.init && !(v.provisional && !v.touched)) {
+      payload.open_weeks = lfOpenKeys();
+      payload.locate_rows = [];
+      payload.open_weeks.forEach(function (k) {
+        var d = ledger.weekData[k];
+        ((d && d.rows) || []).forEach(function (r) {
+          if (v.rows[String(r.id)]) payload.locate_rows.push(String(r.id));
+        });
+      });
+      var limits = {};
+      Object.keys(v.limits).forEach(function (k) { limits[k] = v.limits[k]; });
+      payload.week_limits = limits;
+    }
+    // Changing view between sending and receiving is prevented by reqId.
+    var cacheKey = ledgerCacheKey();
+    var shouldCache = !lfFiltered();
+    var promise = apiPost(payload).then(function (res) {
       if (reqId !== ledger.req) return;
+      if (!res || !Array.isArray(res.months)) throw new Error("Could not load ledger");
       ledger.loading = false;
       ledger.dirty = false;
-      applyLedgerResponse(res, reset);
-      if (reset) { try { localStorage.setItem(ledgerCacheKey(), JSON.stringify(res)); } catch (e) {} }
+      ledger.error = "";
+      if (v.provisional) {
+        if (!v.touched) {
+          var freshView = lfNewView();
+          var set = lfViews[ledger.type];
+          set.base = freshView;
+        }
+        lfView().provisional = false;
+      }
+      applyLedgerResponse(res);
+      if (shouldCache) { try { localStorage.setItem(cacheKey, JSON.stringify(res)); } catch (e) {} }
       renderLedger();
+      lfOpenKeys().forEach(function (k) {
+        var w = ledger.weekData[k];
+        if (!w || w.stale) loadLedgerWeek(k, false);
+      });
     }).catch(function (err) {
       if (reqId !== ledger.req) return;
       ledger.loading = false;
-      if (err && err.status === 403) { showGate("private"); return; }
-      if (err && err.status === 401) { showGate("signin"); return; }
-      if (!ledger.rows.length) $("ledgerList").innerHTML = '<div class="empty"><strong>Could not load ledger</strong>' + esc((err && err.message) || "") + '</div>';
-      else toast((err && err.message) || "Could not load more");
-      $("ledgerMoreBtn").disabled = false;
-      $("ledgerMoreBtn").textContent = "Load more";
+      ledger.dirty = true;
+      if (lfAuthError(err)) return;
+      ledger.error = (err && err.message) || "Please check your connection.";
+      renderLedger();
+      // If the refresh failed, finish loading any folder the user opened meanwhile.
+      if (ledger.loaded) lfOpenKeys().forEach(function (k) {
+        var w = ledger.weekData[k];
+        if (!w) loadLedgerWeek(k, false);
+      });
     });
+    ledger.promise = promise;
+    return promise;
   }
 
-  function applyLedgerResponse(res, reset) {
-    var rows = res.rows || [];
-    ledger.rows = reset ? rows.slice() : ledger.rows.concat(rows);
-    ledger.offset = Number(res.next_offset != null ? res.next_offset : ledger.rows.length);
-    ledger.hasMore = !!res.has_more;
+  function applyLedgerResponse(res) {
+    var v = lfView();
+    var previous = ledger.weekData || Object.create(null);
+    ledger.version = (ledger.version || 0) + 1;
+    var moved = null;
+
+    // Remember where expanded entries were, in case an edit changed their date.
+    var before = Object.create(null);
+    Object.keys(previous).forEach(function (k) {
+      (previous[k].rows || []).forEach(function (r) {
+        if (v.rows[String(r.id)]) before[String(r.id)] = k;
+      });
+    });
+
+    ledger.data = res;
     ledger.totalCount = Number(res.total_count || 0);
     ledger.filteredTotal = Number(res.filtered_total || 0);
-    ledger.monthTotals = res.month_totals || {};
     ledger.loaded = true;
     if (res.categories) ledger.categories = res.categories;
     if (res.vendors) ledger.vendors = res.vendors;
+
+    if (!v.init) {
+      v.init = res.months.length > 0;
+      (res.default_weeks || []).forEach(function (k) {
+        var f = lfFindWeek(k);
+        if (!f) return;
+        v.weeks[k] = true;
+        v.months[f.month.month] = true;
+        v.years[f.month.month.slice(0, 4)] = true;
+      });
+      // A few matching results should all be visible without digging.
+      if (lfFiltered() && ledger.totalCount > 0 && ledger.totalCount <= 20) {
+        res.months.forEach(function (m) {
+          v.months[m.month] = true;
+          v.years[m.month.slice(0, 4)] = true;
+        });
+      }
+    }
+
+    var fresh = Object.create(null);
+    var included = res.week_rows || {};
+    ledger.weekReq = Object.create(null); // invalidate week requests started before this refresh
+    Object.keys(included).forEach(function (k) {
+      fresh[k] = { rows: included[k].rows || [], hasMore: !!included[k].has_more, next: Number(included[k].next_offset || 0) };
+    });
+
+    var after = Object.create(null);
+    Object.keys(fresh).forEach(function (k) {
+      fresh[k].rows.forEach(function (r) { after[String(r.id)] = k; });
+    });
+    Object.keys(before).forEach(function (id) {
+      if (after[id] && after[id] !== before[id]) {
+        moved = after[id];
+        var dest = lfFindWeek(moved);
+        if (dest) {
+          v.weeks[moved] = true;
+          v.months[dest.month.month] = true;
+          v.years[dest.month.month.slice(0, 4)] = true;
+        }
+      }
+    });
+    if (moved) {
+      var mf = lfFindWeek(moved);
+      if (mf) {
+        v.weeks[moved] = true;
+        v.months[mf.month.month] = true;
+        v.years[mf.month.month.slice(0, 4)] = true;
+      }
+    }
+
+    Object.keys(previous).forEach(function (k) {
+      if (!fresh[k] && lfFindWeek(k) && lfWeekVisible(k)) {
+        // The user opened this folder while the refresh was in flight.
+        fresh[k] = { rows: previous[k].rows || [], hasMore: previous[k].hasMore, next: previous[k].next, stale: true };
+      }
+    });
+    ledger.weekData = fresh;
+
+    Object.keys(v.rows).forEach(function (id) {
+      if (!after[id]) {
+        var old = before[id];
+        if (!old || !fresh[old] || !fresh[old].stale) delete v.rows[id];
+      }
+    });
+    lfSyncRows();
+  }
+
+  function loadLedgerWeek(key, append) {
+    var cur = ledger.weekData[key];
+    if (cur && cur.loading) return Promise.resolve();
+    if (cur && !cur.stale && !cur.error && !append && cur.loadedFull) return Promise.resolve();
+    var reqId = ledger.version;
+    var token = {};
+    ledger.weekReq = ledger.weekReq || Object.create(null);
+    ledger.weekReq[key] = token;
+    var payload = ledgerPayload("ledger_week");
+    payload.week = key;
+    var v = lfView();
+    if (append && cur) {
+      payload.offset = cur.next || 0;
+    } else if (v.limits[key]) {
+      payload.limit = Math.min(500, v.limits[key]);
+    }
+    ledger.weekData[key] = {
+      rows: cur ? cur.rows || [] : [],
+      hasMore: !!(cur && cur.hasMore),
+      next: cur ? cur.next || 0 : 0,
+      loading: true,
+      append: !!append
+    };
+    renderLedger();
+    return apiPost(payload).then(function (res) {
+      if (reqId !== ledger.version || !ledger.weekReq || ledger.weekReq[key] !== token) return;
+      var old = ledger.weekData[key];
+      var rows = append && old ? (old.rows || []).concat(res.rows || []) : (res.rows || []);
+      ledger.weekData[key] = { rows: rows, hasMore: !!res.has_more, next: Number(res.next_offset || rows.length), loadedFull: true };
+      if (append) v.limits[key] = rows.length;
+      lfSyncRows();
+      renderLedger();
+    }).catch(function (err) {
+      if (reqId !== ledger.version || !ledger.weekReq || ledger.weekReq[key] !== token) return;
+      if (lfAuthError(err)) return;
+      var old = ledger.weekData[key] || { rows: [] };
+      ledger.weekData[key] = {
+        rows: old.rows || [], hasMore: old.hasMore, next: old.next,
+        error: (err && err.message) || "Please check your connection.",
+        retryAppend: !!append
+      };
+      renderLedger();
+    });
   }
 
   var MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var LF_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   function monthLabel(ym) {
     var p = String(ym || "").split("-");
     var m = Number(p[1]);
     return (MONTH_NAMES[m - 1] || ym) + " " + (p[0] || "");
   }
+  function lfDay(date) {
+    var p = String(date || "").slice(0, 10).split("-");
+    if (p.length !== 3) return String(date || "");
+    return Number(p[2]) + " " + (MONTH_NAMES[Number(p[1]) - 1] || p[1]);
+  }
+  function lfWeekday(date) {
+    var d = new Date(String(date || "").slice(0, 10) + "T00:00:00Z");
+    return Number.isFinite(d.getTime()) ? LF_DAYS[d.getUTCDay()] : "";
+  }
+  function lfRange(w) {
+    if (w.key === w.end) return lfDay(w.key);
+    return Number(String(w.key).slice(8, 10)) + "–" + lfDay(w.end);
+  }
+  function lfId(kind, key) {
+    return "lf-" + kind + "-" + String(key).replace(/[^a-zA-Z0-9_-]/g, "_");
+  }
+  function lfPlural(n, word) {
+    n = Number(n || 0);
+    return n.toLocaleString("en-IN") + " " + word + (n === 1 ? "" : "s");
+  }
 
-  function purchaseRowHtml(p) {
-    var stBadge = p.payment_status === "paid"
-      ? '<span class="badge green">Paid</span>'
-      : (p.payment_status === "partial"
-        ? '<span class="badge amber">Partial · Due ' + inr(Number(p.total_amount) - Number(p.paid_amount)) + '</span>'
-        : '<span class="badge red">Pending</span>');
-    var qtyTxt = p.quantity ? (p.quantity + (p.unit ? " " + p.unit : "") + (p.unit_price ? " @ " + inr(p.unit_price) + "/" + (p.unit || "u") : "")) : "";
-    return '<div class="tx-row">'
-      + '<div class="tx-left">'
-      + '<div class="tx-title">' + esc(p.merchant) + ' <span class="badge">' + esc(p.category) + (p.sub_category ? ' · ' + esc(p.sub_category) : '') + '</span> ' + stBadge + '</div>'
-      + '<div class="tx-sub">' + esc(p.purchase_date)
-      + (p.item_name ? ' · ' + esc(p.item_name) : '')
-      + (qtyTxt ? ' · ' + esc(qtyTxt) : '')
-      + (p.payment_mode ? ' · ' + esc(p.payment_mode) : '')
-      + (p.due_date && p.payment_status !== "paid" ? ' · Due ' + esc(p.due_date) : '')
-      + (p.notes ? ' · ' + esc(p.notes) : '')
-      + '</div>'
-      + '</div>'
-      + '<div class="tx-right">'
-      + '<div class="tx-amt">' + inr(p.total_amount) + '</div>'
-      + '<div class="tx-btns">'
-      + (p.payment_status !== "paid" ? '<button type="button" class="icon-btn c-green" data-pay-bill="' + esc(p.id) + '" data-pay-amt="' + (Number(p.total_amount) - Number(p.paid_amount)) + '" data-pay-label="' + esc(p.merchant) + '">Pay</button>' : '')
-      + '<button type="button" class="icon-btn" data-edit-purchase="' + esc(p.id) + '">Edit</button>'
-      + '<button type="button" class="icon-btn c-red" data-del-purchase="' + esc(p.id) + '">Del</button>'
-      + '</div>'
-      + '</div>'
+  function lfStats(t, isP) {
+    var h = '<span class="lf-meta"><span>' + esc(lfPlural(t.count, isP ? "bill" : "day")) + '</span>';
+    if (isP && Number(t.pending) > 0) h += '<span class="lf-due">Due ' + esc(inr(t.pending)) + '</span>';
+    if (!isP) h += '<span>' + esc(lfPlural(t.plates, "plate")) + '</span>';
+    h += '</span>';
+    return '<span class="lf-total mono">' + esc(inr(t.total)) + '</span>' + h;
+  }
+
+  function lfFolderButton(kind, key, label, t, open, extra) {
+    var id = lfId(kind, key);
+    return '<button type="button" class="lf-folder lf-' + kind + '-btn' + ((ledger.type === "purchases" && !(Number(t.pending) > 0) && !extra) ? " lf-one-line" : "") + '" data-lf-toggle="' + kind + '" data-lf-key="' + esc(key) + '" data-lf-focus="' + esc(kind + ":" + key) + '" aria-expanded="' + (open ? "true" : "false") + '"'
+      + (open ? ' aria-controls="' + esc(id) + '"' : '') + '>'
+      + '<span class="lf-chev" aria-hidden="true"></span>'
+      + '<span class="lf-name">' + esc(label) + (extra || "") + '</span>'
+      + lfStats(t, ledger.type === "purchases")
+      + '</button>';
+  }
+
+  function lfDetail(label, value) {
+    if (value == null || value === "") return "";
+    return '<div><dt>' + esc(label) + '</dt><dd>' + esc(value) + '</dd></div>';
+  }
+
+  function lfRowHtml(r) {
+    var isP = ledger.type === "purchases";
+    var id = String(r.id);
+    var open = !!lfView().rows[id];
+    var date = isP ? r.purchase_date : r.sale_date;
+    var panel = lfId(isP ? "p" : "s", id);
+    var line = "";
+    var details = "";
+    var buttons = "";
+    var fullDate = (lfWeekday(date) ? lfWeekday(date) + ", " : "") + lfDay(date) + (date ? " " + String(date).slice(0, 4) : "");
+
+    if (isP) {
+      var due = Number(r.total_amount) - Number(r.paid_amount);
+      var status = r.payment_status === "paid" ? "paid" : (r.payment_status === "partial" ? "partial" : "pending");
+      var statusText = status === "paid" ? "Paid" : (status === "partial" ? "Partial" : "Pending");
+      var qty = r.quantity ? String(r.quantity) + (r.unit ? " " + String(r.unit) : "") : "";
+      var item = r.item_name || r.sub_category || r.category || "";
+      var itemText = String(item) + (qty ? " " + qty : "");
+      var category = (r.category || "") + (r.sub_category ? (r.category ? " · " : "") + r.sub_category : "");
+      line = '<span class="lf-date">' + esc(lfDay(date)) + '</span>'
+        + '<span class="lf-desc"><span class="lf-vendor">' + esc(r.merchant || "—") + '</span>'
+        + (itemText ? '<span class="lf-item">' + esc(itemText) + '</span>' : '') + '</span>'
+        + '<span class="lf-amt mono">' + esc(inr(r.total_amount)) + '</span>'
+        + '<span class="lf-status ' + status + '">' + statusText + '</span>';
+      details = lfDetail("Vendor", r.merchant || "—")
+        + lfDetail("Date", fullDate)
+        + lfDetail("Item", r.item_name)
+        + lfDetail("Category", category)
+        + lfDetail("Quantity", qty ? qty + (r.unit_price ? " @ " + inr(r.unit_price) + "/" + (r.unit || "u") : "") : "")
+        + lfDetail("Status", statusText)
+        + lfDetail("Paid", inr(r.payment_status === "paid" ? r.total_amount : r.paid_amount))
+        + (status !== "paid" ? lfDetail("Still due", inr(due)) : "")
+        + lfDetail("Payment", r.payment_mode)
+        + (r.due_date && status !== "paid" ? lfDetail("Due date", lfDay(r.due_date) + " " + String(r.due_date).slice(0, 4)) : "")
+        + (r.notes ? '<div class="lf-notes"><dt>Notes</dt><dd>' + esc(r.notes) + '</dd></div>' : "");
+      buttons = (r.payment_status !== "paid" ? '<button type="button" class="icon-btn c-green" data-pay-bill="' + esc(id) + '" data-pay-amt="' + esc(due) + '" data-pay-label="' + esc(r.merchant) + '" data-lf-focus="' + esc("pay:" + id) + '">Pay</button>' : '')
+        + '<button type="button" class="icon-btn" data-edit-purchase="' + esc(id) + '" data-lf-focus="' + esc("edit:" + id) + '">Edit</button>'
+        + '<button type="button" class="icon-btn c-red" data-del-purchase="' + esc(id) + '" data-lf-focus="' + esc("del:" + id) + '">Del</button>';
+    } else {
+      var plates = r.plates_sold == null || r.plates_sold === "" ? "Plates not recorded" : lfPlural(r.plates_sold, "plate");
+      line = '<span class="lf-date lf-sale-date">' + esc((lfWeekday(date) ? lfWeekday(date) + ", " : "") + lfDay(date)) + '</span>'
+        + '<span class="lf-desc"><span class="lf-sale-plates">' + esc(plates) + '</span></span>'
+        + '<span class="lf-amt mono c-green">' + esc(inr(r.total_amount)) + '</span>';
+      var hasSplit = Number(r.cash_amount) > 0 || Number(r.upi_amount) > 0 || Number(r.online_amount) > 0;
+      details = lfDetail("Date", fullDate)
+        + lfDetail("Total sales", inr(r.total_amount))
+        + lfDetail("Plates sold", r.plates_sold == null ? "Not recorded" : String(r.plates_sold))
+        + (hasSplit
+          ? lfDetail("Cash", inr(r.cash_amount)) + lfDetail("UPI", inr(r.upi_amount)) + lfDetail("Online", inr(r.online_amount))
+          : lfDetail("Payment split", "Not recorded"))
+        + (r.notes ? '<div class="lf-notes"><dt>Notes</dt><dd>' + esc(r.notes) + '</dd></div>' : "");
+      buttons = '<button type="button" class="icon-btn" data-edit-sale="' + esc(id) + '" data-lf-focus="' + esc("edit:" + id) + '">Edit</button>'
+        + '<button type="button" class="icon-btn c-red" data-del-sale="' + esc(id) + '" data-lf-focus="' + esc("del:" + id) + '">Del</button>';
+    }
+    return '<div class="lf-entry' + (open ? ' open' : '') + '">'
+      + '<button type="button" class="lf-line" data-lf-toggle="row" data-lf-key="' + esc(id) + '" data-lf-focus="' + esc("row:" + id) + '" aria-expanded="' + (open ? "true" : "false") + '"'
+      + (open ? ' aria-controls="' + esc(panel) + '"' : '') + '>' + line + '</button>'
+      + (open ? '<div class="lf-details" id="' + esc(panel) + '"><dl>' + details + '</dl><div class="lf-actions">' + buttons + '</div></div>' : '')
       + '</div>';
   }
 
-  function saleRowHtml(s) {
-    var parts = [];
-    if (Number(s.cash_amount) > 0) parts.push("Cash " + inr(s.cash_amount));
-    if (Number(s.upi_amount) > 0) parts.push("UPI " + inr(s.upi_amount));
-    if (Number(s.online_amount) > 0) parts.push("Online " + inr(s.online_amount));
-    if (s.plates_sold) parts.push(s.plates_sold + " plates");
-    return '<div class="tx-row">'
-      + '<div class="tx-left">'
-      + '<div class="tx-title">Daily Sales · ' + esc(s.sale_date) + '</div>'
-      + '<div class="tx-sub">' + esc(parts.join(" · ") || "Total sales") + (s.notes ? ' · ' + esc(s.notes) : '') + '</div>'
-      + '</div>'
-      + '<div class="tx-right">'
-      + '<div class="tx-amt c-green">' + inr(s.total_amount) + '</div>'
-      + '<div class="tx-btns">'
-      + '<button type="button" class="icon-btn" data-edit-sale="' + esc(s.id) + '">Edit</button>'
-      + '<button type="button" class="icon-btn c-red" data-del-sale="' + esc(s.id) + '">Del</button>'
-      + '</div>'
-      + '</div>'
-      + '</div>';
+  function lfWeekHtml(w, v) {
+    var open = !!v.weeks[w.key];
+    var current = ledger.data && ledger.data.today;
+    var now = current && current >= w.key && current <= w.end;
+    var h = '<div class="lf-week" data-lf-week="' + esc(w.key) + '">'
+      + lfFolderButton("week", w.key, lfRange(w), w, open, now ? '<span class="lf-now">This week</span>' : '');
+    if (open) {
+      var d = ledger.weekData[w.key];
+      h += '<div class="lf-week-body" id="' + esc(lfId("week", w.key)) + '">';
+      if (!d || (d.loading && !d.rows.length)) {
+        h += '<div class="lf-msg" role="status">Loading this week…</div>';
+      } else {
+        if (d.rows.length) h += '<div class="lf-rows">' + d.rows.map(lfRowHtml).join("") + '</div>';
+        if (d.error) {
+          h += '<div class="lf-msg lf-error" role="alert"><span>Could not load this week. ' + esc(d.error) + '</span>'
+            + '<button type="button" class="pill-btn" data-lf-retry="' + esc(w.key) + '" data-lf-focus="' + esc("retry:" + w.key) + '">Retry</button></div>';
+        } else if (d.loading && d.append) {
+          h += '<div class="lf-msg" role="status">Loading this week…</div>';
+        } else if (d.hasMore) {
+          h += '<div class="lf-msg"><button type="button" class="pill-btn" data-lf-more="' + esc(w.key) + '" data-lf-focus="' + esc("more:" + w.key) + '">Show more entries in this week (' + esc(Math.max(0, w.count - d.rows.length)) + ' left)</button></div>';
+        } else if (!d.rows.length) {
+          h += '<div class="lf-msg">No entries in this week</div>';
+        }
+      }
+      h += '</div>';
+    }
+    return h + '</div>';
   }
 
+  function lfMonthHtml(m, v) {
+    var open = !!v.months[m.month];
+    var h = '<div class="lf-month" data-lf-month="' + esc(m.month) + '">'
+      + lfFolderButton("month", m.month, monthLabel(m.month), m, open);
+    if (open) {
+      h += '<div class="lf-month-body" id="' + esc(lfId("month", m.month)) + '">'
+        + m.weeks.map(function (w) { return lfWeekHtml(w, v); }).join("")
+        + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function lfCapturePosition() {
+    var box = $("ledgerList");
+    var active = document.activeElement;
+    var focus = active && box.contains(active) ? active.getAttribute("data-lf-focus") : null;
+    var anchors = [];
+    if (state.page === "ledger" && window.scrollY > 0) {
+      var els = box.querySelectorAll("[data-lf-focus]");
+      for (var i = 0; i < els.length; i++) {
+        var rect = els[i].getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight && rect.height > 0) {
+          anchors.push({ key: els[i].getAttribute("data-lf-focus"), top: rect.top });
+        }
+        if (rect.top >= window.innerHeight) break;
+      }
+    }
+    // Prefer an opened entry that is visible, since that is usually where the user is working.
+    var opened = box.querySelectorAll('.lf-line[aria-expanded="true"]');
+    var preferred = [];
+    opened.forEach(function (el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
+        preferred.push({ key: el.getAttribute("data-lf-focus"), top: rect.top });
+      }
+    });
+    return { y: window.scrollY, x: window.scrollX, focus: focus, anchors: preferred.concat(anchors), page: state.page };
+  }
+
+  function lfRestorePosition(pos, useAnchor) {
+    if (!pos || pos.page !== "ledger" || state.page !== "ledger") return;
+    var box = $("ledgerList");
+    var map = Object.create(null);
+    box.querySelectorAll("[data-lf-focus]").forEach(function (el) { map[el.getAttribute("data-lf-focus")] = el; });
+    if (pos.focus && map[pos.focus] && document.activeElement !== map[pos.focus]) {
+      try { map[pos.focus].focus({ preventScroll: true }); } catch (e) {}
+    }
+    var y = pos.y;
+    if (useAnchor) {
+      for (var i = 0; i < pos.anchors.length; i++) {
+        var a = pos.anchors[i];
+        if (map[a.key]) {
+          y = window.scrollY + map[a.key].getBoundingClientRect().top - a.top;
+          break;
+        }
+      }
+    }
+    if (Math.abs(window.scrollY - y) > 0.5) window.scrollTo(pos.x, Math.max(0, y));
+  }
+
+  var lfSkipAnchor = false;
   function renderLedger() {
     var isP = ledger.type === "purchases";
     $("ledgerStatus").classList.toggle("hidden", !isP);
@@ -3914,52 +4457,155 @@
     $("ledgerVendor").classList.toggle("hidden", !isP);
     if (ledger.categories) fillSelect($("ledgerCategory"), ledger.categories, "All categories", ledger.category);
     if (ledger.vendors) fillSelect($("ledgerVendor"), ledger.vendors, "All vendors", ledger.vendor);
-    document.querySelectorAll("[data-ledger]").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-ledger") === ledger.type); });
+    document.querySelectorAll("[data-ledger]").forEach(function (x) {
+      x.classList.toggle("active", x.getAttribute("data-ledger") === ledger.type);
+    });
 
-    var chip = $("activeFilterChip");
-    chip.classList.add("hidden");
+    $("activeFilterChip").classList.add("hidden");
 
     var sum = $("ledgerSummary");
+    var clear = $("ledgerClearBtn");
+    if (clear) clear.classList.toggle("hidden", !lfFiltered());
     if (ledger.loaded) {
       sum.textContent = ledger.totalCount + (isP ? " purchase" : " sales entr") + (ledger.totalCount === 1 ? (isP ? "" : "y") : (isP ? "s" : "ies"))
-        + " · Total " + inr(ledger.filteredTotal)
-        + (ledger.rows.length < ledger.totalCount ? " · showing " + ledger.rows.length : "");
+        + " · Total " + inr(ledger.filteredTotal);
     } else sum.textContent = "";
 
     var box = $("ledgerList");
-    if (!ledger.loaded && ledger.loading) return;
-    if (!ledger.rows.length) {
-      box.innerHTML = isP
-        ? '<div class="empty"><strong>No matching purchases</strong>Adjust the search or filters, or log a purchase.</div>'
-        : '<div class="empty"><strong>No matching sales</strong>Adjust the search, or log end-of-day sales.</div>';
+    var html = "";
+    if (!ledger.loaded) {
+      if (ledger.error) {
+        html = '<div class="empty" role="alert"><strong>Could not load ledger</strong>' + esc(ledger.error)
+          + '<div class="lf-msg"><button type="button" class="pill-btn" data-lf-reload="1">Retry</button></div></div>';
+      } else {
+        html = '<div class="page-loading" role="status">Loading ledger…</div>';
+      }
     } else {
-      var html = "";
-      var lastMonth = "";
-      ledger.rows.forEach(function (r) {
-        var date = isP ? r.purchase_date : r.sale_date;
-        var ym = String(date || "").slice(0, 7);
-        if (ym !== lastMonth) {
-          lastMonth = ym;
-          var mt = ledger.monthTotals[ym] || {};
-          var right = inr(mt.total || 0) + (mt.count ? " · " + mt.count + (isP ? " bill" : " day") + (mt.count === 1 ? "" : "s") : "");
-          if (isP && Number(mt.pending) > 0) right += ' · <span class="c-red">Due ' + inr(mt.pending) + '</span>';
-          if (!isP && Number(mt.plates) > 0) right += " · " + mt.plates + " plates";
-          html += '<div class="month-head"><span>' + esc(monthLabel(ym)) + '</span><span class="mono">' + right + '</span></div>';
+      if (ledger.error) {
+        html += '<div class="lf-msg lf-error" role="alert"><span>Could not refresh the ledger. ' + esc(ledger.error) + '</span>'
+          + '<button type="button" class="pill-btn" data-lf-reload="1" data-lf-focus="reload">Retry</button></div>';
+      }
+      var months = ledger.data.months || [];
+      if (!months.length) {
+        html += isP
+          ? '<div class="empty"><strong>No matching purchases</strong>Adjust the search or filters, or log a purchase.</div>'
+          : '<div class="empty"><strong>No matching sales</strong>Adjust the search, or log end-of-day sales.</div>';
+      } else {
+        var v = lfView();
+        if (lfFiltered()) {
+          var shown = 0;
+          lfOpenKeys().forEach(function (k) { var f = lfFindWeek(k); if (f) shown += f.week.count; });
+          if (shown < ledger.totalCount) {
+            html += '<div class="lf-search-note">Showing ' + esc(shown) + ' of ' + esc(ledger.totalCount) + ' matches in open weeks. Open another month or week to see the rest.</div>';
+          }
         }
-        html += isP ? purchaseRowHtml(r) : saleRowHtml(r);
-      });
-      box.innerHTML = html;
+        var recent = months.length > 12 ? months.slice(0, 12) : months;
+        recent.forEach(function (m) { html += lfMonthHtml(m, v); });
+        if (months.length > 12) {
+          var years = Object.create(null);
+          var order = [];
+          months.slice(12).forEach(function (m) {
+            var y = m.month.slice(0, 4);
+            if (!years[y]) {
+              years[y] = { months: [], total: 0, count: 0, pending: 0, plates: 0 };
+              order.push(y);
+            }
+            var t = years[y];
+            t.months.push(m);
+            t.total += Math.round(Number(m.total || 0) * 100);
+            t.count += Number(m.count || 0);
+            t.pending += Math.round(Number(m.pending || 0) * 100);
+            t.plates += Number(m.plates || 0);
+          });
+          order.forEach(function (y) {
+            var t = years[y];
+            var open = !!v.years[y];
+            var split = recent.some(function (m) { return m.month.slice(0, 4) === y; });
+            var totals = { total: t.total / 100, count: t.count, pending: t.pending / 100, plates: t.plates };
+            html += '<div class="lf-year">'
+              + lfFolderButton("year", y, y + (split ? " · earlier" : ""), totals, open);
+            if (open) html += '<div class="lf-year-body" id="' + esc(lfId("year", y)) + '">'
+              + t.months.map(function (m) { return lfMonthHtml(m, v); }).join("") + '</div>';
+            html += '</div>';
+          });
+        }
+      }
     }
-    var more = $("ledgerMoreBtn");
-    more.classList.toggle("hidden", !ledger.hasMore);
-    more.disabled = false;
-    more.textContent = "Load more (" + Math.max(0, ledger.totalCount - ledger.rows.length) + " left)";
+
+    if (box._lfHtml === html && box._lfSig === lfLastSig) return;
+    var preserve = box._lfSig === lfLastSig && box.childElementCount > 0;
+    var pos = preserve ? lfCapturePosition() : null;
+    box.innerHTML = html;
+    box._lfHtml = html;
+    box._lfSig = lfLastSig;
+    if (pos) lfRestorePosition(pos, !lfSkipAnchor);
+  }
+
+  function lfToggle(kind, key) {
+    var v = lfView();
+    var map = kind === "month" ? v.months : kind === "week" ? v.weeks : kind === "year" ? v.years : v.rows;
+    v.touched = true;
+    var open = !map[key];
+    if (open) map[key] = true; else delete map[key];
+
+    var need = [];
+    if (open && kind === "week") need.push(key);
+    if (open && (kind === "month" || kind === "year")) need = lfOpenKeys();
+    // Render after marking pending loads to keep scrolling stable.
+    need = need.filter(function (k) {
+      var w = ledger.weekData[k];
+      return !w || !!w.stale || !!w.error;
+    });
+    if (!need.length) { renderLedger(); return; }
+    need.forEach(function (k) {
+      var w = ledger.weekData[k];
+      if (w && w.error && w.retryAppend) loadLedgerWeek(k, true);
+      else {
+        if (w && w.error) delete ledger.weekData[k];
+        loadLedgerWeek(k, false);
+      }
+    });
+  }
+
+  $("ledgerList").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-lf-toggle]");
+    if (t) {
+      // A double tap must not open and immediately close the same folder.
+      if (e.detail > 1) return;
+      lfSkipAnchor = false;
+      lfToggle(t.getAttribute("data-lf-toggle"), t.getAttribute("data-lf-key"));
+      return;
+    }
+    var retry = e.target.closest("[data-lf-retry]");
+    if (retry) {
+      var k = retry.getAttribute("data-lf-retry");
+      var w = ledger.weekData[k];
+      loadLedgerWeek(k, !!(w && w.retryAppend));
+      return;
+    }
+    var more = e.target.closest("[data-lf-more]");
+    if (more) { loadLedgerWeek(more.getAttribute("data-lf-more"), true); return; }
+    if (e.target.closest("[data-lf-reload]")) loadLedger(true);
+  });
+
+  function lfSwitchType(t) {
+    ledger.type = t;
+    ledger.dirty = true;
+    loadLedger(true);
   }
 
   function ledgerFilterChanged() {
     ledger.dirty = true;
+    var set = lfViews[ledger.type];
+    if (lfFiltered()) {
+      set.filtered = lfNewView();
+      set.sig = lfSig();
+    }
+    // Treat an explicit filter change as a new view, even if the same filter is reapplied.
+    if (lfLastSig === lfSig() && lfFiltered()) lfLastSig = null;
     loadLedger(true);
   }
+
 
   // ---------------- Vendors ----------------
   function loadVendors() {
