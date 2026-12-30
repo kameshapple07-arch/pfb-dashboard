@@ -359,6 +359,18 @@
     .goal-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;flex-wrap:wrap}
     .goal-edit-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer}
     .goal-edit-btn:hover{color:var(--text);border-color:var(--text)}
+    .goal-savings{border-top:1px solid var(--border);margin-top:12px;padding-top:10px}
+    .goal-savings .row-actions{margin-top:6px}
+    .goal-savings details{margin-top:10px}
+    .goal-savings summary{font-size:12px;color:var(--text);font-weight:700;cursor:pointer;padding:6px 0}
+    .goal-savings-list{display:grid;gap:6px;margin-top:8px}
+    .goal-savings-entry{padding:8px 0;border-bottom:1px solid var(--border)}
+    .goal-savings-entry:last-child{border-bottom:0}
+    .goal-savings-entry .row-title{overflow-wrap:anywhere}
+    .stock-auto-label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .stock-auto-label .xs-btn{min-height:28px}
+    .stock-row.recount{border-color:var(--amber)}
+    .stock-count-msg{font-weight:600;color:var(--amber)}
     .bar-fill.green{background:var(--green)}
     .bar-fill.amber{background:var(--amber)}
     .bar-fill.red{background:var(--red)}
@@ -1465,6 +1477,18 @@
         <span id="goalSavedTxt">₹0 of ₹1,50,000 (0%)</span>
         <span id="goalRemTxt">₹1,50,000 to go</span>
       </div>
+      <div class="goal-savings">
+        <div id="goalSavingsBreakdown" class="row-sub"></div>
+        <div id="goalSavingsWarning" class="row-sub c-red hidden" role="status"></div>
+        <div class="row-actions">
+          <button type="button" class="xs-btn primary" id="savingsAddBtn" disabled>+ Put aside</button>
+          <button type="button" class="xs-btn" id="savingsOutBtn" disabled>Take out</button>
+        </div>
+        <details id="savingsHistory">
+          <summary id="savingsHistorySummary">Savings history</summary>
+          <div id="goalSavingsList" class="goal-savings-list"></div>
+        </details>
+      </div>
     </section>
 
     <div id="alertBanner" class="alert-banner hidden">
@@ -1604,6 +1628,7 @@
           <button type="button" class="btn-primary" id="addStockBtn" style="padding:6px 12px;font-size:12px">+ Add Item</button>
         </div>
       </div>
+      <p class="row-sub" style="margin:0 0 10px">Count actual stock first. Optionally link packaging to saved plates using Auto; the order counter never deducts stock.</p>
       <div id="stockList"></div>
     </div>
 
@@ -1911,7 +1936,7 @@
           <input type="number" step="any" min="0" id="gTarget" required>
         </div>
         <div class="field">
-          <label for="gStart">Starting Saved ₹</label>
+          <label for="gStart">Starting Saved ₹ (before this log)</label>
           <input type="number" step="any" min="0" id="gStart" required>
         </div>
       </div>
@@ -2033,6 +2058,85 @@
       <div class="modal-foot">
         <button type="button" class="pill-btn muted" data-close="cashCloseModal">Cancel</button>
         <button type="submit" class="btn-primary" id="cSaveBtn">Save Cash Close</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Savings Entry Modal -->
+<div id="savingsModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="savingsModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="savingsModalTitle">Record Savings</div>
+      <button type="button" class="close-btn" data-close="savingsModal" aria-label="Close">×</button>
+    </div>
+    <form id="savingsForm">
+      <input type="hidden" id="svId"><input type="hidden" id="svNewId">
+      <div class="grid2">
+        <div class="field">
+          <label for="svKind">Money moved</label>
+          <select id="svKind"><option value="in">Put aside</option><option value="out">Taken out</option></select>
+        </div>
+        <div class="field">
+          <label for="svDate">Date</label>
+          <input type="date" id="svDate" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="svAmount">Amount ₹ *</label>
+        <input type="number" step="0.01" min="0.01" id="svAmount" required>
+      </div>
+      <div class="field">
+        <label for="svNote">Note (optional)</label>
+        <input type="text" id="svNote" placeholder="e.g. Cash put aside or transfer">
+      </div>
+      <p class="row-sub">Only record money you actually put aside or take out. This tracks your shop fund; it does not move money or record a sale or expense.</p>
+      <p id="svError" class="row-sub c-red hidden" role="alert"></p>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="savingsModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="svSaveBtn">Save entry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Automatic Stock Rule Modal -->
+<div id="stockAutoModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stockAutoModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="stockAutoModalTitle">Automatic stock</div>
+      <button type="button" class="close-btn" data-close="stockAutoModal" aria-label="Close">×</button>
+    </div>
+    <form id="stockAutoForm">
+      <input type="hidden" id="saId">
+      <div class="field">
+        <label for="saEnabled">Stock deduction for this item</label>
+        <select id="saEnabled"><option value="off">Off – manual count only</option><option value="on">On – deduct from saved sales</option></select>
+      </div>
+      <div id="saRule">
+        <div class="grid2">
+          <div class="field">
+            <label for="saBasis">Enter rate as</label>
+            <select id="saBasis"><option value="units">Units per plate</option><option value="plates">Plates per unit</option></select>
+          </div>
+          <div class="field">
+            <label for="saRate">Rate</label>
+            <input type="number" step="any" min="0.000001" id="saRate" placeholder="e.g. 1">
+          </div>
+        </div>
+        <div class="field">
+          <label for="saFilter">Only if sale notes contain (optional)</label>
+          <input type="text" id="saFilter" placeholder="e.g. biryani">
+          <div class="row-sub">Leave blank to deduct for all saved sales with a plate count; otherwise enter the matching dish text in your sale notes.</div>
+        </div>
+      </div>
+      <div id="saPreview" class="preview-box" aria-live="polite"></div>
+      <p id="saCountHint" class="row-sub"></p>
+      <p class="row-sub">Use this for packaging you consume per plate. It uses saved sales only, never order-counter taps. Sales before the latest count or activation are skipped.</p>
+      <p id="saError" class="row-sub c-red hidden" role="alert"></p>
+      <div class="modal-foot">
+        <button type="button" class="pill-btn muted" data-close="stockAutoModal">Cancel</button>
+        <button type="submit" class="btn-primary" id="saSaveBtn">Save rule</button>
       </div>
     </form>
   </div>
@@ -2880,15 +2984,19 @@
     var d = state.data || {};
     var g = d.goal_progress || { goal_name: "Small Shop Upgrade Fund", target_amount: 150000, total_saved: 0, remaining: 150000, progress_pct: 0 };
     $("goalName").textContent = g.goal_name || "Small Shop Upgrade Fund";
-    $("goalBarFill").style.width = Math.min(100, Math.max(0, Number(g.progress_pct || 0))) + "%";
-    $("goalSavedTxt").textContent = inr(g.total_saved) + " of " + inr(g.target_amount) + " (" + Number(g.progress_pct || 0) + "%)";
-    $("goalRemTxt").textContent = g.remaining > 0 ? (inr(g.remaining) + " to go") : "🎉 Goal reached!";
+    var realSavings = g.counts_only_real_savings === true;
+    $("goalBarFill").style.width = realSavings ? Math.min(100, Math.max(0, Number(g.progress_pct || 0))) + "%" : "0%";
+    $("goalSavedTxt").textContent = realSavings ? inr(g.total_saved) + " of " + inr(g.target_amount) + " (" + Number(g.progress_pct || 0) + "%)" : "Actual savings loading…";
+    $("goalRemTxt").textContent = realSavings ? (g.remaining > 0 ? (inr(g.remaining) + " to go") : "🎉 Goal reached!") : "";
+    renderSavings(g);
 
     var st = d.stock_items || { low_stock_count: 0, low_stock_names: [] };
     var cp = d.compliance || { overdue_count: 0, due_soon_count: 0 };
     var ag = d.aggregator_payouts || { high_deduction_count: 0, open_dispute_count: 0 };
 
-    $("stockTabBadge").innerHTML = st.low_stock_count > 0 ? ' <span class="badge red">' + st.low_stock_count + '</span>' : "";
+    var stockNeedsCount = (st.items || []).filter(function (it) { return it.not_counted || it.recount_needed; });
+    var stockAttentionCount = (st.items || []).filter(function (it) { return it.is_low || it.not_counted || it.recount_needed; }).length;
+    $("stockTabBadge").innerHTML = stockAttentionCount > 0 ? ' <span class="badge red">' + stockAttentionCount + '</span>' : "";
     var appsAlerts = (cp.overdue_count || 0) + (ag.high_deduction_count || 0);
     $("appsTabBadge").innerHTML = appsAlerts > 0 ? ' <span class="badge red">' + appsAlerts + '</span>' : "";
 
@@ -2897,6 +3005,10 @@
     if (st.low_stock_count > 0) {
       msgs.push("🔴 " + st.low_stock_count + " low stock (" + (st.low_stock_names || []).slice(0, 3).join(", ") + ")");
       links.push('<button type="button" class="alert-link" data-jump-tab="stock">View Stock →</button>');
+    }
+    if (stockNeedsCount.length) {
+      msgs.push("⚠️ " + stockNeedsCount.length + " stock count" + (stockNeedsCount.length === 1 ? "" : "s") + " needed");
+      if (!st.low_stock_count) links.push('<button type="button" class="alert-link" data-jump-tab="stock">View Stock →</button>');
     }
     if (cp.overdue_count > 0) {
       msgs.push("⚠️ " + cp.overdue_count + " overdue compliance item" + (cp.overdue_count === 1 ? "" : "s"));
@@ -3346,15 +3458,22 @@
       return;
     }
     box.innerHTML = items.map(function (it) {
-      return '<div class="stock-row ' + (it.is_low ? 'low' : '') + '">'
+      var needsCount = it.not_counted || it.recount_needed;
+      var status = it.not_counted ? ' <span class="badge amber">NOT COUNTED</span>' : it.recount_needed ? ' <span class="badge amber">RECOUNT NEEDED</span>' : it.is_low ? ' <span class="badge red">LOW STOCK</span>' : ' <span class="badge green">OK</span>';
+      var supported = Object.prototype.hasOwnProperty.call(it, "auto_per_plate");
+      var automatic = supported && Number(it.auto_per_plate) > 0;
+      var autoText = automatic ? 'Auto: ' + stockRateLabel(it.auto_per_plate, it.unit) + (it.auto_note_contains ? ' · notes: ' + String(it.auto_note_contains) : ' · all plates') : 'Auto off';
+      return '<div class="stock-row ' + (it.is_low ? 'low ' : '') + (needsCount ? 'recount' : '') + '">'
         + '<div>'
-        + '<div class="row-title">' + esc(it.item_name) + (it.not_counted ? ' <span class="badge">NOT COUNTED</span>' : it.is_low ? ' <span class="badge red">LOW STOCK</span>' : ' <span class="badge green">OK</span>') + '</div>'
-        + '<div class="row-sub">Alert at ≤ ' + it.min_threshold + ' ' + esc(it.unit) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>'
+        + '<div class="row-title">' + esc(it.item_name) + status + '</div>'
+        + '<div class="row-sub">Alert at ≤ ' + esc(it.min_threshold) + ' ' + esc(it.unit) + (it.notes ? ' · ' + esc(it.notes) : '') + '</div>'
+        + (needsCount ? '<div class="row-sub stock-count-msg">Count actual stock and tap Set before relying on this quantity.</div>' : '')
+        + (supported ? '<div class="stock-auto-label"><span class="row-sub">' + esc(autoText) + '</span><button type="button" class="xs-btn" aria-label="Automatic stock for ' + esc(it.item_name) + '" data-stock-auto="' + esc(it.id) + '">Auto</button></div>' : '')
         + '</div>'
         + '<div class="stepper">'
-        + '<button type="button" class="step-btn" data-stock-delta="-1" data-stock-id="' + esc(it.id) + '" title="-1">−</button>'
-        + '<span class="step-qty">' + it.current_qty + ' ' + esc(it.unit) + '</span>'
-        + '<button type="button" class="step-btn" data-stock-delta="1" data-stock-id="' + esc(it.id) + '" title="+1">+</button>'
+        + '<button type="button" class="step-btn" data-stock-delta="-1" data-stock-id="' + esc(it.id) + '" title="-1"' + (needsCount ? ' disabled' : '') + '>−</button>'
+        + '<span class="step-qty">' + (it.not_counted ? '—' : esc(it.current_qty) + ' ' + esc(it.unit)) + '</span>'
+        + '<button type="button" class="step-btn" data-stock-delta="1" data-stock-id="' + esc(it.id) + '" title="+1"' + (needsCount ? ' disabled' : '') + '>+</button>'
         + '<button type="button" class="xs-btn" data-edit-stock="' + esc(it.id) + '">Set</button>'
         + '<button type="button" class="xs-btn danger" data-del-stock="' + esc(it.id) + '">×</button>'
         + '</div></div>';
@@ -4150,7 +4269,7 @@
   document.querySelectorAll("[data-close]").forEach(function (b) {
     b.addEventListener("click", function () { $(b.getAttribute("data-close")).classList.add("hidden"); });
   });
-  ["purchaseModal", "saleModal", "payModal", "goalModal", "handiModal", "cashCloseModal", "stockModal", "payoutModal", "complianceModal"].forEach(function (id) {
+  ["purchaseModal", "saleModal", "payModal", "goalModal", "handiModal", "cashCloseModal", "stockModal", "payoutModal", "complianceModal", "savingsModal", "stockAutoModal"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === $(id)) $(id).classList.add("hidden"); });
   });
 
@@ -4226,9 +4345,9 @@
       total_amount: Number($("sTotal").value || 0),
       plates_sold: $("sPlates").value !== "" ? Number($("sPlates").value) : null,
       notes: $("sNotes").value.trim() || null
-    }).then(function () {
+    }).then(function (result) {
       $("saleModal").classList.add("hidden");
-      toast(id ? "Sales updated" : "Sales logged");
+      toast((id ? "Sales updated" : "Sales logged") + (result && result.stock_note ? " · " + result.stock_note : ""));
       return refreshShop();
     }).catch(function (err) {
       toast((err && err.message) || "Failed to save sales");
@@ -4463,12 +4582,176 @@
       .finally(function () { $("cSaveBtn").disabled = false; });
   });
 
+  // BB-116: Real savings and optional stock rules use the existing shop-api.
+  var savingsBusy = false, stockAutoBusy = false;
+  function getSavingsGoal() {
+    return (state.data && state.data.goal_progress) || {};
+  }
+  function savingsEntries(g) {
+    return (Array.isArray(g.savings_log) ? g.savings_log : []).filter(function (e) { return e && e.id && !e.deleted; });
+  }
+  function renderSavings(g) {
+    var ready = g.counts_only_real_savings === true;
+    $("savingsAddBtn").disabled = !ready;
+    $("savingsOutBtn").disabled = !ready;
+    $("goalSavingsBreakdown").textContent = ready
+      ? "Starting savings " + inr(g.starting_saved) + " · Put aside " + inr(g.put_aside) + " · Taken out " + inr(g.taken_out) + " · Recorded profit " + inr(g.profit_so_far) + " (not counted as saved)."
+      : "Connect to load actual savings; recorded profit is not money put aside.";
+    var warn = $("goalSavingsWarning");
+    warn.textContent = ready && Number(g.total_saved) < 0 ? "More taken out than saved. Check your entries and starting balance." : "";
+    warn.classList.toggle("hidden", !warn.textContent);
+    var entries = ready ? savingsEntries(g) : [];
+    $("savingsHistorySummary").textContent = "Savings history (" + entries.length + ")";
+    $("goalSavingsList").innerHTML = entries.length ? entries.map(function (e) {
+      var out = e.kind === "out", label = out ? "Taken out" : "Put aside";
+      return '<div class="goal-savings-entry"><div class="row-top"><div><div class="row-title"><span class="' + (out ? 'c-red' : 'c-green') + '">' + (out ? '−' : '+') + inr(Math.abs(Number(e.amount || 0))) + '</span> ' + label + '</div><div class="row-sub">' + esc(e.date || "") + (e.note ? " · " + esc(e.note) : "") + '</div></div><div class="row-actions"><button type="button" class="xs-btn" data-edit-saving="' + esc(e.id) + '" aria-label="Edit savings entry">Edit</button><button type="button" class="xs-btn danger" data-del-saving="' + esc(e.id) + '" aria-label="Delete savings entry">Delete</button></div></div></div>';
+    }).join("") : '<div class="row-sub">' + (ready ? "No savings entries yet. Record money actually put aside or taken out." : "Savings history unavailable until the dashboard refreshes.") + '</div>';
+  }
+  function setFormError(id, msg) {
+    var el = $(id);
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+  function openSavings(entry, kind) {
+    if (savingsBusy || getSavingsGoal().counts_only_real_savings !== true) return;
+    $("svId").value = entry ? String(entry.id) : "";
+    // Re-use one id on retry so a saved contribution cannot be posted twice.
+    $("svNewId").value = entry ? "" : sdId();
+    $("savingsModalTitle").textContent = entry ? "Edit Savings Entry" : "Record Money " + (kind === "out" ? "Taken Out" : "Put Aside");
+    $("svKind").value = entry && entry.kind === "out" || !entry && kind === "out" ? "out" : "in";
+    $("svDate").value = entry && entry.date ? entry.date : todayIST();
+    $("svAmount").value = entry ? entry.amount : "";
+    $("svNote").value = entry && entry.note ? entry.note : "";
+    setFormError("svError", "");
+    $("savingsModal").classList.remove("hidden");
+    $("svAmount").focus();
+  }
+  function savingsPayload() {
+    var amount = r2n(Number($("svAmount").value)), kind = $("svKind").value, date = $("svDate").value;
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter an amount above ₹0.");
+    if (kind !== "in" && kind !== "out") throw new Error("Choose put aside or taken out.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Choose a valid date.");
+    var edit = $("svId").value;
+    return { action: edit ? "edit_savings" : "add_savings", id: edit || $("svNewId").value, amount: amount, kind: kind, entry_date: date, note: $("svNote").value.trim() };
+  }
+  function stockRateLabel(rate, unit) {
+    var n = Number(rate), u = String(unit || "unit");
+    if (!(n > 0)) return "off";
+    var label = n.toLocaleString("en-IN", { maximumFractionDigits: 6 }) + " " + u + "/plate";
+    if (n < 1) label += " (~" + (1 / n).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " plates/" + u + ")";
+    return label;
+  }
+  function stockRows() {
+    return (state.data && state.data.stock_items && state.data.stock_items.items) || [];
+  }
+  function stockAutoItem() {
+    var id = $("saId").value;
+    return stockRows().find(function (it) { return String(it.id) === id; });
+  }
+  function stockAutoPayload() {
+    var it = stockAutoItem();
+    if (!it) throw new Error("Stock item unavailable. Refresh and try again.");
+    if ($("saEnabled").value !== "on") return { action: "set_stock_auto", id: String(it.id), enabled: false, auto_per_plate: null, auto_note_contains: null };
+    if (it.not_counted || it.recount_needed) throw new Error("Count actual stock and tap Set before enabling or changing a deduction.");
+    var rate = Number($("saRate").value), platesBasis = $("saBasis").value === "plates";
+    if (!Number.isFinite(rate) || rate <= 0) throw new Error("Enter a positive rate.");
+    var perPlate = platesBasis ? Math.round(1000000 / rate) / 1000000 : rate;
+    if (!(perPlate >= 0.000001 && perPlate <= 1000)) throw new Error("Rate is too large or too small. Check the unit.");
+    var filter = $("saFilter").value.trim();
+    var payload = { action: "set_stock_auto", id: String(it.id), enabled: true, auto_note_contains: filter || null };
+    if (platesBasis) payload.plates_per_unit = rate; else payload.auto_per_plate = rate;
+    return payload;
+  }
+  function updateStockAutoPreview() {
+    var on = $("saEnabled").value === "on", it = stockAutoItem(), rate = Number($("saRate").value);
+    var platesBasis = $("saBasis").value === "plates";
+    $("saRule").classList.toggle("hidden", !on);
+    $("saRate").disabled = !on;
+    $("saRate").required = on;
+    var perPlate = on && rate > 0 && Number.isFinite(rate) ? (platesBasis ? Math.round(1000000 / rate) / 1000000 : rate) : 0;
+    $("saPreview").textContent = !on ? "Automatic deductions off; stock stays manual." : perPlate > 0 ? "Deduct " + stockRateLabel(perPlate, it && it.unit) + " on qualifying saved sales." : "Enter your packaging usage rate.";
+    $("saCountHint").textContent = it && (it.not_counted || it.recount_needed) ? "Physical count needed. Save the actual stock using Set before switching this rule on or changing it." : "The rule does not change your current stock count.";
+  }
+  function openStockAuto(it) {
+    if (stockAutoBusy || !it || !Object.prototype.hasOwnProperty.call(it, "auto_per_plate")) return;
+    $("saId").value = String(it.id);
+    $("stockAutoModalTitle").textContent = "Automatic stock · " + it.item_name;
+    $("saEnabled").value = Number(it.auto_per_plate) > 0 ? "on" : "off";
+    $("saBasis").value = "units";
+    $("saRate").value = Number(it.auto_per_plate) > 0 ? it.auto_per_plate : "";
+    $("saFilter").value = it.auto_note_contains || "";
+    setFormError("saError", "");
+    updateStockAutoPreview();
+    $("stockAutoModal").classList.remove("hidden");
+    $("saEnabled").focus();
+  }
+  $("savingsAddBtn").addEventListener("click", function () { openSavings(null, "in"); });
+  $("savingsOutBtn").addEventListener("click", function () { openSavings(null, "out"); });
+  $("goalSavingsList").addEventListener("click", function (e) {
+    var edit = e.target.closest("[data-edit-saving]"), del = e.target.closest("[data-del-saving]");
+    if (savingsBusy || (!edit && !del)) return;
+    var id = (edit || del).getAttribute(edit ? "data-edit-saving" : "data-del-saving");
+    var entry = savingsEntries(getSavingsGoal()).find(function (x) { return String(x.id) === id; });
+    if (!entry) return;
+    if (edit) { openSavings(entry); return; }
+    if (!confirm("Delete this " + (entry.kind === "out" ? "withdrawal" : "contribution") + " of " + inr(entry.amount) + " dated " + entry.date + "?")) return;
+    savingsBusy = true;
+    del.disabled = true;
+    apiPost({ action: "delete_savings", id: id }).then(function (result) {
+      toast("Savings entry deleted" + ((result && result.savings && result.savings.warning) ? " · " + result.savings.warning : ""));
+      return refreshShop();
+    }).catch(function (err) { toast((err && err.message) || "Could not delete savings entry"); })
+      .finally(function () { savingsBusy = false; del.disabled = false; });
+  });
+  $("savingsForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (savingsBusy) return;
+    setFormError("svError", "");
+    var payload;
+    try { payload = savingsPayload(); } catch (err) { setFormError("svError", err.message); return; }
+    savingsBusy = true;
+    $("svSaveBtn").disabled = true;
+    apiPost(payload).then(function (result) {
+      $("savingsModal").classList.add("hidden");
+      $("savingsHistory").open = true;
+      toast("Savings entry saved" + ((result && result.savings && result.savings.warning) ? " · " + result.savings.warning : ""));
+      return refreshShop();
+    }).catch(function (err) { setFormError("svError", (err && err.message) || "Could not save savings entry"); })
+      .finally(function () { savingsBusy = false; $("svSaveBtn").disabled = false; });
+  });
+  $("stockList").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-stock-auto]");
+    if (!b) return;
+    var id = b.getAttribute("data-stock-auto");
+    openStockAuto(stockRows().find(function (it) { return String(it.id) === id; }));
+  });
+  ["saEnabled", "saBasis", "saRate", "saFilter"].forEach(function (id) {
+    $(id).addEventListener("input", updateStockAutoPreview);
+    $(id).addEventListener("change", updateStockAutoPreview);
+  });
+  $("stockAutoForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (stockAutoBusy) return;
+    setFormError("saError", "");
+    var payload;
+    try { payload = stockAutoPayload(); } catch (err) { setFormError("saError", err.message); return; }
+    stockAutoBusy = true;
+    $("saSaveBtn").disabled = true;
+    apiPost(payload).then(function () {
+      $("stockAutoModal").classList.add("hidden");
+      toast(payload.enabled ? "Automatic stock rule saved" : "Automatic stock off");
+      return refreshShop();
+    }).catch(function (err) { setFormError("saError", (err && err.message) || "Could not save rule"); })
+      .finally(function () { stockAutoBusy = false; $("saSaveBtn").disabled = false; });
+  });
+  // End BB-116
+
   function openStockModal(item) {
     $("stModalTitle").textContent = item ? "Edit Stock Item" : "Add Stock Item";
     $("stId").value = item ? item.id : "";
     $("stName").value = item ? item.item_name : "";
     $("stUnit").value = item ? (item.unit || "pcs") : "pcs";
-    $("stQty").value = item ? item.current_qty : 0;
+    $("stQty").value = item && (item.recount_needed || item.not_counted) ? "" : item ? item.current_qty : 0;
     $("stMin").value = item ? item.min_threshold : 10;
     $("stNotes").value = item ? (item.notes || "") : "";
     $("stockModal").classList.remove("hidden");
@@ -5023,7 +5306,8 @@
     var st = d.stock_items || {};
     var cp = d.compliance || {};
     var ag = d.aggregator_payouts || {};
-    var alerts = (st.low_stock_count || 0) + (cp.overdue_count || 0) + (ag.high_deduction_count || 0);
+    var stockAlerts = (st.items || []).filter(function (it) { return it.is_low || it.not_counted || it.recount_needed; }).length;
+    var alerts = stockAlerts + (cp.overdue_count || 0) + (ag.high_deduction_count || 0);
     $("moreNavDot").classList.toggle("hidden", !(alerts > 0));
     var pend = d.kpis && Number(d.kpis.total_pending_payables) > 0;
     if (!vendorsState.data) $("vendorsNavDot").classList.toggle("hidden", !pend);
@@ -5958,7 +6242,7 @@
     apiPost = function (payload) {
       return send.apply(this, arguments).then(function (res) {
         var action = payload && payload.action || "";
-        if (/^(add_|update_|delete_|pay_|undo_|upsert_|adjust_|seed_|toggle_)/.test(action) && !(action === "add_sale" && qcBusy)) {
+        if (/^(add_|update_|delete_|edit_|set_|pay_|undo_|upsert_|adjust_|seed_|toggle_)/.test(action) && !(action === "add_sale" && qcBusy)) {
           if (clVisible()) clRefresh(); else clData = null;
         }
         return res;
@@ -7381,7 +7665,7 @@
     if (!desktopShopLayout() && !stock.querySelector("[data-tidy-fold]")) {
       var sr = Array.prototype.slice.call(stock.querySelectorAll(":scope > .stock-row"));
       var hiddenStock = sr.filter(function (r, i) {
-        return i >= 4 && !r.classList.contains("low") && r.textContent.indexOf("NOT COUNTED") < 0;
+        return i >= 4 && !r.classList.contains("low") && !r.classList.contains("recount") && r.textContent.indexOf("NOT COUNTED") < 0;
       });
       tidyFold(stock, hiddenStock, "stock", "Other stock items (" + hiddenStock.length + ")");
     }
