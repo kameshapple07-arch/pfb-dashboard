@@ -938,6 +938,177 @@
     #pageLedger .lf-status { flex-basis: 40px; font-size: 10px; }
     #pageLedger .lf-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12.5px; }
   }
+  #batchSection .lf-month, #batchSection .lf-year {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    overflow: hidden; min-width: 0;
+  }
+  #batchSection .lf-folder {
+    display: grid; grid-template-columns: 10px minmax(0, 1fr) auto;
+    grid-template-areas: "chev name total" "chev meta meta";
+    align-items: center; column-gap: 8px; row-gap: 1px;
+    width: 100%; min-height: 52px; padding: 8px 12px; text-align: left;
+    background: transparent; color: var(--text);
+  }
+  #batchSection .lf-chev {
+    grid-area: chev; width: 7px; height: 7px; border-right: 1.6px solid var(--muted);
+    border-bottom: 1.6px solid var(--muted); transform: rotate(-45deg); transition: transform .12s;
+    justify-self: center;
+  }
+  #batchSection .lf-folder[aria-expanded="true"] .lf-chev { transform: rotate(45deg); }
+  #batchSection .lf-name { grid-area: name; font-size: 14px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #batchSection .lf-total { grid-area: total; font-size: 13.5px; font-weight: 700; text-align: right; white-space: nowrap; }
+  #batchSection .lf-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; color: var(--muted); }
+  #batchSection .lf-due { color: #ff6b70; font-weight: 600; }
+  html[data-theme="light"] #batchSection .lf-due { color: #c8101b; }
+  #batchSection .lf-month-body { border-top: 1px solid var(--line); padding: 0 4px 4px; }
+  #batchSection .lf-week + .lf-week { border-top: 1px solid var(--line); }
+  #batchSection .lf-week-btn { min-height: 46px; padding: 6px 8px; }
+  #batchSection .lf-week-btn .lf-name { font-size: 13px; font-weight: 600; }
+  #batchSection .lf-week-btn .lf-total { font-size: 12.5px; font-weight: 600; }
+  #batchSection .lf-now {
+    display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+    border: 1px solid var(--line2); color: var(--muted); font-size: 10px; font-weight: 500; vertical-align: 1px;
+  }
+  #batchSection .lf-year-body { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); }
+  #batchSection .lf-week-body { padding: 0 0 6px; }
+  #batchSection .lf-rows { display: flex; flex-direction: column; background: var(--bg); border-radius: 11px; overflow: hidden; }
+  #batchSection .lf-entry { min-width: 0; }
+  #batchSection .lf-entry + .lf-entry { border-top: 1px solid var(--line); }
+  #batchSection .lf-line {
+    display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 46px;
+    padding: 6px 7px; text-align: left; white-space: nowrap; font-size: 12px; line-height: 1.3;
+    background: transparent; color: var(--text);
+  }
+  #batchSection .lf-date { flex: 0 0 36px; color: var(--muted); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; }
+  #batchSection .lf-sale-date { flex-basis: 88px; font-size: 12.5px; color: var(--text); font-weight: 600; }
+  #batchSection .lf-desc { display: flex; align-items: baseline; gap: 5px; flex: 1 1 0; min-width: 0; overflow: hidden; }
+  #batchSection .lf-vendor { flex: 0 1 auto; max-width: 48%; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  #batchSection .lf-item { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  #batchSection .lf-sale-plates { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+  #batchSection .lf-amt { flex: 0 0 auto; text-align: right; font-size: 11.5px; font-weight: 700; }
+  #batchSection .lf-status {
+    flex: 0 0 39px; text-align: center; font-size: 9.5px; font-weight: 700;
+    padding: 2px 0; border-radius: 999px; line-height: 1.5;
+  }
+  #batchSection .lf-status.paid { color: #34d399; background: rgba(16,185,129,.13); }
+  #batchSection .lf-status.partial { color: #fbbf24; background: rgba(245,158,11,.14); }
+  #batchSection .lf-status.pending { color: #ff6b70; background: rgba(215,25,33,.14); }
+  html[data-theme="light"] #batchSection .lf-status.paid { color: #047857; }
+  html[data-theme="light"] #batchSection .lf-status.partial { color: #92400e; }
+  html[data-theme="light"] #batchSection .lf-status.pending { color: #c8101b; }
+  #batchSection .lf-entry.open { background: var(--card2); }
+  #batchSection .lf-details { padding: 2px 10px 12px; }
+  #batchSection .lf-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; margin: 0; }
+  #batchSection .lf-details dl > div { min-width: 0; }
+  #batchSection .lf-details dt { color: var(--muted); font-size: 11px; }
+  #batchSection .lf-details dd { margin: 1px 0 0; font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  #batchSection .lf-details .lf-notes { grid-column: 1 / -1; }
+  #batchSection .lf-actions { display: flex; gap: 8px; margin-top: 12px; }
+  #batchSection .lf-actions .icon-btn { flex: 1; min-height: 44px; font-size: 13px; background: var(--card); }
+  #batchSection .lf-actions .c-green { color: #34d399; }
+  html[data-theme="light"] #batchSection .lf-actions .c-green { color: #047857; }
+  #batchSection .lf-actions .c-red { color: #ff6b70; }
+  html[data-theme="light"] #batchSection .lf-actions .c-red { color: #c8101b; }
+  #batchSection #handiList button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  #batchSection .lf-msg { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px; color: var(--muted); font-size: 12.5px; text-align: center; overflow-wrap: anywhere; }
+  #batchSection .lf-msg .pill-btn { min-height: 44px; }
+  #batchSection .lf-error { background: var(--card); border: 1px solid rgba(215,25,33,.4); border-radius: 11px; }
+  #batchSection .lf-search-note { color: var(--muted); font-size: 12px; padding: 0 2px 2px; }
+@media (min-width: 640px) {
+  #batchSection .lf-folder {
+      grid-template-columns: 10px minmax(150px, 1fr) minmax(0, auto) minmax(110px, auto);
+      grid-template-areas: "chev name meta total";
+      min-height: 50px; padding: 6px 14px; column-gap: 14px;
+    }
+  #batchSection .lf-week-btn { padding: 5px 10px; }
+  #batchSection .lf-meta { justify-content: flex-end; font-size: 12.5px; }
+  #batchSection .lf-line { padding: 6px 12px; gap: 12px; font-size: 13px; }
+  #batchSection .lf-date { flex-basis: 48px; font-size: 12px; }
+  #batchSection .lf-sale-date { flex-basis: 110px; font-size: 13px; }
+  #batchSection .lf-sale-plates { font-size: 13px; }
+  #batchSection .lf-amt { font-size: 13px; }
+  #batchSection .lf-status { flex-basis: 52px; font-size: 11px; }
+}
+@media (min-width: 1024px) {
+  #batchSection .lf-month-body { padding: 2px 10px 8px; }
+  #batchSection .lf-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-items: start; background: transparent; padding: 2px 0 4px; }
+  #batchSection .lf-entry { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  #batchSection .lf-entry.open { background: var(--card2); border-color: var(--line2); }
+  #batchSection #handiList button:hover { background-color: var(--card2); }
+}
+@media (min-width: 1700px) {
+  #batchSection .lf-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #batchSection .lf-chev { transition: none; }
+}
+@media (max-width: 639.98px) {
+  #batchSection .lf-folder.lf-one-line {
+      grid-template-columns: 10px minmax(0, 1fr) auto;
+      grid-template-areas: "chev name total";
+      min-height: 46px; padding-top: 5px; padding-bottom: 5px;
+    }
+  #batchSection .lf-folder.lf-one-line .lf-name { white-space: normal; }
+  #batchSection .lf-folder.lf-one-line { display: flex; flex-wrap: wrap; gap: 2px 7px; }
+  #batchSection .lf-folder.lf-one-line .lf-chev { flex: 0 0 7px; margin-right: 1px; }
+  #batchSection .lf-folder.lf-one-line .lf-name { flex: 0 1 auto; white-space: nowrap; }
+  #batchSection .lf-folder.lf-one-line .lf-meta { flex: 1 1 auto; }
+  #batchSection .lf-folder.lf-one-line .lf-total { order: 3; margin-left: auto; }
+  #batchSection .lf-folder.lf-has-sales { display: grid; }
+  #batchSection .lf-line { gap: 5px; padding-left: 6px; padding-right: 6px; }
+  #batchSection .lf-date { flex-basis: 38px; font-size: 11px; }
+  #batchSection .lf-sale-date { flex-basis: 88px; font-size: 12.5px; }
+  #batchSection .lf-status { flex-basis: 40px; font-size: 10px; }
+  #batchSection .lf-amt { font-family: var(--sans); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+}
+
+  /* Batch section */
+  #handiList { display:flex; flex-direction:column; gap:8px; }
+  #batchSection .hb-title { font-size:12px; font-weight:700; color:var(--text); }
+  #batchSection .hb-control { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  #batchSection .hb-input { width:auto; min-width:0; max-width:100%; min-height:42px; padding:8px 10px; border-radius:10px; background:var(--card); color:var(--text); border:1px solid var(--line2); font-size:13px; }
+  #batchSection .hb-control .hb-input { flex:0 1 65%; }
+  #batchSection .hb-input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  #batchSection .hb-filter { margin-bottom:10px; }
+  #batchSection .hb-custom { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:8px; }
+  #batchSection .hb-custom > div { min-width:0; }
+  #batchSection .hb-custom label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; }
+  #batchSection .hb-custom input { display:block; width:100%; min-width:0; padding:8px 6px; }
+  #hbRange { margin-top:6px; }
+  #batchSection .hb-note { font-size:12px; line-height:1.45; color:var(--muted); overflow-wrap:anywhere; }
+  #batchSection #hbRange.hb-error { color:var(--red); font-weight:600; }
+  #batchSection .hb-cook-dish { padding-top:10px; }
+  #batchSection .hb-cook-top { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; margin-bottom:3px; }
+  #batchSection .hb-dish { font-size:13px; min-width:0; overflow-wrap:anywhere; }
+  #batchSection .hb-cook-main { font-size:18px; font-weight:800; }
+  #batchSection .hb-rough { display:inline-block; font-size:11px; font-weight:600; border:1px solid var(--line2); border-radius:999px; padding:1px 7px; vertical-align:middle; color:var(--text); }
+  #batchSection .hb-cook-foot { margin-top:10px; padding-top:8px; border-top:1px solid var(--line); font-size:11px; }
+  #handiKpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #handiKpis .mini-kpi { min-width:0; }
+  #handiKpis .mini-kpi-lbl { line-height:1.35; overflow-wrap:anywhere; }
+  #handiKpis .hb-kpi-sub { font-size:10.5px; color:var(--muted); margin-top:2px; }
+  #batchSection .hb-table { width:100%; border-collapse:collapse; margin-top:6px; font-size:12.5px; font-variant-numeric:tabular-nums; table-layout:fixed; }
+  #batchSection .hb-table caption { text-align:left; color:var(--muted); font-size:11px; padding:3px 0 5px; }
+  #batchSection .hb-table th, #batchSection .hb-table td { padding:5px 3px; text-align:right; border-bottom:1px solid var(--line); }
+  #batchSection .hb-table th:first-child { text-align:left; padding-left:0; width:20%; }
+  #batchSection .hb-table th:last-child, #batchSection .hb-table td:last-child { padding-right:0; }
+  #batchSection .hb-table thead th { color:var(--muted); font-size:11px; font-weight:600; }
+  #batchSection .hb-table tbody th { font-weight:600; }
+  #batchSection .hb-table tr:last-child th, #batchSection .hb-table tr:last-child td { border-bottom:0; }
+  #batchSection .hb-table .hb-none { color:var(--muted); }
+  #batchSection .hb-log-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px; font-size:12px; font-weight:700; padding:0 2px; }
+  #batchSection .hb-log-head span { color:var(--muted); font-weight:400; font-size:11px; }
+  #batchSection .hb-line-date { flex:0 0 43px; color:var(--muted); font-weight:600; }
+  #batchSection .hb-line-dish { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #batchSection .hb-line-amt, #batchSection .hb-line-sold { flex:0 0 auto; font-variant-numeric:tabular-nums; }
+  #batchSection .hb-line-sold { font-weight:700; }
+  #batchSection .hb-short { flex:0 0 auto; font-size:9.5px; font-weight:700; color:#ff6b70; }
+  html[data-theme="light"] #batchSection .hb-short { color:#c8101b; }
+  #handiModal .hb-help { margin:-2px 0 12px; padding:9px 11px; border-radius:10px; background:var(--card2); color:var(--muted); font-size:12px; line-height:1.45; }
+  #handiModal .hb-help strong { color:var(--text); }
+  @media (max-width:359px) {
+    #batchSection .hb-short { font-size:0; width:6px; height:6px; border-radius:50%; background:currentColor; }
+  }
 </style>
 </head>
 <body>
@@ -1157,15 +1328,40 @@
     </div>
 
     <div id="tabHandi">
-      <div class="sub-sec">
+      <div class="sub-sec" id="batchSection">
         <div class="sec-head">
           <div class="sec-title">🍲 Batch Yield &amp; Wastage Log</div>
           <button type="button" class="btn-primary" id="addHandiBtn" style="padding:6px 12px;font-size:12px">+ Log Batch</button>
         </div>
+        <div id="hbCook" class="card-panel hb-cook">
+          <div class="hb-control">
+            <label for="hbCookDay" class="hb-title">Next cook</label>
+            <select id="hbCookDay" class="hb-input" aria-label="Day to cook"></select>
+          </div>
+          <div id="hbCookBody"></div>
+        </div>
+        <div class="hb-filter">
+          <div class="hb-control">
+            <label for="hbPeriod" class="hb-title">Show period</label>
+            <select id="hbPeriod" class="hb-input">
+              <option value="7d">Last 7 Days</option>
+              <option value="4w" selected>Last 4 Weeks</option>
+              <option value="month">This Month</option>
+              <option value="year">This Year</option>
+              <option value="lastyear">Last Year</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div id="hbCustom" class="hb-custom hidden">
+            <div><label for="hbFrom">From</label><input type="date" id="hbFrom" class="hb-input"></div>
+            <div><label for="hbTo">To</label><input type="date" id="hbTo" class="hb-input"></div>
+          </div>
+          <div id="hbRange" class="hb-note" aria-live="polite"></div>
+        </div>
         <div id="handiKpis" class="mini-kpis"></div>
-        <div class="card-panel">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em">Day-of-Week Demand Pattern (Avg Sold / Wasted)</div>
-          <div id="dowGrid" class="dow-grid"></div>
+        <div id="hbDowCard" class="card-panel">
+          <div id="hbDowTitle" class="hb-title">Weekday Pattern</div>
+          <div id="dowGrid"></div>
         </div>
         <div id="handiList"></div>
       </div>
@@ -1543,6 +1739,7 @@
           <input type="number" step="1" min="1" id="hTargetPer" value="40" required>
         </div>
       </div>
+      <div class="hb-help"><strong>How to find plates per batch:</strong> Cook one full batch, serve your normal portions, and count all plates, including unsold ones. Use that number as your target.</div>
       <div class="grid3">
         <div class="field">
           <label for="hSold">Plates Sold *</label>
@@ -2019,7 +2216,7 @@
   var overviewRequest = 0;
   function loadOverview() {
     var requestId = ++overviewRequest;
-    var payload = { action: "get_overview", period: state.period };
+    var payload = { action: "get_overview", period: state.period, include_all_handi: true };
     // Separate key avoids showing the old rolling 7-day data as This Week.
     var cacheKey = "pfb-shop-cache-" + (state.period === "week" ? "week-mon-sun" : state.period);
     if (state.period === "custom") {
@@ -2493,41 +2690,411 @@
     }
   }
 
+  // ---------------- Batch yield: periods, next cook and log folders ----------------
+  var HB_PERIODS = { "7d": "Last 7 Days", "4w": "Last 4 Weeks", month: "This Month", year: "This Year", lastyear: "Last Year", custom: "Custom" };
+  var HB_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var hbFilter = { period: "4w", from: "", to: "" };
+  try {
+    var hbSaved = JSON.parse(localStorage.getItem("pfb-shop-batch-filter") || "null");
+    if (hbSaved && Object.prototype.hasOwnProperty.call(HB_PERIODS, hbSaved.period)) {
+      hbFilter = { period: hbSaved.period, from: String(hbSaved.from || ""), to: String(hbSaved.to || "") };
+    }
+  } catch (e) {}
+  var hbCookChoice = "";
+  var hbCookToday = "";
+  var hbView = lfNewView();
+  var hbViewSig = "";
+
+  function hbNum(v) { var n = Number(v); return Number.isFinite(n) ? n : 0; }
+  function hbR(v, digits) { var m = Math.pow(10, digits == null ? 1 : digits); return Math.round((v + Number.EPSILON) * m) / m; }
+  function hbFmt(v, digits) { return hbR(hbNum(v), digits).toLocaleString("en-IN", { maximumFractionDigits: digits == null ? 1 : digits }); }
+  function hbCount(v, one, many) { return hbFmt(v, 2) + " " + (Number(v) === 1 ? one : (many || one + "s")); }
+  function hbBatches(v) { return hbCount(v, "batch", "batches"); }
+  function hbValid(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || "")) || String(date).slice(0, 4) === "0000") return false;
+    var d = new Date(date + "T00:00:00Z");
+    return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === date;
+  }
+  function hbShift(date, n) {
+    var d = new Date(date + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().padStart(24, "0").slice(0, 10);
+  }
+  function hbDow(date) { return new Date(date + "T00:00:00Z").getUTCDay(); }
+  function hbDate(date) { return lfDay(date) + " " + String(date).slice(0, 4); }
+  function hbRangeText(from, to) { return from === to ? hbDate(from) : hbDate(from) + " – " + hbDate(to); }
+  function hbDishKey(r) { return String(r.item_name || "Chicken Biryani").trim().replace(/\s+/g, " ").toLowerCase(); }
+  function hbSet(id, html) {
+    var el = $(id);
+    if (el && el._hbHtml !== html) { el.innerHTML = html; el._hbHtml = html; }
+  }
+
+  function hbRange(today) {
+    var p = hbFilter.period, y = today.slice(0, 4);
+    var from = "", to = today, error = "";
+    if (p === "7d") from = hbShift(today, -6);
+    else if (p === "4w") from = hbShift(today, -27);
+    else if (p === "month") from = today.slice(0, 7) + "-01";
+    else if (p === "year") from = y + "-01-01";
+    else if (p === "lastyear") {
+      var prev = String(Number(y) - 1).padStart(4, "0");
+      from = prev + "-01-01"; to = prev + "-12-31";
+    } else {
+      from = hbFilter.from; to = hbFilter.to;
+      if (!hbValid(from) || !hbValid(to)) error = "Choose both a From date and a To date.";
+      else if (from > to) error = "From date must be on or before To date.";
+    }
+    return { from: from, to: to, error: error };
+  }
+
+  function hbTotals(list) {
+    var t = { count: list.length, batches: 0, sold: 0, wasted: 0, value: 0, shortfalls: 0, actual: 0, uncosted: 0 };
+    list.forEach(function (r) {
+      t.batches += hbNum(r.handis_cooked);
+      t.sold += hbNum(r.plates_sold);
+      t.wasted += hbNum(r.plates_wasted);
+      t.value += r.wasted_value != null ? hbNum(r.wasted_value) : hbNum(r.plates_wasted) * hbNum(r.est_cost_per_plate);
+      if (r.is_shortfall) t.shortfalls++;
+      if (hbNum(r.plates_wasted) > 0 && !(hbNum(r.est_cost_per_plate) > 0)) t.uncosted += hbNum(r.plates_wasted);
+    });
+    t.batches = hbR(t.batches, 2);
+    t.value = hbR(t.value, 2);
+    t.actual = t.sold + t.wasted;
+    t.per = t.batches > 0 ? t.actual / t.batches : 0;
+    return t;
+  }
+
+  // Add logs of the same date together. Result is newest date first.
+  function hbByDate(list) {
+    var map = new Map();
+    list.forEach(function (r) {
+      var date = String(r.log_date || "").slice(0, 10);
+      if (!map.has(date)) map.set(date, []);
+      map.get(date).push(r);
+    });
+    return Array.from(map.keys()).sort().reverse().map(function (date) {
+      var t = hbTotals(map.get(date));
+      t.date = date;
+      t.list = map.get(date);
+      return t;
+    });
+  }
+
+  function hbWeek(date) {
+    var sinceMonday = (hbDow(date) + 6) % 7;
+    var monday = hbShift(date, -sinceMonday), sunday = hbShift(monday, 6);
+    var first = date.slice(0, 7) + "-01";
+    var nextMonth = Number(date.slice(5, 7)) === 12
+      ? String(Number(date.slice(0, 4)) + 1).padStart(4, "0") + "-01-01"
+      : date.slice(0, 4) + "-" + String(Number(date.slice(5, 7)) + 1).padStart(2, "0") + "-01";
+    var last = hbShift(nextMonth, -1);
+    return { key: monday > first ? monday : first, end: sunday < last ? sunday : last };
+  }
+
+  function hbSave() {
+    try { localStorage.setItem("pfb-shop-batch-filter", JSON.stringify(hbFilter)); } catch (e) {}
+  }
+
+  function renderBatchNext(all, today) {
+    if (hbCookToday !== today) { hbCookToday = today; hbCookChoice = ""; }
+    var tomorrow = hbShift(today, 1);
+    var target = hbCookChoice || tomorrow;
+    var dow = hbDow(target);
+    var dayName = HB_DAYS[dow];
+    var options = "";
+    for (var i = 0; i < 7; i++) {
+      var dt = hbShift(today, i + 1);
+      options += '<option value="' + dt + '"' + (dt === target ? " selected" : "") + '>' + (i === 0 ? "Tomorrow, " : "") + HB_DAYS[hbDow(dt)] + " " + esc(lfDay(dt)) + '</option>';
+    }
+    hbSet("hbCookDay", options);
+    $("hbCookDay").value = target;
+
+    var dishes = new Map();
+    all.forEach(function (r) {
+      var date = String(r.log_date || "").slice(0, 10);
+      if (!hbValid(date) || date > today) return;
+      var k = hbDishKey(r);
+      if (!dishes.has(k)) dishes.set(k, { name: String(r.item_name || "Chicken Biryani").trim(), list: [] });
+      dishes.get(k).list.push(r);
+    });
+
+    var html = "";
+    if (!dishes.size) {
+      html = '<div class="hb-cook-main">Not enough data</div><div class="hb-note">Log a few days of batches and sales to get a suggestion for ' + dayName + '.</div>';
+    } else {
+      dishes.forEach(function (dish) {
+        var days = hbByDate(dish.list);
+        var same = days.filter(function (x) { return hbDow(x.date) === dow; }).slice(0, 4);
+        var main = "", reason = "";
+        if (!same.length) {
+          main = "Not enough data";
+          reason = "No past " + dayName + " logs for this dish yet (0 past days).";
+        } else {
+          var avgSold = same.reduce(function (a, x) { return a + x.sold; }, 0) / same.length;
+          var recent = days.slice(0, 4);
+          var recentBatches = recent.reduce(function (a, x) { return a + x.batches; }, 0);
+          var recentPlates = recent.reduce(function (a, x) { return a + x.actual; }, 0);
+          var per = recentBatches > 0 ? recentPlates / recentBatches : 0;
+          var yieldText = hbFmt(per) + " plates per batch recently";
+          if (!(per > 0)) {
+            var earlier = days.filter(function (x) { return x.actual > 0 && x.batches > 0; })[0];
+            if (earlier) {
+              per = earlier.per;
+              yieldText = hbFmt(per) + " plates per batch on " + hbDate(earlier.date);
+            } else {
+              per = hbNum(dish.list[0].target_plates_per_handi) || 40;
+              yieldText = hbFmt(per) + " plates per batch (your target, as no plates are logged)";
+            }
+          }
+          var batches = avgSold > 0 ? Math.max(0.5, Math.round((avgSold / per) * 2) / 2) : 0;
+          main = esc(hbBatches(batches));
+          if (same.length < 2) main += ' <span class="hb-rough">Rough guess</span>';
+          reason = "Average " + hbFmt(avgSold) + " plates sold over " + hbCount(same.length, "past " + dayName) + "; " + yieldText + ".";
+        }
+        html += '<div class="hb-cook-dish"><div class="hb-cook-top"><span class="hb-dish">' + esc(dish.name) + '</span><strong class="hb-cook-main">' + main + '</strong></div><div class="hb-note">' + esc(reason) + '</div></div>';
+      });
+    }
+    if (dishes.size) html += '<div class="hb-note hb-cook-foot">Based on recent logs, whatever period you choose below. On days you sold out, customers may have wanted more.</div>';
+    hbSet("hbCookBody", html);
+  }
+
+  function hbFolder(kind, key, label, t, open, extra) {
+    var id = "hb-" + kind + "-" + key.replace(/[^a-zA-Z0-9_-]/g, "_");
+    var meta = '<span>' + esc(hbCount(t.count, "log")) + '</span><span>' + esc(hbFmt(t.sold, 2)) + ' sold</span><span>' + esc(hbFmt(t.wasted, 2)) + ' wasted</span>';
+    if (t.shortfalls) meta += '<span class="lf-due">' + esc(hbCount(t.shortfalls, "shortfall")) + '</span>';
+    return '<button type="button" class="lf-folder lf-' + kind + '-btn hb-folder" data-hb-toggle="' + kind + '" data-hb-key="' + esc(key) + '" aria-expanded="' + (open ? "true" : "false") + '"' + (open ? ' aria-controls="' + esc(id) + '"' : '') + '>'
+      + '<span class="lf-chev" aria-hidden="true"></span><span class="lf-name">' + esc(label) + (extra || "") + '</span>'
+      + '<span class="lf-total">' + esc(hbBatches(t.batches)) + '</span><span class="lf-meta">' + meta + '</span></button>';
+  }
+
+  function hbRow(r) {
+    var id = String(r.id), open = !!hbView.rows[id];
+    var date = String(r.log_date || "").slice(0, 10);
+    var panel = "hb-row-" + id.replace(/[^a-zA-Z0-9_-]/g, "_");
+    var batches = hbNum(r.handis_cooked);
+    var sold = hbNum(r.plates_sold), wasted = hbNum(r.plates_wasted);
+    var actual = sold + wasted;
+    var cost = hbNum(r.est_cost_per_plate);
+    var value = r.wasted_value != null ? hbNum(r.wasted_value) : wasted * cost;
+    var html = '<div class="lf-entry' + (open ? ' open' : '') + '">'
+      + '<button type="button" class="lf-line hb-line" data-hb-toggle="row" data-hb-key="' + esc(id) + '" aria-expanded="' + (open ? "true" : "false") + '"' + (open ? ' aria-controls="' + esc(panel) + '"' : '') + '>'
+      + '<span class="hb-line-date">' + esc(lfDay(date)) + '</span>'
+      + '<span class="hb-line-dish">' + esc(r.item_name || "—") + '</span>'
+      + (r.is_shortfall ? '<span class="hb-short" title="Shortfall">Shortfall</span>' : '')
+      + '<span class="hb-line-amt">' + esc(hbBatches(batches)) + '</span>'
+      + '<span class="hb-line-sold">' + esc(hbFmt(sold, 2)) + ' sold</span>'
+      + '</button>';
+    if (open) {
+      var details = lfDetail("Date", lfWeekday(date) + ", " + hbDate(date))
+        + lfDetail("Dish", r.item_name || "—")
+        + lfDetail("Batches cooked", hbBatches(batches))
+        + lfDetail("Target", hbFmt(r.target_total_plates, 2) + " plates (" + hbFmt(r.target_plates_per_handi, 2) + " per batch)")
+        + lfDetail("Plates sold", hbFmt(sold, 2))
+        + lfDetail("Plates wasted", hbFmt(wasted, 2) + (wasted > 0 ? (cost > 0 ? " (" + inr(value) + ")" : " (cost not recorded)") : ""))
+        + lfDetail("Total plates (sold + wasted)", hbFmt(actual, 2))
+        + lfDetail("Real plates per batch", batches > 0 ? hbFmt(actual / batches) : "—")
+        + lfDetail("Yield", r.is_shortfall ? "Shortfall " + hbFmt(r.yield_shortfall_pct) + "%" : "Yield OK")
+        + lfDetail("Cost per plate", cost > 0 ? inr(cost) : "Not recorded")
+        + (r.notes ? '<div class="lf-notes"><dt>Notes</dt><dd>' + esc(r.notes) + '</dd></div>' : "");
+      html += '<div class="lf-details" id="' + esc(panel) + '"><dl>' + details + '</dl><div class="lf-actions"><button type="button" class="icon-btn c-red" data-del-handi="' + esc(id) + '">Delete</button></div></div>';
+    }
+    return html + '</div>';
+  }
+
+  function renderBatchLogs(list, today, sig) {
+    var months = [], mm = new Map();
+    list.forEach(function (r) {
+      var date = String(r.log_date).slice(0, 10), key = date.slice(0, 7);
+      if (!mm.has(key)) {
+        var m = { key: key, list: [], weeks: [], wm: new Map() };
+        mm.set(key, m); months.push(m);
+      }
+      var mo = mm.get(key), wk = hbWeek(date);
+      mo.list.push(r);
+      if (!mo.wm.has(wk.key)) {
+        var w = { key: wk.key, end: wk.end, list: [] };
+        mo.wm.set(wk.key, w); mo.weeks.push(w);
+      }
+      mo.wm.get(wk.key).list.push(r);
+    });
+
+    if (months.length && hbViewSig !== sig) {
+      hbView = lfNewView();
+      hbViewSig = sig;
+      var current = hbWeek(today).key, pickM = null, pickW = null;
+      months.forEach(function (m) { m.weeks.forEach(function (w) { if (w.key === current) { pickM = m; pickW = w; } }); });
+      if (!pickW) { pickM = months[0]; pickW = months[0].weeks[0]; }
+      hbView.months[pickM.key] = true;
+      hbView.weeks[pickW.key] = true;
+      hbView.years[pickM.key.slice(0, 4)] = true;
+    }
+
+    function monthHtml(m) {
+      var open = !!hbView.months[m.key];
+      var h = '<div class="lf-month">' + hbFolder("month", m.key, monthLabel(m.key), hbTotals(m.list), open);
+      if (open) {
+        h += '<div class="lf-month-body" id="hb-month-' + esc(m.key) + '">' + m.weeks.map(function (w) {
+          var wo = !!hbView.weeks[w.key];
+          var now = today >= w.key && today <= w.end;
+          return '<div class="lf-week">' + hbFolder("week", w.key, lfRange(w), hbTotals(w.list), wo, now ? '<span class="lf-now">This week</span>' : '')
+            + (wo ? '<div class="lf-week-body" id="hb-week-' + esc(w.key) + '"><div class="lf-rows">' + w.list.map(hbRow).join("") + '</div></div>' : '')
+            + '</div>';
+        }).join("") + '</div>';
+      }
+      return h + '</div>';
+    }
+
+    var html = '<div class="hb-log-head">Batch logs · ' + esc(HB_PERIODS[hbFilter.period]) + ' <span>Tap a log for details</span></div>';
+    var recentMonths = months.length > 12 ? months.slice(0, 12) : months;
+    html += recentMonths.map(monthHtml).join("");
+    if (months.length > 12) {
+      var years = new Map();
+      months.slice(12).forEach(function (m) {
+        var y = m.key.slice(0, 4);
+        if (!years.has(y)) years.set(y, []);
+        years.get(y).push(m);
+      });
+      years.forEach(function (ms, y) {
+        var open = !!hbView.years[y], all = [];
+        ms.forEach(function (m) { all = all.concat(m.list); });
+        html += '<div class="lf-year">' + hbFolder("year", y, y, hbTotals(all), open)
+          + (open ? '<div class="lf-year-body" id="hb-year-' + esc(y) + '">' + ms.map(monthHtml).join("") + '</div>' : '') + '</div>';
+      });
+    }
+    hbSet("handiList", html);
+  }
+
+  function renderBatchSection() {
+    var d = state.data || {};
+    var h = d.handi_summary || {};
+    var today = todayIST();
+    var complete = Array.isArray(h.all_logs);
+    var recentLogs = Array.isArray(h.recent_logs) ? h.recent_logs : [];
+    // Older saved copies contain only the latest 80 logs.
+    if (!complete && recentLogs.length < 80) complete = true;
+    var source = Array.isArray(h.all_logs) ? h.all_logs : (complete ? recentLogs : []);
+    var all = source.filter(function (r) { return r && hbValid(String(r.log_date || "").slice(0, 10)) && !r.deleted_at; }).slice();
+    all.sort(function (a, b) {
+      var x = String(a.log_date).slice(0, 10), y = String(b.log_date).slice(0, 10);
+      if (x !== y) return x < y ? 1 : -1;
+      var ac = String(a.created_at || ""), bc = String(b.created_at || "");
+      return ac === bc ? 0 : (ac < bc ? 1 : -1);
+    });
+
+    var label = HB_PERIODS[hbFilter.period];
+    var range = hbRange(today);
+    $("hbPeriod").value = hbFilter.period;
+    $("hbCustom").classList.toggle("hidden", hbFilter.period !== "custom");
+    if ($("hbFrom").value !== hbFilter.from) $("hbFrom").value = hbFilter.from;
+    if ($("hbTo").value !== hbFilter.to) $("hbTo").value = hbFilter.to;
+    $("hbDowTitle").textContent = "Weekday Pattern · " + label;
+
+    function clear(message) {
+      hbSet("handiKpis", "");
+      $("hbDowCard").classList.add("hidden");
+      hbSet("dowGrid", "");
+      hbSet("handiList", message);
+    }
+
+    if (!complete) {
+      hbSet("hbCookBody", '<div class="hb-note">Full batch history is not loaded yet. Refresh the page to load it.</div>');
+      $("hbRange").textContent = "Full batch history is not loaded yet.";
+      $("hbRange").classList.remove("hb-error");
+      clear('<div class="empty"><strong>Could not show all batch logs yet</strong>Refresh or reopen this page to load your full history.</div>');
+      return;
+    }
+
+    renderBatchNext(all, today);
+
+    if (range.error) {
+      $("hbRange").textContent = range.error;
+      $("hbRange").classList.add("hb-error");
+      clear('<div class="empty"><strong>Check your dates</strong>' + esc(range.error) + '</div>');
+      return;
+    }
+    $("hbRange").classList.remove("hb-error");
+
+    var list = all.filter(function (r) {
+      var date = String(r.log_date).slice(0, 10);
+      return date >= range.from && date <= range.to;
+    });
+    $("hbRange").textContent = hbRangeText(range.from, range.to) + " · " + hbCount(list.length, "log");
+    var t = hbTotals(list);
+
+    if (!list.length) {
+      var box = function (name) { return '<div class="mini-kpi"><div class="mini-kpi-lbl">' + esc(name) + ' · ' + esc(label) + '</div><div class="mini-kpi-val">—</div></div>'; };
+      clear('<div class="empty"><strong>' + (all.length ? 'No batch logs for ' + esc(label) : 'No batch logs yet') + '</strong>'
+        + (all.length ? 'There are no logs from ' + esc(hbRangeText(range.from, range.to)) + '. Choose another period to see your logs.' : 'Log batches cooked, plates sold &amp; leftovers each night (or tell ChatGPT: <code>shop 2 batches cooked, 72 sold, 6 wasted</code>).') + '</div>');
+      hbSet("handiKpis", box("Batches") + box("Wasted") + box("Real plates / batch") + box("Shortfalls"));
+      return;
+    }
+
+    var dishes = new Set(list.map(hbDishKey));
+    hbSet("handiKpis",
+      '<div class="mini-kpi"><div class="mini-kpi-lbl">Batches · ' + esc(label) + '</div><div class="mini-kpi-val">' + esc(hbFmt(t.batches, 2)) + '</div><div class="hb-kpi-sub">' + esc(hbFmt(t.sold, 2)) + ' plates sold</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Wasted · ' + esc(label) + '</div><div class="mini-kpi-val ' + (t.wasted > 0 ? 'c-red' : 'c-green') + '">' + esc(hbFmt(t.wasted, 2)) + ' pl · ' + esc(inr(t.value)) + '</div><div class="hb-kpi-sub">' + (t.uncosted ? esc(hbFmt(t.uncosted, 2)) + ' plates without a recorded cost' : 'Cost of wasted plates') + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Real plates / batch · ' + esc(label) + '</div><div class="mini-kpi-val">' + (t.batches > 0 ? esc(hbFmt(t.per)) : '—') + '</div><div class="hb-kpi-sub">Sold + wasted, per batch' + (dishes.size > 1 ? ', all dishes' : '') + '</div></div>'
+      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfalls · ' + esc(label) + '</div><div class="mini-kpi-val ' + (t.shortfalls > 0 ? 'c-amber' : 'c-green') + '">' + t.shortfalls + '</div><div class="hb-kpi-sub">Logs more than 5% below target</div></div>');
+
+    var buckets = [1, 2, 3, 4, 5, 6, 0].map(function (i) { return { i: i, days: 0, sold: 0, wasted: 0 }; });
+    hbByDate(list).forEach(function (day) {
+      var idx = (hbDow(day.date) + 6) % 7;
+      buckets[idx].days++;
+      buckets[idx].sold += day.sold;
+      buckets[idx].wasted += day.wasted;
+    });
+    $("hbDowCard").classList.remove("hidden");
+    hbSet("dowGrid", '<table class="hb-table"><caption>Average plates per logged day' + (dishes.size > 1 ? ', all dishes together' : '') + '</caption><thead><tr><th scope="col">Day</th><th scope="col">Sold</th><th scope="col">Wasted</th><th scope="col">Days logged</th></tr></thead><tbody>'
+      + buckets.map(function (b) {
+        return '<tr' + (b.days ? '' : ' class="hb-none"') + '><th scope="row">' + HB_DAYS[b.i].slice(0, 3) + '</th><td>' + (b.days ? esc(hbFmt(b.sold / b.days)) : '—') + '</td><td>' + (b.days ? esc(hbFmt(b.wasted / b.days)) : '—') + '</td><td>' + (b.days ? esc(hbCount(b.days, "day")) : 'No logs') + '</td></tr>';
+      }).join("") + '</tbody></table>');
+
+    renderBatchLogs(list, today, JSON.stringify([hbFilter.period, range.from, range.to]));
+  }
+
+  // Wire controls after the rest of the page script has declared its helpers.
+  function hbControlsInit() {
+    $("hbPeriod").addEventListener("change", function () {
+      var next = $("hbPeriod").value;
+      if (!Object.prototype.hasOwnProperty.call(HB_PERIODS, next)) return;
+      if (next === "custom" && (!hbFilter.from && !hbFilter.to)) {
+        var previous = hbFilter.period === "custom" ? null : hbRange(todayIST());
+        if (previous && !previous.error) { hbFilter.from = previous.from; hbFilter.to = previous.to; }
+      }
+      hbFilter.period = next;
+      hbViewSig = "";
+      hbSave();
+      renderBatchSection();
+    });
+    [["hbFrom", "from"], ["hbTo", "to"]].forEach(function (pair) {
+      $(pair[0]).addEventListener("change", function () {
+        hbFilter[pair[1]] = $(pair[0]).value;
+        hbViewSig = "";
+        hbSave();
+        renderBatchSection();
+      });
+    });
+    $("hbCookDay").addEventListener("change", function () {
+      var v = $("hbCookDay").value;
+      hbCookChoice = v === hbShift(todayIST(), 1) ? "" : v;
+      renderBatchSection();
+    });
+    $("handiList").addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-hb-toggle]");
+      if (!btn || e.detail > 1) return;
+      var kind = btn.getAttribute("data-hb-toggle"), key = btn.getAttribute("data-hb-key");
+      var map = kind === "month" ? hbView.months : kind === "week" ? hbView.weeks : kind === "year" ? hbView.years : hbView.rows;
+      if (map[key]) delete map[key]; else map[key] = true;
+      renderBatchSection();
+      var again = Array.from($("handiList").querySelectorAll("[data-hb-toggle]")).find(function (el) {
+        return el.getAttribute("data-hb-toggle") === kind && el.getAttribute("data-hb-key") === key;
+      });
+      if (again) again.focus({ preventScroll: true });
+    });
+  }
   function renderHandiAndCash() {
     var d = state.data || {};
-    var h = d.handi_summary || { total_handis: 0, plates_sold: 0, plates_wasted: 0, weekly_wasted_value: 0, weekly_wasted_plates: 0, shortfall_count: 0, dow_averages: [], recent_logs: [] };
-
-    $("handiKpis").innerHTML =
-      '<div class="mini-kpi"><div class="mini-kpi-lbl">Batches (All Time)</div><div class="mini-kpi-val">' + h.total_handis + '</div></div>'
-      + '<div class="mini-kpi"><div class="mini-kpi-lbl">7d Wasted</div><div class="mini-kpi-val ' + (h.weekly_wasted_plates > 0 ? 'c-red' : 'c-green') + '">' + h.weekly_wasted_plates + ' pl' + (h.weekly_wasted_value > 0 ? ' · ' + inr(h.weekly_wasted_value) : '') + '</div></div>'
-      + '<div class="mini-kpi"><div class="mini-kpi-lbl">Shortfall Alerts (All Time)</div><div class="mini-kpi-val ' + (h.shortfall_count > 0 ? 'c-amber' : 'c-green') + '">' + h.shortfall_count + '</div></div>';
-
-    var dows = h.dow_averages || [];
-    $("dowGrid").innerHTML = dows.map(function (x) {
-      return '<div class="dow-cell">'
-        + '<div class="dow-lbl">' + esc(x.label) + '</div>'
-        + '<div class="dow-val">' + (x.days_logged > 0 ? x.avg_sold : '—') + '</div>'
-        + '<div class="dow-sub">' + (x.days_logged > 0 ? ('W: ' + x.avg_wasted) : '0d') + '</div>'
-        + '</div>';
-    }).join("");
-
-    var hList = h.recent_logs || [];
-    if (!hList.length) {
-      $("handiList").innerHTML = '<div class="empty"><strong>No batch logs yet</strong>Log batches cooked, plates sold &amp; leftovers each night (or tell ChatGPT: <code>shop 2 batches cooked, 72 sold, 6 wasted</code>).</div>';
-    } else {
-      $("handiList").innerHTML = hList.map(function (r) {
-        var badges = '';
-        if (r.is_shortfall) badges += ' <span class="badge red">Shortfall ' + r.yield_shortfall_pct + '%</span>';
-        else badges += ' <span class="badge green">Yield OK</span>';
-        if (r.plates_wasted > 0) badges += ' <span class="badge amber">Wasted ' + r.plates_wasted + (r.wasted_value > 0 ? ' (' + inr(r.wasted_value) + ')' : '') + '</span>';
-        return '<div class="log-row">'
-          + '<div class="row-top">'
-          + '<div><div class="row-title">' + esc(r.item_name) + badges + '</div>'
-          + '<div class="row-sub">' + esc(r.log_date) + ' · ' + r.handis_cooked + (Number(r.handis_cooked) === 1 ? ' batch' : ' batches') + ' (target ' + r.target_total_plates + ' pl) · Sold ' + r.plates_sold + ' · Actual ' + r.actual_plates + (r.notes ? ' · ' + esc(r.notes) : '') + '</div></div>'
-          + '<button type="button" class="xs-btn danger" data-del-handi="' + esc(r.id) + '">Delete</button>'
-          + '</div></div>';
-      }).join("");
-    }
+    renderBatchSection();
 
     var cc = (d.cash_closes && d.cash_closes.recent) || [];
     if (!cc.length) {
@@ -4922,6 +5489,8 @@
     loadLedger(true);
   }
 
+
+  hbControlsInit();
 
   // ---------------- Vendors ----------------
   function loadVendors() {
