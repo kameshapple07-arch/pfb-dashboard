@@ -1841,13 +1841,14 @@ window.__pfbLibsReady.then(function () {
         html += rows.map(function (x) {
           var dt = dueText(x.due);
           return '<div class="lp"><div class="lp-top"><span class="lp-name">' + esc(x.name) + '<span class="tag">' + x.tag + "</span>" +
-            (state.scope === "all" && x.scope ? '<span class="tag">' + esc(cap(x.scope)) + "</span>" : "") + '</span><span class="lp-amt">' + inr(x.remaining) + "</span></div>" +
+            (state.scope === "all" && x.scope ? '<span class="tag">' + esc(cap(x.scope)) + "</span>" : "") + '</span><span class="lp-amt">' + inr(x.remaining + (x.gold ? Number(x.gold.accrued_estimate) : 0)) + "</span></div>" +
             '<div class="track"><div class="fill" style="width:' + x.pct.toFixed(1) + '%"></div></div>' +
             '<div class="lp-bot"><span class="lp-paid">' + esc(x.paid) + '</span><span class="lp-due ' + dt.cls + '">' + esc(dt.text) + "</span></div>" +
-            (x.gold ? '<div class="lp-bot"><span>Monthly interest payable</span><span>' + inr(Number(x.gold.monthly_payable)) + '</span></div>' +
+            (x.gold ? '<div class="lp-bot"><span>Principal outstanding</span><span>' + inr(x.remaining) + '</span></div>' +
+              '<div class="lp-bot"><span>Monthly interest payable</span><span>' + inr(Number(x.gold.monthly_payable)) + '</span></div>' +
               '<div class="lp-bot"><span>Accrued interest (estimate)</span><span>' + inr(Number(x.gold.accrued_estimate)) + '</span></div>' +
               '<div class="lp-bot"><span>Full-term interest (estimate)</span><span>' + inr(Number(x.gold.full_term_estimate)) + '</span></div>' +
-              '<div class="lp-bot"><span>Estimated redemption amount</span><span>' + inr(x.remaining + Number(x.gold.accrued_estimate)) + '</span></div>' +
+              '<div class="lp-bot"><span>Current total (estimated redemption)</span><span>' + inr(x.remaining + Number(x.gold.accrued_estimate)) + '</span></div>' +
               '<div class="lp-bot"><span>Estimate as of ' + esc(x.gold.as_of) + ' · Excludes fees; verify lender quote.</span></div>' : "") + "</div>";
         }).join("");
       } else if (!lent.length) {
