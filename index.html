@@ -1807,15 +1807,21 @@ window.__pfbLibsReady.then(function () {
       var lent = loans.filter(function (l) { return l.direction !== "borrowed"; });
       var recs = d.recurring_payments || d.recurring || [];
       var emis = recs.filter(function (r) { return r.kind === "emi" && Number(r.total_installments) > 0; });
-      var totalDebt = 0, active = 0;
+      var totalDebt = 0, active = 0, hasInterestEstimate = false;
       var rows = borrowed.map(function (l) {
         var principal = Number(l.principal) || 0, repaid = Number(l.repaid) || 0;
         var remaining = l.remaining != null ? Number(l.remaining) : Math.max(principal - repaid, 0);
         var pct = principal > 0 ? Math.min(100, Math.max(0, repaid / principal * 100)) : 0;
-        totalDebt += remaining; active++;
-        return { name: l.counterparty || "Loan", tag: "Loan", remaining: remaining, pct: pct,
-          paid: inr(repaid) + " of " + inr(principal) + " paid · " + Math.round(pct) + "%",
-          due: l.due_date, scope: l.scope, sort: l.due_date || "9999" };
+        var gi = l.gold_interest;
+        var hasGold = gi && Number.isFinite(Number(gi.accrued_estimate)) && Number(gi.accrued_estimate) >= 0 &&
+          Number.isFinite(Number(gi.full_term_estimate)) && Number(gi.full_term_estimate) >= 0 &&
+          Number.isFinite(Number(gi.monthly_payable)) && Number(gi.monthly_payable) >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(gi.as_of || "");
+        var accrued = hasGold ? Number(gi.accrued_estimate) : 0;
+        hasInterestEstimate = hasInterestEstimate || !!hasGold;
+        totalDebt += remaining + accrued; active++;
+        return { name: l.counterparty || "Loan", tag: hasGold ? "Gold loan" : "Loan", remaining: remaining, pct: pct,
+          paid: inr(repaid) + " of " + inr(principal) + (hasGold ? " principal paid · " : " paid · ") + Math.round(pct) + "%",
+          due: l.due_date, scope: l.scope, sort: l.due_date || "9999", gold: hasGold ? gi : null };
       });
       emis.forEach(function (r) {
         var tot = Number(r.total_installments) || 0, paid = Math.min(Number(r.paid_installments) || 0, tot);
@@ -1830,14 +1836,19 @@ window.__pfbLibsReady.then(function () {
       $("loanCount").textContent = "";
       var html = "";
       if (rows.length) {
-        html += '<div class="lp-head"><div><div class="k">Total debt remaining</div><div class="lp-total">' + inr(totalDebt) + '</div></div>' +
+        html += '<div class="lp-head"><div><div class="k">' + (hasInterestEstimate ? "Total debt incl. estimated accrued interest" : "Total debt remaining") + '</div><div class="lp-total">' + inr(totalDebt) + '</div></div>' +
           '<div class="lp-count">' + active + " active</div></div>";
         html += rows.map(function (x) {
           var dt = dueText(x.due);
           return '<div class="lp"><div class="lp-top"><span class="lp-name">' + esc(x.name) + '<span class="tag">' + x.tag + "</span>" +
             (state.scope === "all" && x.scope ? '<span class="tag">' + esc(cap(x.scope)) + "</span>" : "") + '</span><span class="lp-amt">' + inr(x.remaining) + "</span></div>" +
             '<div class="track"><div class="fill" style="width:' + x.pct.toFixed(1) + '%"></div></div>' +
-            '<div class="lp-bot"><span class="lp-paid">' + esc(x.paid) + '</span><span class="lp-due ' + dt.cls + '">' + esc(dt.text) + "</span></div></div>";
+            '<div class="lp-bot"><span class="lp-paid">' + esc(x.paid) + '</span><span class="lp-due ' + dt.cls + '">' + esc(dt.text) + "</span></div>" +
+            (x.gold ? '<div class="lp-bot"><span>Monthly interest payable</span><span>' + inr(Number(x.gold.monthly_payable)) + '</span></div>' +
+              '<div class="lp-bot"><span>Accrued interest (estimate)</span><span>' + inr(Number(x.gold.accrued_estimate)) + '</span></div>' +
+              '<div class="lp-bot"><span>Full-term interest (estimate)</span><span>' + inr(Number(x.gold.full_term_estimate)) + '</span></div>' +
+              '<div class="lp-bot"><span>Estimated redemption amount</span><span>' + inr(x.remaining + Number(x.gold.accrued_estimate)) + '</span></div>' +
+              '<div class="lp-bot"><span>Estimate as of ' + esc(x.gold.as_of) + ' · Excludes fees; verify lender quote.</span></div>' : "") + "</div>";
         }).join("");
       } else if (!lent.length) {
         html += '<div class="empty">No open loans. 🎉</div>';
@@ -1859,7 +1870,7 @@ window.__pfbLibsReady.then(function () {
       // BB-68: header "+ Log Payment" lists open borrowed loans + EMI plans
       state.payTargets = borrowed.map(function (l) {
         var rem = l.remaining != null ? Number(l.remaining) : Math.max((Number(l.principal) || 0) - (Number(l.repaid) || 0), 0);
-        return { key: "loan:" + l.id, kind: "loan", id: l.id, name: l.counterparty || "Loan", remaining: rem, amount: null };
+        return { key: "loan:" + l.id, kind: "loan", id: l.id, name: l.counterparty || "Loan", remaining: rem, amount: null, gold: !!l.gold_interest };
       }).concat(emis.map(function (r) {
         var tot = Number(r.total_installments) || 0, paid = Math.min(Number(r.paid_installments) || 0, tot);
         return { key: "emi:" + r.id, kind: "emi", id: r.id, name: r.name || "EMI", remaining: Math.max(tot - paid, 0) * (Number(r.amount) || 0), amount: Number(r.amount) || 0 };
@@ -2269,7 +2280,7 @@ window.__pfbLibsReady.then(function () {
     var t = selectedPayTarget();
     var inp = $("loanPayAmt");
     if (t && t.kind === "emi" && t.amount > 0 && !inp.value) inp.value = String(t.amount);
-    $("loanPayHint").textContent = t ? (t.kind === "emi" ? "Records an EMI expense and marks one installment paid." : "Reduces the loan balance and debits your account.") : "";
+    $("loanPayHint").textContent = t ? (t.kind === "emi" ? "Records an EMI expense and marks one installment paid." : t.gold ? "Principal repayment only. Do not enter interest payments here." : "Reduces the loan balance and debits your account.") : "";
   }
   function readAmount(inp) {
     var amount = Number(String(inp.value || "").replace(/[₹,\s]/g, ""));
