@@ -1819,7 +1819,7 @@ window.__pfbLibsReady.then(function () {
         var accrued = hasGold ? Number(gi.accrued_estimate) : 0;
         hasInterestEstimate = hasInterestEstimate || !!hasGold;
         totalDebt += remaining + accrued; active++;
-        return { name: l.counterparty || "Loan", tag: hasGold ? "Gold loan" : "Loan", remaining: remaining, pct: pct,
+        return { name: hasGold ? String(l.counterparty || "Loan").replace(/\s+\([^()]+\)$/, "") : (l.counterparty || "Loan"), fullName: l.counterparty || "Loan", tag: hasGold ? "Gold loan" : "Loan", remaining: remaining, pct: pct,
           paid: inr(repaid) + " of " + inr(principal) + (hasGold ? " principal paid · " : " paid · ") + Math.round(pct) + "%",
           due: l.due_date, scope: l.scope, sort: l.due_date || "9999", gold: hasGold ? gi : null };
       });
@@ -1844,12 +1844,12 @@ window.__pfbLibsReady.then(function () {
             (state.scope === "all" && x.scope ? '<span class="tag">' + esc(cap(x.scope)) + "</span>" : "") + '</span><span class="lp-amt">' + inr(x.remaining + (x.gold ? Number(x.gold.accrued_estimate) : 0)) + "</span></div>" +
             '<div class="track"><div class="fill" style="width:' + x.pct.toFixed(1) + '%"></div></div>' +
             '<div class="lp-bot"><span class="lp-paid">' + esc(x.paid) + '</span><span class="lp-due ' + dt.cls + '">' + esc(dt.text) + "</span></div>" +
-            (x.gold ? '<div class="lp-bot"><span>Principal outstanding</span><span>' + inr(x.remaining) + '</span></div>' +
-              '<div class="lp-bot"><span>Monthly interest payable</span><span>' + inr(Number(x.gold.monthly_payable)) + '</span></div>' +
-              '<div class="lp-bot"><span>Accrued interest (estimate)</span><span>' + inr(Number(x.gold.accrued_estimate)) + '</span></div>' +
+            (x.gold ? '<div class="lp-bot"><span>Principal ' + inr(x.remaining) + '</span><span>Interest ' + inr(Number(x.gold.accrued_estimate)) + ' est.</span></div>' +
+              '<div class="lp-bot"><span>' + inr(Number(x.gold.monthly_payable)) + '/month interest</span><span>Total est. redemption</span></div>' +
+              '<details style="font-size:11.5px;color:var(--muted);margin-top:4px"><summary style="cursor:pointer">More details</summary>' +
+              (x.fullName !== x.name ? '<div class="lp-bot"><span>' + esc(x.fullName) + '</span></div>' : '') +
               '<div class="lp-bot"><span>Full-term interest (estimate)</span><span>' + inr(Number(x.gold.full_term_estimate)) + '</span></div>' +
-              '<div class="lp-bot"><span>Current total (estimated redemption)</span><span>' + inr(x.remaining + Number(x.gold.accrued_estimate)) + '</span></div>' +
-              '<div class="lp-bot"><span>Estimate as of ' + esc(x.gold.as_of) + ' · Excludes fees; verify lender quote.</span></div>' : "") + "</div>";
+              '<div class="lp-bot"><span>Estimate as of ' + esc(x.gold.as_of) + ' · Excludes fees; verify lender quote.</span></div></details>' : "") + "</div>";
         }).join("");
       } else if (!lent.length) {
         html += '<div class="empty">No open loans. 🎉</div>';
